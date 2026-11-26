@@ -1,6 +1,8 @@
 import {
   company,
   companyAddressLinesEn,
+  companyActivitiesEn,
+  companyActivitiesFr,
   companyAddressLinesFr,
   companyBrandStatementEn,
   companyBrandStatementFr,
@@ -78,7 +80,7 @@ export const aboutPageContent = {
     meta: {
       title: "About CLEVONE SARL",
       description:
-        "CLEVONE SARL is a Congolese multi-sector company based in Kisangani — technology, business software, logistics, industry, energy, media, education, and advisory.",
+        `CLEVONE SARL is a Congolese multi-sector company based in Kisangani: ${companyActivitiesEn}.`,
     },
     hero: {
       eyebrow: "About CLEVONE SARL",
@@ -191,7 +193,7 @@ export const aboutPageContent = {
     meta: {
       title: "À propos de CLEVONE SARL",
       description:
-        "CLEVONE SARL est une société congolaise multisectorielle basée à Kisangani — technologies, progiciels, logistique, industrie, énergie, médias, éducation et conseil.",
+        `CLEVONE SARL est une société congolaise multisectorielle basée à Kisangani : ${companyActivitiesFr}.`,
     },
     hero: {
       eyebrow: "À propos de CLEVONE SARL",
