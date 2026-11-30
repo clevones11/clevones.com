@@ -17,6 +17,15 @@ import { ADMIN_SESSION_COOKIE } from "@/lib/auth/session-cookie";
 import { verifyAdminSessionToken } from "@/lib/auth/session-token";
 import { getLocaleFromPath } from "@/lib/i18n/routes";
 import { localeHeaderName } from "@/lib/i18n/request";
+import {
+  NONCE_HEADER,
+  buildContentSecurityPolicy,
+  buildResponseSecurityHeaders,
+  cspHeaderName,
+  generateNonce,
+  isCspReportOnly,
+  isProductionEnv,
+} from "@/lib/security/headers";
 
 function isE2eLoopbackOrigin(parsed: URL): boolean {
   if (!["1", "true", "yes", "on"].includes(String(process.env.X200_E2E || "").toLowerCase())) {
@@ -62,23 +71,51 @@ function getTrustedAppOrigin(request: NextRequest): string {
 }
 
 /**
- * Locale negotiation, admin session gate, and portal session gate.
+ * Locale negotiation, admin session gate, portal session gate and the
+ * per-request security headers (CSP nonce, official Next.js pattern).
  * Portal accepts portal_session (USER) or admin_session (ADMIN/SUPER_ADMIN).
  * Admin console accepts only admin_session (MFA path unchanged).
  */
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const nonce = generateNonce();
+  const isProduction = isProductionEnv();
+  const reportOnly = isCspReportOnly();
+  const csp = buildContentSecurityPolicy({ nonce, isProduction });
+
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(localeHeaderName, getLocaleFromPath(pathname));
   requestHeaders.set("x-pathname", pathname);
+  // Next.js reads the nonce from the request CSP header and stamps it on its
+  // own inline scripts; server components read it from `x-nonce`.
+  requestHeaders.set(NONCE_HEADER, nonce);
+  requestHeaders.set(cspHeaderName(reportOnly), csp);
+
+  const secure = <T extends NextResponse>(response: T): T => {
+    const headers = buildResponseSecurityHeaders({
+      nonce,
+      pathname,
+      isProduction,
+      reportOnly,
+    });
+    for (const [key, value] of Object.entries(headers)) {
+      response.headers.set(key, value);
+    }
+    return response;
+  };
+
+  const next = () =>
+    secure(
+      NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      }),
+    );
 
   // Liveness probe: no auth, no APP_ORIGIN redirect dependency.
   if (pathname === "/health") {
-    return NextResponse.next({
-      request: {
-        headers: requestHeaders,
-      },
-    });
+    return next();
   }
 
   const adminSession = await getAdminSessionFromRequest(request);
@@ -90,31 +127,27 @@ export async function middleware(request: NextRequest) {
   if (isProtectedPath(pathname) && !hasPortalAccess) {
     const loginUrl = new URL(authRoutes.signIn, origin);
     loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+    return secure(NextResponse.redirect(loginUrl));
   }
 
   if (isAdminProtectedPath(pathname) && !adminSession) {
     if (mfaChallenge) {
-      return NextResponse.redirect(new URL(adminRoutes.mfaVerify, origin));
+      return secure(NextResponse.redirect(new URL(adminRoutes.mfaVerify, origin)));
     }
 
     const loginUrl = new URL(adminRoutes.login, origin);
     loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+    return secure(NextResponse.redirect(loginUrl));
   }
 
   if (isAdminPublicPath(pathname) && adminSession) {
     const callbackUrl = safeAdminCallbackUrl(
       request.nextUrl.searchParams.get("callbackUrl"),
     );
-    return NextResponse.redirect(new URL(callbackUrl, origin));
+    return secure(NextResponse.redirect(new URL(callbackUrl, origin)));
   }
 
-  return NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  return next();
 }
 
 async function getAdminSessionFromRequest(request: NextRequest) {

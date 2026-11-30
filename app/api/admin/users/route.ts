@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
@@ -35,6 +36,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const sameOrigin = assertSameOriginMutation(request);
+  if (!sameOrigin.ok) {
+    return sameOrigin.response;
+  }
+
   const actor = await getOptionalAdminActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });

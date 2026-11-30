@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { NextResponse } from "next/server";
 
@@ -21,6 +22,11 @@ export const runtime = "nodejs";
  * décide, persiste avec anti-rejeu durable. Preuve client seule → jamais VERIFIED.
  */
 export async function POST(request: Request) {
+  const sameOrigin = assertSameOriginMutation(request);
+  if (!sameOrigin.ok) {
+    return sameOrigin.response;
+  }
+
   const actor = await getOptionalAdminActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });

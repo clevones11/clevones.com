@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./fixture";
 import { captureSafeEvidence } from "./safe-screenshot";

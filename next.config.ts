@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { buildStaticSecurityHeaders } from "./lib/security/headers";
+
 /**
  * Playwright runs on `next dev` (tests/e2e/dev-server.ts sets X200_E2E=1).
  * By default the dev server evicts pages idle for 60 s and recompiles them
@@ -15,8 +17,24 @@ const e2eDevEntries: NextConfig["onDemandEntries"] =
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   ...(e2eDevEntries ? { onDemandEntries: e2eDevEntries } : {}),
   serverExternalPackages: ["argon2", "@prisma/client", "otpauth", "qrcode"],
+  /**
+   * Static security headers on every response, including `_next/static`
+   * assets and files the middleware matcher skips. The per-request CSP
+   * (nonce) and `Cache-Control: no-store` are set in `middleware.ts`.
+   */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: buildStaticSecurityHeaders({
+          isProduction: process.env.NODE_ENV === "production",
+        }),
+      },
+    ];
+  },
   async redirects() {
     return [
       {

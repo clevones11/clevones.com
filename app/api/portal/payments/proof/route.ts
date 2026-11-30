@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { getOptionalPortalActor } from "@/lib/auth/require-portal";
 import { canAccessClientPayments } from "@/lib/payments/access";
@@ -15,6 +16,11 @@ const MAX_BYTES = 5 * 1024 * 1024;
 
 /** Upload preuve client : stocke + rapproche ; n'élève jamais seul à VERIFIED. */
 export async function POST(request: Request) {
+  const sameOrigin = assertSameOriginMutation(request);
+  if (!sameOrigin.ok) {
+    return sameOrigin.response;
+  }
+
   const actor = await getOptionalPortalActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });

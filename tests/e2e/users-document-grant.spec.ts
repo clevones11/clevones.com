@@ -1,6 +1,7 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 
 import { loginE2eAdmin, readE2eRuntimeState } from "./admin-login";
+import { E2E_ORIGIN } from "./env";
 import { captureSafeEvidence } from "./safe-screenshot";
 
 test.describe.configure({ mode: "serial" });
@@ -80,6 +81,7 @@ test("users + DocumentGrant: admin create USER, grant access, deny without grant
   await expect(page.getByRole("heading", { name: "Portail documents" })).toBeVisible();
 
   const upload = await page.request.post("/api/portal/documents", {
+    headers: { origin: E2E_ORIGIN },
     multipart: {
       title: docTitle,
       description: "Fixture DocumentGrant e2e — never production.",

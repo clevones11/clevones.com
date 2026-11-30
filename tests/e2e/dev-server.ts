@@ -8,6 +8,7 @@ import {
   e2eAppEnv,
   resolveProvidedE2eDatabaseUrl,
 } from "./env";
+import { createFreshE2eDatabase } from "./fresh-database";
 import { startEphemeralE2ePostgres, stopEphemeralE2ePostgres } from "./postgres";
 import { seedE2eAdmin } from "./seed";
 
@@ -72,7 +73,8 @@ async function resolveDatabase(): Promise<{
 }
 
 async function main() {
-  const { databaseUrl, startedDocker, dbReady } = await resolveDatabase();
+  const { databaseUrl: serverUrl, startedDocker, dbReady } = await resolveDatabase();
+  const databaseUrl = dbReady ? await createFreshE2eDatabase(serverUrl) : serverUrl;
   const env = e2eAppEnv(databaseUrl);
 
   if (dbReady) {
@@ -82,7 +84,7 @@ async function main() {
 
   writeFileSync(
     STATE_FILE,
-    `${JSON.stringify({ databaseUrl, startedDocker, dbReady }, null, 2)}\n`,
+    `${JSON.stringify({ databaseUrl, serverUrl, startedDocker, dbReady }, null, 2)}\n`,
   );
 
   // Keep `next dev` for Playwright: `next start` + NODE_ENV=production forces Secure

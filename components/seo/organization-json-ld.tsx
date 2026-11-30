@@ -1,3 +1,5 @@
+import { serializeJsonForScript } from "@/lib/security/headers";
+import { getRequestNonce } from "@/lib/security/nonce";
 import { siteLegalDisclaimer } from "@/lib/constants/brand-positioning";
 import {
   company,
@@ -10,7 +12,8 @@ import {
 } from "@/lib/constants/corporate-purpose";
 import { siteConfig } from "@/lib/site";
 
-export function OrganizationJsonLd() {
+export async function OrganizationJsonLd() {
+  const nonce = await getRequestNonce();
   const schema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -65,7 +68,8 @@ export function OrganizationJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      nonce={nonce}
+      dangerouslySetInnerHTML={{ __html: serializeJsonForScript(schema) }}
     />
   );
 }

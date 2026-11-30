@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { getOptionalAdminActor } from "@/lib/auth/require-admin";
 import { readJsonBody } from "@/lib/http/read-json-body";
@@ -13,6 +14,11 @@ export const runtime = "nodejs";
  * approve → VERIFIED + activation gateway ; reject → REJECTED.
  */
 export async function POST(request: Request) {
+  const sameOrigin = assertSameOriginMutation(request);
+  if (!sameOrigin.ok) {
+    return sameOrigin.response;
+  }
+
   const actor = await getOptionalAdminActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });

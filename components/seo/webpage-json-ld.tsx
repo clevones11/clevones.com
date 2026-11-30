@@ -1,3 +1,5 @@
+import { serializeJsonForScript } from "@/lib/security/headers";
+import { getRequestNonce } from "@/lib/security/nonce";
 import { siteConfig } from "@/lib/site";
 
 type BreadcrumbListJsonLdProps = {
@@ -7,7 +9,8 @@ type BreadcrumbListJsonLdProps = {
 /**
  * Schema.org BreadcrumbList — only paths that exist in the live route registry.
  */
-export function BreadcrumbListJsonLd({ items }: BreadcrumbListJsonLdProps) {
+export async function BreadcrumbListJsonLd({ items }: BreadcrumbListJsonLdProps) {
+  const nonce = await getRequestNonce();
   const schema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -22,7 +25,8 @@ export function BreadcrumbListJsonLd({ items }: BreadcrumbListJsonLdProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      nonce={nonce}
+      dangerouslySetInnerHTML={{ __html: serializeJsonForScript(schema) }}
     />
   );
 }
@@ -34,12 +38,13 @@ type WebPageJsonLdProps = {
   locale: "en" | "fr";
 };
 
-export function WebPageJsonLd({
+export async function WebPageJsonLd({
   name,
   description,
   path,
   locale,
 }: WebPageJsonLdProps) {
+  const nonce = await getRequestNonce();
   const schema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -57,7 +62,8 @@ export function WebPageJsonLd({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      nonce={nonce}
+      dangerouslySetInnerHTML={{ __html: serializeJsonForScript(schema) }}
     />
   );
 }
