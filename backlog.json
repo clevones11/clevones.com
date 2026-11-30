@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-11-26",
+  "updatedAt": "2026-11-30",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -3308,22 +3308,17 @@
       "lastFailureCause": null,
       "consecutiveSameCauseFailures": 0,
       "blockedReason": null,
-      "claim": null,
-      "evidenceRecords": [
-        {
-          "type": "ci",
-          "command": "X200 CI pull_request / actions run 45419331714",
-          "result": "pass",
-          "exitCode": 0,
-          "reference": "https://github.com/clevonegroup911/clevones.com/actions/runs/45419331714",
-          "version": "37df7edcd6325c6e52fc0047c2be7953bb9a1930",
-          "at": "2026-11-26T15:11:51.370Z",
-          "location": "github-actions:quality FULL"
-        }
-      ],
+      "claim": {
+        "workerId": "local:fedora",
+        "token": "ffce55bd2e621ebbd3cbca051a506077",
+        "claimedAt": "2026-11-20T14:10:12.043Z",
+        "expiresAt": "2026-11-20T16:10:12.043Z",
+        "leaseSeconds": 7200
+      },
+      "evidenceRecords": [],
       "regressionOf": null,
-      "nextAction": null,
-      "lastTransitionReason": "Réconciliation : job quality FULL SUCCESS sur 37df7ed (PR #16) ; bail expiré, aucun effet externe en attente",
+      "nextAction": "exécuter le périmètre puis quality-gate",
+      "lastTransitionReason": "réservation par local:fedora",
       "id": "T084",
       "title": "Refonte site public : identité légale, doctrine, parcours produit, menu, logo officiel",
       "objective": "Aligner le site public sur les statuts et le RCCM de CLEVONE SARL (identité, RCCM/ID Nat. visibles, capital retiré), limiter la neutralité aux missions de coordination, ajouter un parcours demande produit/devis, réduire le menu à 5 entrées, harmoniser la marque et appliquer le logo et la palette officiels (thème clair).",
@@ -3384,18 +3379,13 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "TERMINÉE",
-      "evidence": [
-        "Commits par phase et contrastes WCAG : reports/tasks/T084.md",
-        "PR #16 https://github.com/clevonegroup911/clevones.com/pull/16 (prête à la relecture)",
-        "CI FULL quality SUCCESS run 45419331714 head 37df7edcd6325c6e52fc0047c2be7953bb9a1930",
-        "MERGED=NO DEPLOYED=NO"
-      ],
+      "status": "EN_COURS",
+      "evidence": [],
       "estimatedCost": 8,
       "risk": "medium",
       "attempts": 1,
       "requiresHuman": false,
-      "updatedAt": "2026-11-26"
+      "updatedAt": "2026-11-20"
     },
     {
       "project": "clevones.com",
@@ -4868,9 +4858,17 @@
       "taskId": "T086",
       "status": "EN_COURS",
       "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-11-30T09:43:59.286Z",
+      "taskId": "T084",
+      "from": "TERMINÉE",
+      "to": "EN_COURS",
+      "by": "claude",
+      "note": "annulation : clôture prématurée (édition directe, PR #16 non fusionnée le 2026-11-30) ; état de 37df7ed rétabli"
     }
   ],
-  "registryVersion": 145,
+  "registryVersion": 146,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
