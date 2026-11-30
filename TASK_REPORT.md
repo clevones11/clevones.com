@@ -10,7 +10,7 @@ T086
 
 ## Statut
 
-EN_COURS
+TERMINÉE
 
 ## Objectif
 
@@ -18,7 +18,7 @@ Sécurité en couches (« double sécurité ») et conception du Workspace, selo
 
 ## Résultat
 
-Phases 0 à 8 implémentées et testées en CI (`9f814a0`). Détail : `reports/tasks/T086.md`. MERGED=NO, DEPLOYED=NO.
+Phases 0 à 8 fusionnées dans `main` (`812499f`, PR #18). CI `main` : `quality` FULL SUCCESS. Détail : `reports/tasks/T086.md`. MERGED=YES, DEPLOYED=NO.
 
 ## Fichiers créés
 
@@ -60,7 +60,7 @@ Phases 0 à 8 implémentées et testées en CI (`9f814a0`). Détail : `reports/t
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=2 additives, non appliquées en production
-- MERGED=NO
+- MERGED=YES
 - DEPLOYED=NO
 
 ## Commit
@@ -69,10 +69,12 @@ Phases 0 à 8 implémentées et testées en CI (`9f814a0`). Détail : `reports/t
 
 ## Pull Request
 
-- https://github.com/clevones11/clevones.com/pull/18 (ouverte, non fusionnée)
+- https://github.com/clevones11/clevones.com/pull/18 (fusionnée le 2026-11-30)
 
 ## Preuves
 
+- `main` `812499f` : `quality` FULL SUCCESS, Playwright 64 https://github.com/clevones11/clevones.com/actions/runs/46431632014 ; CodeQL SUCCESS, 0 alerte https://github.com/clevones11/clevones.com/actions/runs/46431632020
+- x200:quality-gate T086 : 11/11 PASS
 - PR #18 : `quality` https://github.com/clevones11/clevones.com/actions/runs/46423814598 ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/46423814709
 - PR #16 : `quality` mode=FULL SUCCESS https://github.com/clevones11/clevones.com/actions/runs/45419331714 sur `37df7ed`
 - reports/tasks/T086.md
