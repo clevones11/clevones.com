@@ -3555,6 +3555,222 @@
       "attempts": 2,
       "requiresHuman": false,
       "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T087",
+      "title": "W-1 Workspace : modèle de données et isolation",
+      "objective": "Organization, Membership, User.accountType, organizationId et accès filtré unique.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T086"
+      ],
+      "scope": [
+        "prisma",
+        "lib/workspace"
+      ],
+      "acceptanceCriteria": [
+        "Migrations additives uniquement",
+        "Tests prouvant qu'un client A ne voit jamais les données d'un client B"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T088",
+      "title": "W-2 Workspace : invitation et auto-inscription",
+      "objective": "Invitations, vérification d'e-mail, validation CLEVONE, mot de passe oublié.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T087"
+      ],
+      "scope": [
+        "prisma",
+        "lib/workspace",
+        "app/(auth)"
+      ],
+      "acceptanceCriteria": [
+        "Migrations additives uniquement",
+        "Jetons hachés à usage unique ; réponses identiques que le compte existe ou non"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T089",
+      "title": "W-3 Workspace : espace clients et partenaires",
+      "objective": "Espace externe par organisation, reprise de /portal.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T087",
+        "T088"
+      ],
+      "scope": [
+        "app/(dashboard)",
+        "lib/workspace",
+        "middleware.ts"
+      ],
+      "acceptanceCriteria": [
+        "Cookies __Host- propres à l'hôte",
+        "Aucune donnée d'une autre organisation"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T090",
+      "title": "W-4 Workspace : espace équipe et RBAC",
+      "objective": "Espace interne, rôles et permissions vérifiés côté serveur, MFA obligatoire.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T087"
+      ],
+      "scope": [
+        "prisma",
+        "lib/workspace",
+        "app/(equipe)",
+        "middleware.ts"
+      ],
+      "acceptanceCriteria": [
+        "Migrations additives uniquement",
+        "Permissions vérifiées par un helper unique"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T091",
+      "title": "W-5 Workspace : premier module CLEVONE DMS",
+      "objective": "Premier incrément ventes, puis stocks, facturation et rapports.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T090"
+      ],
+      "scope": [
+        "app/(equipe)",
+        "lib/dms",
+        "prisma"
+      ],
+      "acceptanceCriteria": [
+        "Migrations additives uniquement",
+        "Périmètre validé par la direction (W4)"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
     }
   ],
   "history": [
@@ -4905,9 +5121,49 @@
       "taskId": "T086",
       "status": "EN_COURS",
       "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T087",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T088",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T089",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T090",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T091",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
     }
   ],
-  "registryVersion": 150,
+  "registryVersion": 151,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
