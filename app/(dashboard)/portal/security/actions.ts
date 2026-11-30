@@ -30,7 +30,7 @@ const RATE_LIMIT_ERROR = "Trop de tentatives. Réessayez dans quelques minutes."
 const FORBIDDEN_ERROR = "Réservé aux comptes du portail.";
 
 /** Password re-check, rate limited; admins manage their MFA in the console. */
-async function checkPortalPassword(formData: FormData) {
+async function reauthenticatePortalUser(formData: FormData) {
   const actor = await requirePortalActor();
   const ctx = await getRequestAuditContext();
   if (actor.role !== "USER") {
@@ -49,14 +49,15 @@ async function checkPortalPassword(formData: FormData) {
     return { error: GENERIC_ERROR } as const;
   }
   clearFailedMfaSetup(actor.id, ctx.ipAddress);
-  return { user, ctx } as const;
+  // Never hand the password hash to the callers.
+  return { user: { id: user.id, email: user.email, role: user.role }, ctx } as const;
 }
 
 export async function startPortalEnrollment(
   _state: EnrollmentState,
   formData: FormData,
 ): Promise<EnrollmentState> {
-  const checked = await checkPortalPassword(formData);
+  const checked = await reauthenticatePortalUser(formData);
   if ("error" in checked) {
     return { error: checked.error };
   }
@@ -113,7 +114,7 @@ export async function disablePortalMfa(
   _state: MfaCodeState,
   formData: FormData,
 ): Promise<MfaCodeState> {
-  const checked = await checkPortalPassword(formData);
+  const checked = await reauthenticatePortalUser(formData);
   if ("error" in checked) {
     return { error: checked.error };
   }
