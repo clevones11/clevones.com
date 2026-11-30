@@ -18,7 +18,7 @@ Sécurité en couches (« double sécurité ») et conception du Workspace, selo
 
 ## Résultat
 
-Phases 0 à 8 implémentées et testées localement. Détail : `reports/tasks/T086.md`. MERGED=NO, DEPLOYED=NO.
+Phases 0 à 8 implémentées et testées en CI (`9f814a0`). Détail : `reports/tasks/T086.md`. MERGED=NO, DEPLOYED=NO.
 
 ## Fichiers créés
 
@@ -34,11 +34,14 @@ Phases 0 à 8 implémentées et testées localement. Détail : `reports/tasks/T0
 
 ## Tests réussis
 
-- npm test 265/265 ; x200:test 77/77 ; PostgreSQL 9/9 ; Playwright 64/64 (build de production, base neuve)
+- Local : npm test 265/265 ; x200:test 77/77 ; PostgreSQL 9/9 ; Playwright 64/64
+- CI `9f814a0` : `quality` mode=FULL SUCCESS, 15/15 étapes, Playwright 64 (run 46423814598)
+- CI `9f814a0` : CodeQL SUCCESS, 0 alerte (run 46423814709) ; l'alerte élevée vue sur `5a77f33` est corrigée par `9f814a0`
 
 ## Tests échoués
 
-- Échecs e2e antérieurs (timeouts de connexion) : `next dev` lit des manifestes en cours d'écriture (`loadManifest`). Prouvé sans la phase 2 par le run 46400878824 sur `main` (échec `playwright` seul). Corrigé : e2e sur `next build` + `next start`.
+- Dependency Review, non obligatoire : ÉCHEC sur `9f814a0` (run 46423814814, 2 tentatives), graphe de dépendances désactivé sur le dépôt ; aucune dépendance contrôlée
+- Antérieur, corrigé : `playwright` rouge sur `main` `7ebccc0` (run 46400878824), lecture de manifeste `next dev`
 
 ## Lint
 
@@ -62,15 +65,17 @@ Phases 0 à 8 implémentées et testées localement. Détail : `reports/tasks/T0
 
 ## Commit
 
-- Voir `reports/tasks/T086.md`
+- Dernier commit de code : `9f814a0`. Liste par phase : `reports/tasks/T086.md`
 
 ## Pull Request
 
-- aucune pour l'instant
+- https://github.com/clevones11/clevones.com/pull/18 (ouverte, non fusionnée)
 
 ## Preuves
 
-- PR #16 : job quality mode=FULL SUCCESS (artefact relu), run https://github.com/clevonegroup911/clevones.com/actions/runs/45419331714 sur `37df7ed`
+- PR #18 : `quality` https://github.com/clevones11/clevones.com/actions/runs/46423814598 ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/46423814709
+- PR #16 : `quality` mode=FULL SUCCESS https://github.com/clevones11/clevones.com/actions/runs/45419331714 sur `37df7ed`
+- reports/tasks/T086.md
 
 ## Risques
 
