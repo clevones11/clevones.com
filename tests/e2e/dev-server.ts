@@ -10,7 +10,7 @@ import {
 } from "./env";
 import { createFreshE2eDatabase, dropFreshE2eDatabase } from "./fresh-database";
 import { startEphemeralE2ePostgres, stopEphemeralE2ePostgres } from "./postgres";
-import { seedE2eAdmin } from "./seed";
+import { seedE2ePortalUser } from "./seed";
 
 const STATE_FILE = join(process.cwd(), "tests/e2e/.runtime-state.json");
 const FALLBACK_DATABASE_URL =
@@ -79,7 +79,7 @@ async function main() {
 
   if (dbReady) {
     migrateWithRetry(env);
-    await seedE2eAdmin(databaseUrl);
+    await seedE2ePortalUser(databaseUrl);
   }
 
   writeFileSync(

@@ -17,6 +17,7 @@ import {
 } from "@/lib/auth/managed-users";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { isStepUpFresh, STEP_UP_MESSAGE } from "@/lib/auth/step-up";
 import { formatZodFieldErrors } from "@/lib/validation/admin-auth";
 
 export type AdminUsersActionState = {
@@ -36,6 +37,9 @@ export async function createManagedUserAction(
   formData: FormData,
 ): Promise<AdminUsersActionState> {
   const actor = await requireAdmin();
+  if (!isStepUpFresh(actor.mfaVerifiedAt)) {
+    return { error: STEP_UP_MESSAGE };
+  }
   const parsed = createManagedUserSchema.safeParse({
     email: formString(formData, "email"),
     firstName: formString(formData, "firstName"),
@@ -76,6 +80,9 @@ export async function disableManagedUserAction(
   formData: FormData,
 ): Promise<AdminUsersActionState> {
   const actor = await requireAdmin();
+  if (!isStepUpFresh(actor.mfaVerifiedAt)) {
+    return { error: STEP_UP_MESSAGE };
+  }
   const userId = formString(formData, "userId");
   if (!userId) {
     return { error: "Identifiant manquant." };
@@ -107,6 +114,9 @@ export async function createDocumentGrantAction(
   formData: FormData,
 ): Promise<AdminUsersActionState> {
   const actor = await requireAdmin();
+  if (!isStepUpFresh(actor.mfaVerifiedAt)) {
+    return { error: STEP_UP_MESSAGE };
+  }
   const documentId = formString(formData, "documentId");
   const userId = formString(formData, "userId");
   const canRead = formString(formData, "canRead") === "true";
@@ -151,6 +161,9 @@ export async function revokeDocumentGrantAction(
   formData: FormData,
 ): Promise<AdminUsersActionState> {
   const actor = await requireAdmin();
+  if (!isStepUpFresh(actor.mfaVerifiedAt)) {
+    return { error: STEP_UP_MESSAGE };
+  }
   const documentId = formString(formData, "documentId");
   const userId = formString(formData, "userId");
   if (!documentId || !userId) {

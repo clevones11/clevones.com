@@ -2,10 +2,11 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 
-import { canAccessAdminConsole, toAdminActor } from "@/lib/auth/admin-access";
+import { getAdminSessionDenialReason, toAdminActor } from "@/lib/auth/admin-access";
 import {
   canAccessPortal,
   canSignInAsPortalUser,
+  isPortalMfaSatisfied,
   toPortalActor,
   type PortalActor,
 } from "@/lib/auth/portal-access";
@@ -39,8 +40,8 @@ export async function getOptionalPortalActor(): Promise<PortalActor | null> {
       select: userSelect,
     });
 
-    if (user && canSignInAsPortalUser(user) && canAccessPortal(user)) {
-      return toPortalActor(user);
+    if (user && canSignInAsPortalUser(user) && canAccessPortal(user) && isPortalMfaSatisfied(user, portalClaims.mfaAt)) {
+      return { ...toPortalActor(user), mfaEnabled: user.mfaEnabled };
     }
 
     await clearPortalSessionCookie();
@@ -56,7 +57,7 @@ export async function getOptionalPortalActor(): Promise<PortalActor | null> {
     select: userSelect,
   });
 
-  if (!user || !canAccessAdminConsole(user)) {
+  if (!user || getAdminSessionDenialReason(user, adminClaims.mfaAt)) {
     return null;
   }
 
@@ -65,7 +66,7 @@ export async function getOptionalPortalActor(): Promise<PortalActor | null> {
     return null;
   }
 
-  return toPortalActor(admin);
+  return { ...toPortalActor(admin), mfaEnabled: admin.mfaEnabled };
 }
 
 export async function requirePortalActor(): Promise<PortalActor> {

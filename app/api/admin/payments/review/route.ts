@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { assertSameOriginMutation } from "@/lib/http/same-origin";
+
+import { stepUpRequiredResponse } from "@/lib/auth/step-up-response";import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { getOptionalAdminActor } from "@/lib/auth/require-admin";
 import { readJsonBody } from "@/lib/http/read-json-body";
@@ -22,6 +23,10 @@ export async function POST(request: Request) {
   const actor = await getOptionalAdminActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
+  }
+  const stepUp = stepUpRequiredResponse(actor);
+  if (stepUp) {
+    return stepUp;
   }
   if (!canAccessAdminPayments(actor.role)) {
     return NextResponse.json({ error: "Accès admin paiements refusé." }, { status: 403 });

@@ -13,6 +13,8 @@ export type AdminActor = {
   lastName: string;
   role: AdminRole;
   mfaEnabled: boolean;
+  /** Last verified second factor (seconds since epoch). */
+  mfaVerifiedAt?: number;
 };
 
 export function isAdminRole(role: UserRole): role is AdminRole {
@@ -76,4 +78,20 @@ export function getAdminAccessDenialReason(
 
 export function isActiveStatus(status: UserStatus): boolean {
   return status === "ACTIVE";
+}
+
+/**
+ * Console sessions need an active admin, MFA enabled on the account, and a
+ * session issued after a verified second factor. No environment flag or
+ * test mode can relax this rule.
+ */
+export function getAdminSessionDenialReason(
+  user: { role: UserRole; status: UserStatus; mfaEnabled: boolean },
+  mfaVerifiedAt: number | undefined,
+): string | null {
+  const denial = getAdminAccessDenialReason(user);
+  if (denial) return denial;
+  if (!user.mfaEnabled) return "mfa_not_enrolled";
+  if (mfaVerifiedAt === undefined) return "mfa_not_verified";
+  return null;
 }

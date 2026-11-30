@@ -65,6 +65,8 @@ model MfaChallenge {
   id           String    @id @default(uuid())
   userId       String
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// `admin-login`, `admin-enroll` (forced enrollment) or `portal-login`.
+  purpose      String    @default("admin-login")
   callbackUrl  String
   failureCount Int       @default(0)
   expiresAt    DateTime

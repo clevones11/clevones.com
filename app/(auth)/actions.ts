@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
+import { issueMfaFlow, PORTAL_LOGIN_FLOW } from "@/lib/auth/mfa-flow";
 import {
   canSignInAsPortalUser,
   getPortalSignInDenialReason,
@@ -87,6 +88,8 @@ export async function loginPortalUser(
     return { error: RATE_LIMIT_ERROR };
   }
 
+  let mfaRequired = false;
+
   try {
     const user = await prisma.user.findUnique({
       where: { email },
@@ -96,6 +99,7 @@ export async function loginPortalUser(
         passwordHash: true,
         role: true,
         status: true,
+        mfaEnabled: true,
       },
     });
 
@@ -132,6 +136,12 @@ export async function loginPortalUser(
       return { error: GENERIC_LOGIN_ERROR };
     }
 
+    clearFailedLogins(rateLimitKey);
+    if (user.mfaEnabled) {
+      await clearPortalSessionCookie();
+      await issueMfaFlow(PORTAL_LOGIN_FLOW, user.id, safePortalCallbackUrl(callbackUrl));
+      mfaRequired = true;
+    } else {
     await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       await tx.user.update({
         where: { id: user.id },
@@ -151,17 +161,21 @@ export async function loginPortalUser(
       );
     });
 
-    clearFailedLogins(rateLimitKey);
     await setPortalSessionCookie({
       sub: user.id,
       email: user.email,
       role: "USER",
     });
+    }
   } catch {
     return {
       error:
         "La connexion au portail est temporairement indisponible. Réessayez plus tard.",
     };
+  }
+
+  if (mfaRequired) {
+    redirect(authRoutes.portalMfaVerify);
   }
 
   redirect(safePortalCallbackUrl(callbackUrl));

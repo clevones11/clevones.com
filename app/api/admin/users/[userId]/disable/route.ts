@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { assertSameOriginMutation } from "@/lib/http/same-origin";
+
+import { stepUpRequiredResponse } from "@/lib/auth/step-up-response";import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
@@ -22,6 +23,10 @@ export async function POST(request: Request, context: RouteContext) {
   const actor = await getOptionalAdminActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
+  }
+  const stepUp = stepUpRequiredResponse(actor);
+  if (stepUp) {
+    return stepUp;
   }
 
   const { userId } = await context.params;

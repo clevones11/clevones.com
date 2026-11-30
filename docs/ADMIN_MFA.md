@@ -22,7 +22,7 @@ La validation TOTP ou recovery :
 - consomme le challenge dans la même transaction ;
 - pose ensuite seulement le cookie de session administrateur.
 
-L'enrôlement et la désactivation sont réservés au `SUPER_ADMIN` sur **son propre** compte. Les server actions ignorent tout identifiant client : elles utilisent la session serveur.
+L'enrôlement concerne chaque compte pour lui-même ; la désactivation est réservée au `SUPER_ADMIN` sur **son propre** compte. Les server actions ignorent tout identifiant client : elles utilisent la session serveur.
 
 ## Variables requises
 
@@ -49,18 +49,30 @@ openssl rand -base64 32
 
 Contrôler que la sortie fait 44 caractères, se termine par `=` et ne contient pas d'espace. La coller uniquement dans le secret d'environnement du runtime. Ne jamais la journaliser, la coller dans un ticket ou la committer.
 
-## Enrôlement du SUPER_ADMIN
+## Enrôlement forcé (ADMIN et SUPER_ADMIN)
 
-1. Se connecter avec mot de passe (sans MFA tant que `mfaEnabled` est faux).
-2. Ouvrir `/admin/security/mfa`.
-3. Confirmer le mot de passe du compte courant.
-4. Scanner le QR ou saisir la clé manuelle dans une application TOTP (Google Authenticator, Microsoft Authenticator, ou compatible).
-5. Valider un premier code à 6 chiffres **dans les dix minutes**.
-6. Enregistrer les codes de récupération affichés : ils ne seront plus renvoyés par le serveur.
+La MFA est obligatoire (T086). Aucun drapeau ni mode de test ne la contourne.
 
-Un enrôlement pending expiré ne peut pas être confirmé. Un nouvel enrôlement le remplace transactionnellement. Un secret déjà actif ne peut pas être écrasé par un pending.
+1. E-mail et mot de passe sur `/admin/login`. Sans MFA active, aucune session console n'est créée : un jeton signé, à usage unique, de dix minutes (`admin_mfa_enroll`, ligne `MfaChallenge` de but `admin-enroll`) n'ouvre que `/admin/login/mfa/setup`.
+2. « Configurer la MFA », puis QR code ou clé manuelle.
+3. Un code TOTP valide active la MFA, consomme le jeton et crée la session dans le même parcours.
+4. Les codes de récupération sont affichés **une seule fois**, sur cette page.
 
-Le code TOTP utilisé pour activer la MFA est mémorisé dans `lastUsedStep` et ne peut pas servir ensuite à une connexion.
+Cinq codes faux invalident le jeton. Risque résiduel : tant qu'un compte n'est pas enrôlé, celui qui connaît son mot de passe peut l'enrôler. Enrôler chaque compte dès le déploiement.
+
+## Step-up (10 minutes)
+
+L'heure du dernier second facteur est portée par la session signée (`mfa_at`). Au-delà de dix minutes, ces actions exigent `/admin/security/step-up` : création et désactivation d'utilisateur, droits sur documents, décisions et activations de paiement, actions humaines X200 (hors aperçu). Désactiver la MFA et régénérer les codes exigent un code dans le formulaire même. Un ADMIN ne peut pas désactiver sa MFA ; un SUPER_ADMIN doit fournir mot de passe et code, puis est déconnecté.
+
+## MFA du portail
+
+Facultative, dans `/portal/security` ; recommandée par un bandeau. Une fois active, la connexion passe par `/sign-in/mfa`.
+
+## Procédure de secours (propriétaire)
+
+1. Téléphone perdu : utiliser un code de récupération sur `/admin/login/mfa`, puis régénérer les codes.
+2. Codes perdus aussi : depuis la console du serveur, sauvegarder la base, créer un autre SUPER_ADMIN avec `npm run admin:create` (`ALLOW_ADMIN_CREATE_IN_PRODUCTION=true` le temps de la commande), se connecter avec lui et s'enrôler.
+3. Le compte bloqué reste à traiter par un opérateur habilité, selon un runbook hors dépôt.
 
 ## Connexion TOTP et recovery
 

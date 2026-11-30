@@ -3,7 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 
 import {
-  canAccessAdminConsole,
+  getAdminSessionDenialReason,
   toAdminActor,
   type AdminActor,
 } from "@/lib/auth/admin-access";
@@ -33,11 +33,12 @@ export async function getOptionalAdminActor(): Promise<AdminActor | null> {
     },
   });
 
-  if (!user || !canAccessAdminConsole(user)) {
+  if (!user || getAdminSessionDenialReason(user, claims.mfaAt)) {
     return null;
   }
 
-  return toAdminActor(user);
+  const actor = toAdminActor(user);
+  return actor ? { ...actor, mfaVerifiedAt: claims.mfaAt } : null;
 }
 
 export async function requireAdmin(): Promise<AdminActor> {

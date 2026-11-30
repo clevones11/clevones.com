@@ -37,6 +37,7 @@ import {
 } from "@/lib/auth/rate-limit";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { safeAdminCallbackUrl } from "@/lib/auth/routes";
+import { nowSeconds } from "@/lib/auth/step-up";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { setAdminSessionCookie } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
@@ -234,6 +235,7 @@ export async function verifyAdminMfa(
       const consumedChallenge = await consumeMfaChallenge(tx, {
         id: claims.jti,
         userId: user.id,
+        purpose: "admin-login",
       });
       if (!consumedChallenge) {
         throw new Error("challenge_unusable");
@@ -267,6 +269,7 @@ export async function verifyAdminMfa(
       sub: user.id,
       email: user.email,
       role: user.role,
+      mfaAt: nowSeconds(),
     });
     await trackAnalyticsEvent({
       name: "ADMIN_LOGIN",

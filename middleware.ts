@@ -9,8 +9,9 @@ import {
   isProtectedPath,
   safeAdminCallbackUrl,
 } from "@/lib/auth";
+import { ADMIN_MFA_ENROLL_COOKIE } from "@/lib/auth/cookie-names";
 import { ADMIN_MFA_CHALLENGE_COOKIE } from "@/lib/auth/mfa-challenge-cookie";
-import { verifyMfaChallengeToken } from "@/lib/auth/mfa-challenge-token";
+import { ADMIN_ENROLL_TOKEN, verifyMfaChallengeToken } from "@/lib/auth/mfa-challenge-token";
 import { PORTAL_SESSION_COOKIE } from "@/lib/auth/portal-session-cookie";
 import { verifyPortalSessionToken } from "@/lib/auth/portal-session-token";
 import { ADMIN_SESSION_COOKIE } from "@/lib/auth/session-cookie";
@@ -135,12 +136,19 @@ export async function middleware(request: NextRequest) {
       return secure(NextResponse.redirect(new URL(adminRoutes.mfaVerify, origin)));
     }
 
+    const enrollToken = request.cookies.get(ADMIN_MFA_ENROLL_COOKIE)?.value;
+    if (enrollToken && (await verifyMfaChallengeToken(enrollToken, ADMIN_ENROLL_TOKEN))) {
+      return secure(NextResponse.redirect(new URL(adminRoutes.mfaSetup, origin)));
+    }
+
     const loginUrl = new URL(adminRoutes.login, origin);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return secure(NextResponse.redirect(loginUrl));
   }
 
-  if (isAdminPublicPath(pathname) && adminSession) {
+  // The setup page shows the recovery codes once, right after the session
+  // cookie is set: it must not bounce to the dashboard.
+  if (isAdminPublicPath(pathname) && pathname !== adminRoutes.mfaSetup && adminSession) {
     const callbackUrl = safeAdminCallbackUrl(
       request.nextUrl.searchParams.get("callbackUrl"),
     );

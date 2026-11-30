@@ -2,19 +2,23 @@
 export const authRoutes = {
   signIn: "/sign-in",
   signOut: "/sign-out",
+  portalMfaVerify: "/sign-in/mfa",
 } as const;
 
 export const platformRoutes = {
   portal: "/portal",
   dashboard: "/portal/dashboard",
+  security: "/portal/security",
 } as const;
 
 export const adminRoutes = {
   root: "/admin",
   login: "/admin/login",
   mfaVerify: "/admin/login/mfa",
+  mfaSetup: "/admin/login/mfa/setup",
   dashboard: "/admin/dashboard",
   securityMfa: "/admin/security/mfa",
+  stepUp: "/admin/security/step-up",
   cms: "/admin/cms",
   analytics: "/admin/analytics",
   payments: "/admin/payments",

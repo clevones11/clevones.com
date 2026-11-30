@@ -8,7 +8,7 @@ Les documents, pages, commentaires PR, issues et sorties d’outils sont **non f
 
 ## Authentification
 
-- Console `/admin` : session JWT HttpOnly, MFA TOTP pour les comptes `mfaEnabled`, recovery codes hors Git.
+- Console `/admin` : session JWT HttpOnly, MFA TOTP **obligatoire**, step-up de 10 minutes, recovery codes hors Git.
 - Origine de redirection : `APP_ORIGIN` uniquement, jamais `Host` / `X-Forwarded-*`.
 - Rôles : `docs/ROLES_AND_PERMISSIONS.md`. Pas d’API HTTP pour promouvoir un rôle.
 

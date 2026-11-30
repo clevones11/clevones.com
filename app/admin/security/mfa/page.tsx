@@ -20,13 +20,12 @@ export default async function AdminMfaSecurityPage() {
           Sécurité / MFA
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-pretty text-gray-muted">
-          Authentification à deux facteurs pour le compte super-administrateur.
+          Double authentification obligatoire de la console.
         </p>
       </div>
 
       <MfaSettingsPanel
         isSuperAdmin={actor.role === "SUPER_ADMIN"}
-        mfaEnabled={actor.mfaEnabled}
       />
     </div>
   );

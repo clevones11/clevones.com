@@ -6,6 +6,8 @@ export type AdminSessionClaims = {
   sub: string;
   email: string;
   role: "SUPER_ADMIN" | "ADMIN";
+  /** Seconds since epoch of the last verified second factor. */
+  mfaAt?: number;
 };
 
 const SESSION_AUDIENCE = "clevones-admin";
@@ -38,6 +40,9 @@ function toSessionClaims(payload: JWTPayload): AdminSessionClaims | null {
     sub: payload.sub,
     email: payload.email,
     role: payload.role,
+    ...(typeof payload.mfa_at === "number" && Number.isFinite(payload.mfa_at)
+      ? { mfaAt: payload.mfa_at }
+      : {}),
   };
 }
 
@@ -55,6 +60,7 @@ export async function createAdminSessionToken(
   return new SignJWT({
     email: claims.email,
     role: claims.role,
+    ...(claims.mfaAt === undefined ? {} : { mfa_at: claims.mfaAt }),
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(claims.sub)

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { assertSameOriginMutation } from "@/lib/http/same-origin";
+
+import { stepUpRequiredResponse } from "@/lib/auth/step-up-response";import { assertSameOriginMutation } from "@/lib/http/same-origin";
 import { z } from "zod";
 
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
@@ -54,6 +55,10 @@ export async function POST(request: Request) {
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
   }
+  const stepUp = stepUpRequiredResponse(actor);
+  if (stepUp) {
+    return stepUp;
+  }
 
   let body: unknown;
   try {
@@ -107,6 +112,10 @@ export async function DELETE(request: Request) {
   const actor = await getOptionalAdminActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
+  }
+  const stepUp = stepUpRequiredResponse(actor);
+  if (stepUp) {
+    return stepUp;
   }
 
   let body: unknown;

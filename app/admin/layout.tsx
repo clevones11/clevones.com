@@ -60,14 +60,19 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               >
                 X200
               </Link>
-              {actor.role === "SUPER_ADMIN" ? (
-                <Link
-                  href={adminRoutes.securityMfa}
-                  className="text-xs font-medium text-gold-muted transition-colors hover:text-gold"
-                >
-                  Sécurité / MFA
-                </Link>
-              ) : null}
+              <Link
+                href={adminRoutes.securityMfa}
+                className="text-xs font-medium text-gold-muted transition-colors hover:text-gold"
+              >
+                Sécurité / MFA
+              </Link>
+              <Link
+                href={adminRoutes.stepUp}
+                prefetch={false}
+                className="text-xs font-medium text-gold-muted transition-colors hover:text-gold"
+              >
+                Confirmer mon identité
+              </Link>
               <form action={logoutAdmin}>
                 <button
                   type="submit"

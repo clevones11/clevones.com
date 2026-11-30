@@ -41,6 +41,7 @@ export async function readMfaChallengeClaims(): Promise<MfaChallengeClaims | nul
   const challenge = await findUsableMfaChallenge(prisma, {
     id: jwtClaims.jti,
     userId: jwtClaims.sub,
+    purpose: "admin-login",
   });
   if (!challenge || challenge.userId !== jwtClaims.sub) {
     return null;

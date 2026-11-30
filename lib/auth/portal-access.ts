@@ -6,6 +6,7 @@ export type PortalActor = {
   firstName: string;
   lastName: string;
   role: UserRole;
+  mfaEnabled?: boolean;
 };
 
 export function canAccessPortal(
@@ -63,4 +64,12 @@ export function toPortalActor(
     lastName: user.lastName,
     role: user.role,
   };
+}
+
+/** A portal account with MFA enabled needs a session that passed it. */
+export function isPortalMfaSatisfied(
+  user: { mfaEnabled: boolean },
+  mfaVerifiedAt: number | undefined,
+): boolean {
+  return !user.mfaEnabled || mfaVerifiedAt !== undefined;
 }
