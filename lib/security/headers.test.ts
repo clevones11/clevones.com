@@ -55,7 +55,7 @@ describe("security headers", () => {
     );
     assert.match(csp.get("script-src") ?? "", /'unsafe-eval'/);
     assert.match(csp.get("connect-src") ?? "", /ws:/);
-    assert.match(csp.get("connect-src") ?? "", /http:\/\/localhost:\*/);
+    assert.doesNotMatch(csp.get("connect-src") ?? "", /localhost|127\./);
     assert.equal(csp.has("upgrade-insecure-requests"), false);
   });
 

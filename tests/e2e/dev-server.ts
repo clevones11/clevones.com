@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -8,7 +8,7 @@ import {
   e2eAppEnv,
   resolveProvidedE2eDatabaseUrl,
 } from "./env";
-import { createFreshE2eDatabase } from "./fresh-database";
+import { createFreshE2eDatabase, dropFreshE2eDatabase } from "./fresh-database";
 import { startEphemeralE2ePostgres, stopEphemeralE2ePostgres } from "./postgres";
 import { seedE2eAdmin } from "./seed";
 
@@ -87,18 +87,30 @@ async function main() {
     `${JSON.stringify({ databaseUrl, serverUrl, startedDocker, dbReady }, null, 2)}\n`,
   );
 
-  // Keep `next dev` for Playwright: `next start` + NODE_ENV=production forces Secure
-  // cookies that break http://127.0.0.1 e2e sessions. X200_E2E skips costly remote
-  // mirror fetches to reduce next-dev flake under FULL CI load.
+  // Production build on purpose: `next dev` rewrites its manifests while pages
+  // are being rendered ("clientReferenceManifest", "Unexpected end of JSON
+  // input"), which broke login redirects at random. It also means the suite
+  // runs with the real production CSP, HSTS and cookie attributes.
+  rmSync(join(process.cwd(), ".next"), { recursive: true, force: true });
+  try {
+    execFileSync(NEXT_BIN, ["build"], { env, stdio: "inherit" });
+  } catch (error) {
+    // Playwright skips globalTeardown when the web server never starts.
+    if (dbReady) {
+      await dropFreshE2eDatabase(serverUrl, databaseUrl);
+    }
+    throw error;
+  }
+
   const child = spawn(
     NEXT_BIN,
-    ["dev", "--hostname", "127.0.0.1", "--port", String(E2E_PORT)],
+    ["start", "--hostname", "localhost", "--port", String(E2E_PORT)],
     {
       env,
       stdio: "inherit",
     },
   );
-  process.stderr.write("e2e webServer mode=next dev (X200_E2E remote skip enabled)\n");
+  process.stderr.write("e2e webServer mode=next start (X200_E2E remote skip enabled)\n");
 
   child.on("exit", (code) => {
     process.exit(code ?? 1);

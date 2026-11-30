@@ -57,11 +57,8 @@ export function buildContentSecurityPolicy({
 
   const connectSrc = ["'self'"];
   if (!isProduction) {
-    // HMR websocket, and the loopback alias: in `next dev`, `NextURL`
-    // rewrites 127.0.0.1 to `localhost` in middleware redirects, so an RSC
-    // fetch on http://127.0.0.1 is redirected to http://localhost (a
-    // different origin). Production hosts are never rewritten.
-    connectSrc.push("ws:", "wss:", "http://localhost:*", "http://127.0.0.1:*");
+    // HMR websocket of `next dev`.
+    connectSrc.push("ws:", "wss:");
   }
 
   const directives: string[] = [

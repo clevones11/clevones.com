@@ -45,6 +45,6 @@ export default defineConfig({
     command: "npx tsx tests/e2e/dev-server.ts",
     url: `${E2E_ORIGIN}/admin/login`,
     reuseExistingServer: false,
-    timeout: 180_000,
+    timeout: 600_000,
   },
 });

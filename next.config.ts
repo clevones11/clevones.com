@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { buildStaticSecurityHeaders } from "./lib/security/headers";
+import { buildStaticSecurityHeaders, isProductionEnv } from "./lib/security/headers";
 
 /**
  * Playwright runs on `next dev` (tests/e2e/dev-server.ts sets X200_E2E=1).
@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: buildStaticSecurityHeaders({
-          isProduction: process.env.NODE_ENV === "production",
+          isProduction: isProductionEnv(),
         }),
       },
     ];

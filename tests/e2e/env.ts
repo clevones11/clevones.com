@@ -67,7 +67,12 @@ export function assertAllowedE2eDatabaseUrl(raw: string): string {
 }
 
 export const E2E_PORT = 3100;
-export const E2E_ORIGIN = `http://127.0.0.1:${E2E_PORT}`;
+/**
+ * `localhost` on purpose: the suite runs on a production build, whose cookies
+ * are `Secure`. Browsers and Playwright both accept them on http://localhost,
+ * and `NextURL` rewrites 127.0.0.1 to localhost in middleware redirects.
+ */
+export const E2E_ORIGIN = `http://localhost:${E2E_PORT}`;
 
 /** Dummy CI/e2e secrets — never production values. Length >= 32. */
 export const E2E_AUTH_SECRET = "ci-only-auth-secret-not-for-production-use";
@@ -76,7 +81,7 @@ export const E2E_MFA_ENCRYPTION_KEY =
 
 export function e2eAppEnv(databaseUrl: string): NodeJS.ProcessEnv {
   const env: Record<string, string> = {
-    NODE_ENV: "development",
+    NODE_ENV: "production",
   };
   for (const [key, value] of Object.entries(process.env)) {
     if (typeof value === "string") {
@@ -84,7 +89,7 @@ export function e2eAppEnv(databaseUrl: string): NodeJS.ProcessEnv {
     }
   }
   // Prevent Actions/runner tokens from driving live GitHub calls during Playwright.
-  // Mirror remote fetches would otherwise add latency/flakes under next dev.
+  // Mirror remote fetches would otherwise add latency/flakes.
   delete env.GITHUB_TOKEN;
   delete env.GH_TOKEN;
   env.DATABASE_URL = databaseUrl;
@@ -98,7 +103,7 @@ export function e2eAppEnv(databaseUrl: string): NodeJS.ProcessEnv {
   }
   return {
     ...env,
-    NODE_ENV: "development",
+    NODE_ENV: "production",
   };
 }
 
