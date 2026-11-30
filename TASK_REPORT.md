@@ -18,9 +18,7 @@ Sécurité en couches (« double sécurité ») et conception du Workspace, selo
 
 ## Résultat
 
-Arrêtée avant la phase 3 le 2026-11-30. `feat/security-hardening` a été créée depuis `37df7ed` (tête de `feat/site-identity-contact-nav`, PR #16), pas depuis `main` (`59c6b69`). Vérifié le 2026-11-30 (API GitHub, `git ls-remote`) : PR #16 toujours ouverte, `origin/main` à `59c6b69` ; `git merge origin/main` : « Already up to date ».
-
-Phases 0 à 2 commitées localement, rien de poussé. Phases 3 à 8 non livrées. Suite e2e NON verte.
+PR #16 fusionnée (`7ebccc0`) et `main` fusionnée dans la branche (`06d7fe5`, sans conflit). La branche avait été créée depuis `37df7ed`. Phases 0 à 2 commitées. Phases 3 à 8 en cours.
 
 ## Fichiers créés
 
@@ -36,16 +34,13 @@ Phases 0 à 2 commitées localement, rien de poussé. Phases 3 à 8 non livrées
 
 ## Tests réussis
 
-- npm test : 247/247 (inclut des modules des phases 4 et 5 non commités)
-- CSP de production sans alias de bouclage : le test échoue bien si la garde NODE_ENV est retirée
-- npm run x200:validate : valide
+- Playwright complet, build de production, base neuve : 52/52
+- x200:quality-gate T084 : OK
+- En-têtes vérifiés sur `next start`
 
 ## Tests échoués
 
-- Playwright complet, base neuve, 2026-11-30 : 10 échecs, tous `waitForURL` 90 s, run arrêté au test 31/52. Aucune violation CSP dans le journal.
-- Cause observée : `next dev` lève `Expected clientReferenceManifest to be defined` et `Unexpected end of JSON input` sur `/admin/login` (5), `/admin/login/mfa` (6) et `/sign-in` (1). Interprétation : manifestes `.next` lus pendant leur réécriture ; la redirection de la server action n'aboutit pas. Machine chargée (load 14). Même famille d'erreur que le run CI de la PR #16 du 2026-11-23.
-- Non prouvé : absence de contribution de la phase 2 (pas de run comparatif sur `37df7ed`). `onDemandEntries` ne suffit pas.
-- Run report-only du 2026-11-26 (41/52) : worktree édité pendant l'exécution ; ne pas l'utiliser comme preuve.
+- Échecs e2e antérieurs (timeouts de connexion) : `next dev` lit des manifestes en cours d'écriture (`loadManifest`). Prouvé sans la phase 2 par le run 46400878824 sur `main` (échec `playwright` seul). Corrigé : e2e sur `next build` + `next start`.
 
 ## Lint
 
@@ -84,7 +79,7 @@ Phases 0 à 2 commitées localement, rien de poussé. Phases 3 à 8 non livrées
 
 ## Blocage
 
-- PR #16 non fusionnée ; suite e2e non verte sur `next dev`
+- aucun
 
 ## Prochaine tâche prête
 
