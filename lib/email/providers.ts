@@ -6,8 +6,8 @@ export function createConsoleEmailProvider(): EmailProvider {
     name: "console",
     async send(message: EmailMessage): Promise<EmailSendResult> {
       const preview = {
-        to: message.to.map((item) => item.email),
-        subject: message.subject,
+        recipients: message.to.length,
+        subjectLength: message.subject.length,
         locale: message.locale ?? "en",
         textBytes: message.text.length,
       };

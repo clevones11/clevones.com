@@ -100,7 +100,7 @@ export async function POST(request: Request) {
       path: "/api/initiative-submission",
       label: isProduct
         ? `product:${submission.product}`
-        : submission.expectedCollaborationType.slice(0, 80),
+        : "initiative",
     });
 
     return NextResponse.json({

@@ -11,6 +11,7 @@ import {
   readDocumentBytes,
   softDeleteDocument,
 } from "@/lib/documents/service";
+import { buildAttachmentDisposition, safeDownloadType } from "@/lib/security/file-type";
 
 export const runtime = "nodejs";
 
@@ -53,8 +54,8 @@ export async function GET(_request: Request, context: RouteContext) {
 
     return new NextResponse(bytes, {
       headers: {
-        "Content-Type": document.mimeType,
-        "Content-Disposition": `attachment; filename="${document.fileName.replace(/"/g, "")}"`,
+        "Content-Type": safeDownloadType(document.mimeType),
+        "Content-Disposition": buildAttachmentDisposition(document.fileName),
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
       },

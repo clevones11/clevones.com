@@ -36,6 +36,7 @@
     "x200:autopilot:daemon": "node scripts/x200-autopilot.mjs --daemon",
     "test:e2e": "playwright test",
     "admin:create": "node --env-file=.env --import tsx scripts/create-admin.ts",
+    "data:purge-submissions": "node --env-file=.env --import tsx scripts/data-purge-submissions.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",

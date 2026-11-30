@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { dropFreshE2eDatabase } from "./fresh-database";
@@ -17,6 +17,7 @@ export default async function globalTeardown(): Promise<void> {
     if (state.dbReady && state.serverUrl && state.databaseUrl) {
       await dropFreshE2eDatabase(state.serverUrl, state.databaseUrl);
     }
+    rmSync(STATE_FILE, { force: true });
     if (state.startedDocker) {
       stopEphemeralE2ePostgres();
     }

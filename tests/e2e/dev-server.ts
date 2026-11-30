@@ -6,6 +6,7 @@ import { join } from "node:path";
 import {
   E2E_PORT,
   e2eAppEnv,
+  generateE2eSecrets,
   resolveProvidedE2eDatabaseUrl,
 } from "./env";
 import { createFreshE2eDatabase, dropFreshE2eDatabase } from "./fresh-database";
@@ -75,7 +76,8 @@ async function resolveDatabase(): Promise<{
 async function main() {
   const { databaseUrl: serverUrl, startedDocker, dbReady } = await resolveDatabase();
   const databaseUrl = dbReady ? await createFreshE2eDatabase(serverUrl) : serverUrl;
-  const env = e2eAppEnv(databaseUrl);
+  const secrets = generateE2eSecrets();
+  const env = e2eAppEnv(databaseUrl, secrets);
 
   if (dbReady) {
     migrateWithRetry(env);
@@ -84,7 +86,8 @@ async function main() {
 
   writeFileSync(
     STATE_FILE,
-    `${JSON.stringify({ databaseUrl, serverUrl, startedDocker, dbReady }, null, 2)}\n`,
+    `${JSON.stringify({ authSecret: secrets.authSecret, databaseUrl, serverUrl, startedDocker, dbReady }, null, 2)}\n`,
+    { mode: 0o600 },
   );
 
   // Production build on purpose: `next dev` rewrites its manifests while pages

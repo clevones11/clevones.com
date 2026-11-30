@@ -9,7 +9,7 @@ import {
   requireE2eDatabase,
   submitAdminPassword,
 } from "./admin-login";
-import { E2E_AUTH_SECRET, E2E_ORIGIN } from "./env";
+import { E2E_ORIGIN } from "./env";
 import { captureSafeEvidence } from "./safe-screenshot";
 import { createE2eAccount, totpCode } from "./seed";
 import { test, expect } from "./test";
@@ -19,6 +19,7 @@ test.describe.configure({ mode: "serial" });
 type RuntimeState = {
   dbReady?: boolean;
   databaseUrl?: string;
+  authSecret?: string;
 };
 
 function readRuntimeState(): RuntimeState {
@@ -132,7 +133,7 @@ test.describe("mandatory admin MFA", () => {
     const claims = decodeJwt(cookie.value) as JWTPayload & { mfa_at: number };
     const aged = await new SignJWT({ ...claims, mfa_at: claims.mfa_at - 11 * 60 })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
-      .sign(new TextEncoder().encode(E2E_AUTH_SECRET));
+      .sign(new TextEncoder().encode(readRuntimeState().authSecret));
     expect(cookie.name).toBe("__Host-admin_session");
     const refused = await post(`${cookie.name}=${aged}`);
     expect(refused.status()).toBe(403);

@@ -196,9 +196,18 @@ test("authenticated admin can open CMS, analytics, and upload a private document
   await expect(page.getByRole("heading", { name: "Portail documents" })).toBeVisible();
   await page.locator('input[name="title"]').fill(`E2E doc ${project}`);
   await page.locator('input[name="file"]').setInputFiles({
-    name: "e2e-fixture.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("e2e private document fixture"),
+    name: "facture.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("<!doctype html><script>alert(1)</script>"),
+  });
+  await page.getByRole("button", { name: "Uploader" }).click();
+  await expect(page.getByText("Fichier refusé : PDF, PNG, JPEG ou WEBP uniquement.")).toBeVisible();
+  await captureSafeEvidence(page, `${project}-upload-fake-pdf-refused.png`);
+
+  await page.locator('input[name="file"]').setInputFiles({
+    name: "e2e-fixture.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.7\n% e2e private document fixture\n%%EOF\n"),
   });
   await page.getByRole("button", { name: "Uploader" }).click();
   await expect(page.getByText(`E2E doc ${project}`)).toBeVisible();
