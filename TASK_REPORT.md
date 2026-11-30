@@ -18,25 +18,23 @@ Sécurité en couches (« double sécurité ») et conception du Workspace, selo
 
 ## Résultat
 
-PR #16 fusionnée (`7ebccc0`) et `main` fusionnée dans la branche (`06d7fe5`, sans conflit). La branche avait été créée depuis `37df7ed`. Phases 0 à 2 commitées. Phases 3 à 8 en cours.
+Phases 0 à 8 implémentées et testées localement. Détail : `reports/tasks/T086.md`. MERGED=NO, DEPLOYED=NO.
 
 ## Fichiers créés
 
-- à compléter en fin de tâche
+- Voir `git diff --stat origin/main...HEAD` et `reports/tasks/T086.md`
 
 ## Fichiers modifiés
 
-- `backlog.json` : T086 créée et réservée ; T084 passée à TERMINÉE le 2026-11-26 par édition directe (sans `x200:claim --complete`, quality-gate ni `x200:resume`), ce qui levait la collision de périmètre bloquant la réservation de T086. T084 est rétablie à l'identique de `37df7ed` (EN_COURS, bail expiré). Le bail de T086, obtenu grâce à cette clôture prématurée, a expiré.
+- Voir `reports/tasks/T086.md` ; `backlog.json` (T084 TERMINÉE après fusion de #16, T087 à T091 créées)
 
 ## Commandes
 
-- npm run x200:validate
+- npm ci, prisma generate, lint, tsc, npm test, x200:test, test:mfa:postgres, build, playwright, ci-audit, scan-secrets
 
 ## Tests réussis
 
-- Playwright complet, build de production, base neuve : 52/52
-- x200:quality-gate T084 : OK
-- En-têtes vérifiés sur `next start`
+- npm test 265/265 ; x200:test 77/77 ; PostgreSQL 9/9 ; Playwright 64/64 (build de production, base neuve)
 
 ## Tests échoués
 
@@ -52,18 +50,19 @@ PR #16 fusionnée (`7ebccc0`) et `main` fusionnée dans la branche (`06d7fe5`, s
 
 ## Build
 
-- non exécuté à ce stade
+- PASS
 
 ## Sécurité
 
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
+- PRISMA_MIGRATION=2 additives, non appliquées en production
 - MERGED=NO
 - DEPLOYED=NO
 
 ## Commit
 
-- à compléter
+- Voir `reports/tasks/T086.md`
 
 ## Pull Request
 
@@ -75,7 +74,7 @@ PR #16 fusionnée (`7ebccc0`) et `main` fusionnée dans la branche (`06d7fe5`, s
 
 ## Risques
 
-- La branche contient les commits de la PR #16 tant que celle-ci n'est pas fusionnée.
+- Déploiement : toutes les sessions admin se ferment ; secrets faibles refusés au démarrage ; Nginx et `TRUSTED_PROXY_HOPS` à régler (runbook)
 
 ## Blocage
 
