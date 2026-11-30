@@ -97,6 +97,8 @@ export function e2eAppEnv(databaseUrl: string): NodeJS.ProcessEnv {
   env.MFA_ENCRYPTION_KEY = E2E_MFA_ENCRYPTION_KEY;
   env.MFA_ISSUER = "CLEVONES-E2E";
   env.APP_ORIGIN = E2E_ORIGIN;
+  // Same topology as production: one proxy appends the client address.
+  env.TRUSTED_PROXY_HOPS = "1";
   env.X200_E2E = "1";
   if (process.env.CI) {
     env.CI = process.env.CI;

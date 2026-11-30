@@ -167,7 +167,7 @@ export async function disableManagedUser(userId: string): Promise<ManagedUserSum
 
   return prisma.user.update({
     where: { id: userId },
-    data: { status: "DISABLED" },
+    data: { status: "DISABLED", sessionVersion: { increment: 1 } },
     select: {
       id: true,
       email: true,

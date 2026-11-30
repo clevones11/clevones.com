@@ -43,9 +43,9 @@ export default async function PortalPage({ searchParams }: PageProps) {
             Sécurité
           </Link>
           {" · "}
-          <Link href="/sign-out" prefetch={false} className="text-gold-muted hover:text-gold">
+          <a href="/sign-out" className="text-gold-muted hover:text-gold">
             Déconnexion
-          </Link>
+          </a>
         </p>
       </div>
 

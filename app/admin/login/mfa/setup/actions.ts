@@ -8,6 +8,7 @@ import { ADMIN_ENROLL_FLOW, clearMfaFlow, readMfaFlow } from "@/lib/auth/mfa-flo
 import { beginEnrollment, confirmEnrollment } from "@/lib/auth/mfa-operations";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { safeAdminCallbackUrl } from "@/lib/auth/routes";
+import { notifySecurityEvent } from "@/lib/auth/security-notify";
 import { setAdminSessionCookie } from "@/lib/auth/session";
 import { nowSeconds } from "@/lib/auth/step-up";
 import { prisma } from "@/lib/db/prisma";
@@ -71,6 +72,7 @@ export async function confirmForcedEnrollment(
       return { error: outcome === "counted" ? INVALID : EXPIRED };
     }
 
+    await notifySecurityEvent(user.email, "MFA_ENABLED");
     await clearMfaFlow(ADMIN_ENROLL_FLOW);
     await setAdminSessionCookie({
       sub: user.id,

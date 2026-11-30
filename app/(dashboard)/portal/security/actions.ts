@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import type { MfaCodeState } from "@/components/auth/mfa-code-form";
 import type { EnrollmentState } from "@/components/auth/mfa-enrollment-steps";
@@ -13,12 +14,14 @@ import {
   verifyFactor,
 } from "@/lib/auth/mfa-operations";
 import { verifyPassword } from "@/lib/auth/password";
-import { setPortalSessionCookie } from "@/lib/auth/portal-session";
+import { clearPortalSessionCookie, setPortalSessionCookie } from "@/lib/auth/portal-session";
 import { clearFailedMfaSetup, isMfaSetupRateLimited, registerFailedMfaSetup } from "@/lib/auth/rate-limit";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { requirePortalActor } from "@/lib/auth/require-portal";
-import { platformRoutes } from "@/lib/auth/routes";
+import { authRoutes, platformRoutes } from "@/lib/auth/routes";
 import { nowSeconds } from "@/lib/auth/step-up";
+import { revokeAllSessions } from "@/lib/auth/revoke-sessions";
+import { notifySecurityEvent } from "@/lib/auth/security-notify";
 import { prisma } from "@/lib/db/prisma";
 import { adminMfaConfirmSchema } from "@/lib/validation/admin-auth";
 
@@ -77,6 +80,7 @@ export async function confirmPortalEnrollment(
   if (!result.ok) {
     return { error: result.reason === "expired" ? "La configuration a expiré. Recommencez." : GENERIC_ERROR };
   }
+  await notifySecurityEvent(actor.email, "MFA_ENABLED");
   await setPortalSessionCookie({ sub: actor.id, email: actor.email, role: "USER", mfaAt: nowSeconds() });
   return { recoveryCodes: result.recoveryCodes, continueHref: platformRoutes.portal };
 }
@@ -121,6 +125,7 @@ export async function disablePortalMfa(
     auditActions.MFA_STEP_UP_FAILED,
     async (tx, method, secretId) => {
       await disableMfaEnrollment(tx, { userId: user.id, secretId });
+      await revokeAllSessions(tx, user.id);
       await writeAuditLog(
         {
           actorId: user.id,
@@ -137,6 +142,33 @@ export async function disablePortalMfa(
   if (!result.ok) {
     return { error: result.reason === "rate_limited" ? RATE_LIMIT_ERROR : GENERIC_ERROR };
   }
+  // Every session was revoked: this one is reopened without a second factor.
+  await setPortalSessionCookie({ sub: user.id, email: user.email, role: "USER" });
+  await notifySecurityEvent(user.email, "MFA_DISABLED");
   revalidatePath(platformRoutes.security);
   return {};
+}
+
+export async function signOutPortalEverywhere(): Promise<void> {
+  const actor = await requirePortalActor();
+  if (actor.role === "USER") {
+    const ctx = await getRequestAuditContext();
+    await prisma.$transaction(async (tx) => {
+      await revokeAllSessions(tx, actor.id);
+      await writeAuditLog(
+        {
+          actorId: actor.id,
+          action: auditActions.SESSIONS_REVOKED,
+          entityType: "User",
+          entityId: actor.id,
+          metadata: { surface: "portal" },
+          ...ctx,
+        },
+        tx,
+      );
+    });
+    await notifySecurityEvent(actor.email, "SESSIONS_REVOKED");
+  }
+  await clearPortalSessionCookie();
+  redirect(authRoutes.signIn);
 }

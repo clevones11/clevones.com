@@ -114,9 +114,9 @@ test.describe("mandatory admin MFA", () => {
 
   test("a step-up older than 10 minutes is refused, then renewed", async ({ page }) => {
     const admin = await loginE2eAdmin(page);
-    const post = () =>
+    const post = (cookieHeader?: string) =>
       page.request.post("/api/admin/users", {
-        headers: { origin: E2E_ORIGIN },
+        headers: { origin: E2E_ORIGIN, ...(cookieHeader ? { cookie: cookieHeader } : {}) },
         data: {
           email: `stepup.${Date.now()}@example.test`,
           firstName: "Step",
@@ -133,8 +133,8 @@ test.describe("mandatory admin MFA", () => {
     const aged = await new SignJWT({ ...claims, mfa_at: claims.mfa_at - 11 * 60 })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
       .sign(new TextEncoder().encode(E2E_AUTH_SECRET));
-    await page.context().addCookies([{ ...cookie, value: aged }]);
-    const refused = await post();
+    expect(cookie.name).toBe("__Host-admin_session");
+    const refused = await post(`${cookie.name}=${aged}`);
     expect(refused.status()).toBe(403);
     expect(await refused.json()).toMatchObject({ code: "STEP_UP_REQUIRED" });
 
@@ -176,5 +176,78 @@ test.describe("mandatory admin MFA", () => {
     await page.locator("#code").fill(totpCode(secret, 1));
     await page.getByRole("button", { name: "Vérifier" }).click();
     await expect(page.getByRole("heading", { name: "Portail documents" })).toBeVisible();
+  });
+
+  test("sign out of all devices revokes every admin session", async ({ page, browser }, testInfo) => {
+    await loginE2eAdmin(page);
+    const other = await browser.newContext({ baseURL: E2E_ORIGIN, storageState: await page.context().storageState() });
+    const second = await other.newPage();
+    await second.goto("/admin/dashboard");
+    await expect(second.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+
+    await page.goto("/admin/dashboard");
+    await page.getByRole("link", { name: "Sécurité / MFA" }).click();
+    await page.getByRole("button", { name: "Se déconnecter de tous les appareils" }).click();
+    await expect(page).toHaveURL(/\/admin\/login$/);
+
+    expect((await second.request.get("/api/admin/users")).status()).toBe(401);
+    await second.goto("/admin/dashboard");
+    await expect(second).toHaveURL(/\/admin\/login$/);
+    await captureSafeEvidence(second, `${testInfo.project.name}-sessions-revoked.png`);
+    await other.close();
+  });
+
+  test("portal: sign out of all devices, then plain sign-out", async ({ page, browser }) => {
+    const user = await createE2eAccount(requireE2eDatabase(), "USER");
+    const signIn = async () => {
+      await page.goto("/sign-in");
+      await page.locator('input[name="email"]').fill(user.email);
+      await page.locator('input[name="password"]').fill(user.password);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await expect(page.getByRole("heading", { name: "Portail documents" })).toBeVisible();
+    };
+    await signIn();
+    const other = await browser.newContext({ baseURL: E2E_ORIGIN, storageState: await page.context().storageState() });
+    await page.goto("/portal/security");
+    await page.getByRole("button", { name: "Se déconnecter de tous les appareils" }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+    const second = await other.newPage();
+    await second.goto("/portal");
+    await expect(second).toHaveURL(/\/sign-in$/);
+    await other.close();
+
+    await signIn();
+    await page.getByRole("link", { name: "Déconnexion" }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await page.goto("/portal");
+    await expect(page).toHaveURL(/\/sign-in/);
+  });
+
+  test("five failures lock the account, known or not, with the same message", async ({ page }, testInfo) => {
+    // Own client address: these failures must not consume another test's quota.
+    await page.setExtraHTTPHeaders({
+      "x-forwarded-for": `192.0.2.${testInfo.project.name === "mobile" ? 20 : 10}${testInfo.retry}`,
+    });
+    const account = await createE2eAccount(requireE2eDatabase(), "ADMIN");
+    const attempt = async (email: string, password: string) => {
+      await page.goto("/admin/login");
+      await page.locator('input[name="email"]').fill(email);
+      await page.locator('input[name="password"]').fill(password);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      return (await page.locator('form p[role="alert"]').innerText()).trim();
+    };
+    const messages: string[][] = [];
+    for (const email of [account.email, `nobody.${Date.now()}@example.test`]) {
+      const seen: string[] = [];
+      for (let i = 0; i < 5; i += 1) {
+        seen.push(await attempt(email, "wrong-password"));
+      }
+      // The right password is refused too while the account is locked.
+      seen.push(await attempt(email, account.password));
+      messages.push(seen);
+    }
+    expect(messages[0]).toEqual(messages[1]);
+    expect(messages[0]!.at(-1)).toMatch(/Trop de tentatives/);
+    await captureSafeEvidence(page, `${testInfo.project.name}-account-locked.png`);
   });
 });

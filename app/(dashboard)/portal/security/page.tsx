@@ -4,6 +4,7 @@ import {
   confirmPortalEnrollment,
   disablePortalMfa,
   regeneratePortalRecoveryCodes,
+  signOutPortalEverywhere,
   startPortalEnrollment,
 } from "@/app/(dashboard)/portal/security/actions";
 import { PortalMfaPanel } from "@/app/(dashboard)/portal/security/portal-mfa-panel";
@@ -30,6 +31,14 @@ export default async function PortalSecurityPage() {
           </Link>
         </p>
       </div>
+      <form action={signOutPortalEverywhere}>
+        <button
+          type="submit"
+          className="rounded-sm border border-gold/40 px-3 py-2 text-xs text-gold"
+        >
+          Se déconnecter de tous les appareils
+        </button>
+      </form>
       {actor.role === "USER" ? (
         <PortalMfaPanel
           mfaEnabled={Boolean(actor.mfaEnabled)}

@@ -2,6 +2,7 @@
 export const authRoutes = {
   signIn: "/sign-in",
   signOut: "/sign-out",
+  sessionExpired: "/sign-in/expired",
   portalMfaVerify: "/sign-in/mfa",
 } as const;
 
@@ -14,6 +15,7 @@ export const platformRoutes = {
 export const adminRoutes = {
   root: "/admin",
   login: "/admin/login",
+  sessionExpired: "/admin/login/expired",
   mfaVerify: "/admin/login/mfa",
   mfaSetup: "/admin/login/mfa/setup",
   dashboard: "/admin/dashboard",

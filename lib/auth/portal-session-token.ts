@@ -8,6 +8,8 @@ export type PortalSessionClaims = {
   role: "USER";
   /** Seconds since epoch of the last verified second factor. */
   mfaAt?: number;
+  /** Session version at issue time (absent on pre-T086 tokens). */
+  sv?: number;
 };
 
 const SESSION_AUDIENCE = "clevones-portal";
@@ -39,6 +41,7 @@ function toSessionClaims(payload: JWTPayload): PortalSessionClaims | null {
     ...(typeof payload.mfa_at === "number" && Number.isFinite(payload.mfa_at)
       ? { mfaAt: payload.mfa_at }
       : {}),
+    ...(Number.isInteger(payload.sv) ? { sv: payload.sv as number } : {}),
   };
 }
 
@@ -57,6 +60,7 @@ export async function createPortalSessionToken(
     email: claims.email,
     role: claims.role,
     ...(claims.mfaAt === undefined ? {} : { mfa_at: claims.mfaAt }),
+    ...(claims.sv === undefined ? {} : { sv: claims.sv }),
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(claims.sub)

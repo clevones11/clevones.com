@@ -3,12 +3,12 @@ import { NextResponse } from "next/server";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { resolveEmailProviderFromEnv, sendEmail } from "@/lib/email/send";
 import { initiativeEmailTemplate } from "@/lib/email/templates";
-import {
-  consumeContactSubmission,
-  getContactClientIp,
-} from "@/lib/contact-rate-limit";
+import { consumeContactSubmission } from "@/lib/contact-rate-limit";
+import { getClientIp } from "@/lib/http/client-ip";
 import { readJsonBody } from "@/lib/http/read-json-body";
 import { assertSameOriginMutation } from "@/lib/http/same-origin";
+import { consumeQuota, RATE_LIMIT_POLICIES } from "@/lib/security/rate-limit";
+import { rateLimitStore } from "@/lib/security/rate-limit-store";
 import { prepareInitiativeSubmissionEmail } from "@/lib/initiative-submission-email";
 import { logInitiativeSubmissionInDevelopment } from "@/lib/initiative-submission-log";
 import {
@@ -27,7 +27,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const rateLimit = consumeContactSubmission(getContactClientIp(request));
+  // Two layers: in-process counter, then the shared PostgreSQL quota. If the
+  // database is unreachable the first layer still applies.
+  const ip = getClientIp(request);
+  let rateLimit: { limited: false } | { limited: true; retryAfterSeconds: number } =
+    consumeContactSubmission(ip);
+  if (!rateLimit.limited) {
+    rateLimit = await consumeQuota(rateLimitStore, RATE_LIMIT_POLICIES.contactIp, ip).catch(
+      () => ({ limited: false }) as const,
+    );
+  }
   if (rateLimit.limited) {
     return NextResponse.json(
       {

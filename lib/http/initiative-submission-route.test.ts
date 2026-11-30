@@ -6,12 +6,12 @@ import {
   CONTACT_RATE_LIMIT_MAX,
   CONTACT_RATE_LIMIT_WINDOW_MS,
   consumeContactSubmission,
-  getContactClientIp,
   resetContactRateLimit,
 } from "@/lib/contact-rate-limit";
 
 const ORIGIN = "https://www.clevones.com";
 process.env.APP_ORIGIN = ORIGIN;
+process.env.TRUSTED_PROXY_HOPS = "1";
 
 function contactRequest(headers: Record<string, string>, body = "{not json") {
   return new Request(`${ORIGIN}/api/initiative-submission`, {
@@ -39,15 +39,6 @@ test("contact rate limit allows 5 submissions per IP then refuses until the wind
     consumeContactSubmission("203.0.113.7", now + CONTACT_RATE_LIMIT_WINDOW_MS).limited,
     false,
   );
-});
-
-test("contact client IP uses the first forwarded hop, then x-real-ip", () => {
-  assert.equal(
-    getContactClientIp(contactRequest({ "x-forwarded-for": "198.51.100.4, 10.0.0.1" })),
-    "198.51.100.4",
-  );
-  assert.equal(getContactClientIp(contactRequest({ "x-real-ip": "198.51.100.5" })), "198.51.100.5");
-  assert.equal(getContactClientIp(contactRequest({})), "unknown");
 });
 
 test("contact route refuses cross-origin and header-less posts with a clean 403", async () => {

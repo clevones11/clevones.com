@@ -11,7 +11,6 @@ import {
   type PortalActor,
 } from "@/lib/auth/portal-access";
 import {
-  clearPortalSessionCookie,
   readPortalSessionClaims,
 } from "@/lib/auth/portal-session";
 import { authRoutes, safePortalCallbackUrl } from "@/lib/auth/routes";
@@ -26,6 +25,7 @@ const userSelect = {
   role: true,
   status: true,
   mfaEnabled: true,
+  sessionVersion: true,
 } as const;
 
 /**
@@ -40,11 +40,9 @@ export async function getOptionalPortalActor(): Promise<PortalActor | null> {
       select: userSelect,
     });
 
-    if (user && canSignInAsPortalUser(user) && canAccessPortal(user) && isPortalMfaSatisfied(user, portalClaims.mfaAt)) {
+    if (user && user.sessionVersion === (portalClaims.sv ?? 0) && canSignInAsPortalUser(user) && canAccessPortal(user) && isPortalMfaSatisfied(user, portalClaims.mfaAt)) {
       return { ...toPortalActor(user), mfaEnabled: user.mfaEnabled };
     }
-
-    await clearPortalSessionCookie();
   }
 
   const adminClaims = await readAdminSessionClaims();
@@ -57,7 +55,7 @@ export async function getOptionalPortalActor(): Promise<PortalActor | null> {
     select: userSelect,
   });
 
-  if (!user || getAdminSessionDenialReason(user, adminClaims.mfaAt)) {
+  if (!user || user.sessionVersion !== (adminClaims.sv ?? 0) || getAdminSessionDenialReason(user, adminClaims.mfaAt)) {
     return null;
   }
 
@@ -75,8 +73,7 @@ export async function requirePortalActor(): Promise<PortalActor> {
     return actor;
   }
 
-  await clearPortalSessionCookie();
-  redirect(authRoutes.signIn);
+  redirect(authRoutes.sessionExpired);
 }
 
 export async function redirectIfPortalAuthenticated(callbackUrl?: string) {

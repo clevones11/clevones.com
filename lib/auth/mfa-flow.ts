@@ -4,7 +4,9 @@ import { cookies } from "next/headers";
 
 import {
   ADMIN_MFA_ENROLL_COOKIE,
+  authCookieName,
   PORTAL_MFA_CHALLENGE_COOKIE,
+  readAuthCookie,
   secureCookieBase,
 } from "@/lib/auth/cookie-names";
 import { createMfaChallengeRecord, type MfaChallengePurpose } from "@/lib/auth/mfa-challenge-store";
@@ -49,14 +51,14 @@ export async function issueMfaFlow(flow: MfaFlow, userId: string, callbackUrl: s
   });
   const exp = Math.floor(record.expiresAt.getTime() / 1000);
   const token = await createMfaChallengeToken({ sub: userId, jti: record.id, exp }, flow.token);
-  (await cookies()).set(flow.cookie, token, {
+  (await cookies()).set(authCookieName(flow.cookie), token, {
     ...secureCookieBase(),
     maxAge: flow.token.ttlSeconds,
   });
 }
 
 export async function readMfaFlow(flow: MfaFlow) {
-  const token = (await cookies()).get(flow.cookie)?.value;
+  const token = readAuthCookie(await cookies(), flow.cookie);
   const claims = token ? await verifyMfaChallengeToken(token, flow.token) : null;
   if (!claims) {
     return null;
@@ -72,5 +74,5 @@ export async function readMfaFlow(flow: MfaFlow) {
 }
 
 export async function clearMfaFlow(flow: MfaFlow) {
-  (await cookies()).set(flow.cookie, "", { ...secureCookieBase(), maxAge: 0 });
+  (await cookies()).set(authCookieName(flow.cookie), "", { ...secureCookieBase(), maxAge: 0 });
 }

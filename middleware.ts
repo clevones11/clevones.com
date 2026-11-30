@@ -9,13 +9,17 @@ import {
   isProtectedPath,
   safeAdminCallbackUrl,
 } from "@/lib/auth";
-import { ADMIN_MFA_ENROLL_COOKIE } from "@/lib/auth/cookie-names";
+import { ADMIN_MFA_ENROLL_COOKIE, authCookieName, readAuthCookie, readSessionCookie } from "@/lib/auth/cookie-names";
 import { ADMIN_MFA_CHALLENGE_COOKIE } from "@/lib/auth/mfa-challenge-cookie";
 import { ADMIN_ENROLL_TOKEN, verifyMfaChallengeToken } from "@/lib/auth/mfa-challenge-token";
 import { PORTAL_SESSION_COOKIE } from "@/lib/auth/portal-session-cookie";
 import { verifyPortalSessionToken } from "@/lib/auth/portal-session-token";
-import { ADMIN_SESSION_COOKIE } from "@/lib/auth/session-cookie";
-import { verifyAdminSessionToken } from "@/lib/auth/session-token";
+import {
+  ADMIN_SESSION_COOKIE,
+  ADMIN_SESSION_RENEW_SECONDS,
+  getAdminSessionCookieOptions,
+} from "@/lib/auth/session-cookie";
+import { createAdminSessionToken, verifyAdminSessionToken } from "@/lib/auth/session-token";
 import { getLocaleFromPath } from "@/lib/i18n/routes";
 import { localeHeaderName } from "@/lib/i18n/request";
 import {
@@ -136,7 +140,7 @@ export async function middleware(request: NextRequest) {
       return secure(NextResponse.redirect(new URL(adminRoutes.mfaVerify, origin)));
     }
 
-    const enrollToken = request.cookies.get(ADMIN_MFA_ENROLL_COOKIE)?.value;
+    const enrollToken = readAuthCookie(request.cookies, ADMIN_MFA_ENROLL_COOKIE);
     if (enrollToken && (await verifyMfaChallengeToken(enrollToken, ADMIN_ENROLL_TOKEN))) {
       return secure(NextResponse.redirect(new URL(adminRoutes.mfaSetup, origin)));
     }
@@ -148,36 +152,50 @@ export async function middleware(request: NextRequest) {
 
   // The setup page shows the recovery codes once, right after the session
   // cookie is set: it must not bounce to the dashboard.
-  if (isAdminPublicPath(pathname) && pathname !== adminRoutes.mfaSetup && adminSession) {
+  if (isAdminPublicPath(pathname) && pathname !== adminRoutes.mfaSetup && pathname !== adminRoutes.sessionExpired && adminSession) {
     const callbackUrl = safeAdminCallbackUrl(
       request.nextUrl.searchParams.get("callbackUrl"),
     );
     return secure(NextResponse.redirect(new URL(callbackUrl, origin)));
   }
 
-  return next();
+  const response = next();
+  // Sliding inactivity window: page navigations only, so background polling
+  // of /api never keeps an unattended console open.
+  const now = Math.floor(Date.now() / 1000);
+  if (
+    adminSession?.sv !== undefined &&
+    request.method === "GET" &&
+    isAdminProtectedPath(pathname) &&
+    now - (adminSession.lastSeenAt ?? 0) >= ADMIN_SESSION_RENEW_SECONDS
+  ) {
+    response.cookies.set(
+      authCookieName(ADMIN_SESSION_COOKIE),
+      await createAdminSessionToken({ ...adminSession, lastSeenAt: now }),
+      getAdminSessionCookieOptions(),
+    );
+  }
+  return response;
 }
 
 async function getAdminSessionFromRequest(request: NextRequest) {
-  const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-  if (!token) {
-    return null;
-  }
-
-  return verifyAdminSessionToken(token);
+  const cookie = readSessionCookie(request.cookies, ADMIN_SESSION_COOKIE);
+  const claims = cookie ? await verifyAdminSessionToken(cookie.token) : null;
+  return claims && cookie?.legacy && claims.sv !== undefined && authCookieName(ADMIN_SESSION_COOKIE) !== ADMIN_SESSION_COOKIE
+    ? null
+    : claims;
 }
 
 async function getPortalSessionFromRequest(request: NextRequest) {
-  const token = request.cookies.get(PORTAL_SESSION_COOKIE)?.value;
-  if (!token) {
-    return null;
-  }
-
-  return verifyPortalSessionToken(token);
+  const cookie = readSessionCookie(request.cookies, PORTAL_SESSION_COOKIE);
+  const claims = cookie ? await verifyPortalSessionToken(cookie.token) : null;
+  return claims && cookie?.legacy && claims.sv !== undefined && authCookieName(PORTAL_SESSION_COOKIE) !== PORTAL_SESSION_COOKIE
+    ? null
+    : claims;
 }
 
 async function getMfaChallengeFromRequest(request: NextRequest) {
-  const token = request.cookies.get(ADMIN_MFA_CHALLENGE_COOKIE)?.value;
+  const token = readAuthCookie(request.cookies, ADMIN_MFA_CHALLENGE_COOKIE);
   if (!token) {
     return null;
   }

@@ -16,6 +16,11 @@ import {
   isLoginRateLimited,
   registerFailedLogin,
 } from "@/lib/auth/rate-limit";
+import {
+  confirmLoginFailure,
+  confirmLoginSuccess,
+  reserveLoginAttempt,
+} from "@/lib/auth/login-guard";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { adminRoutes, safeAdminCallbackUrl } from "@/lib/auth/routes";
 import {
@@ -97,6 +102,13 @@ export async function loginAdmin(
   }
 
   try {
+    const attempt = await reserveLoginAttempt(email, ipAddress);
+    if (!attempt.allowed) {
+      await verifyPasswordAgainstDummy(password);
+      await recordLoginFailure("rate_limited", email, ipAddress, userAgent);
+      return { error: RATE_LIMIT_ERROR };
+    }
+
     const user = await prisma.user.findUnique({
       where: { email },
       include: {
@@ -112,6 +124,7 @@ export async function loginAdmin(
     if (!user) {
       await verifyPasswordAgainstDummy(password);
       registerFailedLogin(rateLimitKey);
+      await confirmLoginFailure(attempt, { email }, { ipAddress, userAgent });
       await recordLoginFailure("unknown_user", email, ipAddress, userAgent);
       return { error: GENERIC_LOGIN_ERROR };
     }
@@ -119,6 +132,7 @@ export async function loginAdmin(
     const passwordMatches = await verifyPassword(user.passwordHash, password);
     if (!passwordMatches) {
       registerFailedLogin(rateLimitKey);
+      await confirmLoginFailure(attempt, { id: user.id, email }, { ipAddress, userAgent });
       await recordLoginFailure(
         "invalid_password",
         email,
@@ -132,6 +146,7 @@ export async function loginAdmin(
     const denialReason = getAdminAccessDenialReason(user);
     if (denialReason || !canAccessAdminConsole(user) || !isAdminRole(user.role)) {
       registerFailedLogin(rateLimitKey);
+      await confirmLoginFailure(attempt, { id: user.id, email }, { ipAddress, userAgent });
       await recordLoginFailure(
         denialReason ?? "access_denied",
         email,
@@ -162,6 +177,7 @@ export async function loginAdmin(
         callbackUrl: safeAdminCallbackUrl(callbackUrl),
       });
       clearFailedLogins(rateLimitKey);
+    await confirmLoginSuccess(email);
       mfaRedirect = true;
     } else {
       // MFA is mandatory: no console session, only a single-use enrollment token.
@@ -178,6 +194,7 @@ export async function loginAdmin(
         userAgent,
       });
       clearFailedLogins(rateLimitKey);
+    await confirmLoginSuccess(email);
     }
   } catch {
     return {

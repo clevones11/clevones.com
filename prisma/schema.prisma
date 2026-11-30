@@ -28,6 +28,8 @@ model User {
   role          UserRole       @default(USER)
   status        UserStatus     @default(PENDING)
   mfaEnabled    Boolean        @default(false)
+  /// Incremented to revoke every session (JWT claim `sv`).
+  sessionVersion Int           @default(0)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @default(now()) @updatedAt
   lastLoginAt   DateTime?
@@ -90,6 +92,23 @@ model MfaRateLimit {
 
   @@unique([subjectType, subjectHash])
   @@index([windowEndsAt])
+}
+
+/// Persistent rate limits and account lockout (subjects stored as HMAC only).
+model RateLimitBucket {
+  id           String    @id @default(cuid())
+  scope        String
+  keyHash      String
+  count        Int       @default(0)
+  windowEndsAt DateTime
+  lockedUntil  DateTime?
+  lockLevel    Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now()) @updatedAt
+
+  @@unique([scope, keyHash])
+  @@index([windowEndsAt])
+  @@index([lockedUntil])
 }
 
 model MfaRecoveryCode {

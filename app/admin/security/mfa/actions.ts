@@ -12,6 +12,8 @@ import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminRoutes } from "@/lib/auth/routes";
 import { clearAdminSessionCookie } from "@/lib/auth/session";
+import { revokeAllSessions } from "@/lib/auth/revoke-sessions";
+import { notifySecurityEvent } from "@/lib/auth/security-notify";
 import { prisma } from "@/lib/db/prisma";
 import { adminMfaDisableSchema } from "@/lib/validation/admin-auth";
 
@@ -78,6 +80,7 @@ export async function disableMfa(_state: MfaCodeState, formData: FormData): Prom
     auditActions.MFA_STEP_UP_FAILED,
     async (tx, method, secretId) => {
       await disableMfaEnrollment(tx, { userId: actor.id, secretId });
+      await revokeAllSessions(tx, actor.id);
       await writeAuditLog(
         {
           actorId: actor.id,
@@ -95,7 +98,30 @@ export async function disableMfa(_state: MfaCodeState, formData: FormData): Prom
     return { error: result.reason === "rate_limited" ? RATE_LIMIT_ERROR : GENERIC_ERROR };
   }
   clearFailedMfaSetup(actor.id, ctx.ipAddress);
+  await notifySecurityEvent(actor.email, "MFA_DISABLED");
   // Without MFA the console is closed: next login goes to forced enrollment.
+  await clearAdminSessionCookie();
+  redirect(adminRoutes.login);
+}
+
+export async function signOutEverywhere(): Promise<void> {
+  const actor = await requireAdmin();
+  const ctx = await getRequestAuditContext();
+  await prisma.$transaction(async (tx) => {
+    await revokeAllSessions(tx, actor.id);
+    await writeAuditLog(
+      {
+        actorId: actor.id,
+        action: auditActions.SESSIONS_REVOKED,
+        entityType: "User",
+        entityId: actor.id,
+        metadata: { surface: "admin" },
+        ...ctx,
+      },
+      tx,
+    );
+  });
+  await notifySecurityEvent(actor.email, "SESSIONS_REVOKED");
   await clearAdminSessionCookie();
   redirect(adminRoutes.login);
 }

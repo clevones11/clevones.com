@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 
 import { canAccessAdminConsole, isAdminRole } from "@/lib/auth/admin-access";
+import { authCookieName, readAuthCookie } from "@/lib/auth/cookie-names";
 import {
   ADMIN_MFA_CHALLENGE_COOKIE,
   getMfaChallengeCookieOptions,
@@ -28,7 +29,7 @@ export type MfaChallengeClaims = {
 
 export async function readMfaChallengeClaims(): Promise<MfaChallengeClaims | null> {
   const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_MFA_CHALLENGE_COOKIE)?.value;
+  const token = readAuthCookie(cookieStore, ADMIN_MFA_CHALLENGE_COOKIE);
   if (!token) {
     return null;
   }
@@ -94,7 +95,7 @@ export async function issueMfaChallenge(input: {
   });
   const remainingSeconds = Math.max(1, exp - Math.floor(Date.now() / 1000));
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_MFA_CHALLENGE_COOKIE, token, {
+  cookieStore.set(authCookieName(ADMIN_MFA_CHALLENGE_COOKIE), token, {
     ...getMfaChallengeCookieOptions(),
     maxAge: remainingSeconds,
   });
@@ -102,7 +103,7 @@ export async function issueMfaChallenge(input: {
 
 export async function clearMfaChallengeCookie(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_MFA_CHALLENGE_COOKIE, "", {
+  cookieStore.set(authCookieName(ADMIN_MFA_CHALLENGE_COOKIE), "", {
     ...getMfaChallengeCookieOptions(),
     maxAge: 0,
   });
