@@ -458,6 +458,13 @@ Le démarrage refuse désormais en production un `AUTH_SECRET` de moins de 32 ca
 
    `20261126110000_add_mfa_challenge_purpose` (colonne `MfaChallenge.purpose`, défaut `admin-login`) et `20261126120000_add_session_version_rate_limit_bucket` (colonne `User.sessionVersion`, table `RateLimitBucket`).
 4. `.env` : ajouter `TRUSTED_PROXY_HOPS=1` (après le § 6.1).
+   **Ne jamais définir `CSP_REPORT_ONLY` en production** : la CSP ne bloquerait plus rien. Contrôle (aucune sortie attendue) :
+
+   ```bash
+   grep -nE '^(export )?CSP_REPORT_ONLY=' /home/clevones/apps/clevones.com/.env
+   curl -sI https://clevones.com/ | grep -i 'content-security-policy-report-only'
+   ```
+
 5. Redémarrer l'application. **Conséquences attendues :**
    - toutes les sessions existantes sont invalides (nouveaux jetons avec version de session, preuve MFA et cookies `__Host-`) : chacun se reconnecte ;
    - un ADMIN ou SUPER_ADMIN sans MFA est redirigé vers l'enrôlement forcé dès sa connexion (procédure et secours : `docs/ADMIN_MFA.md`).

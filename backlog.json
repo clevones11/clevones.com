@@ -3771,6 +3771,51 @@
       "attempts": 0,
       "requiresHuman": true,
       "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-11-30-csp-report-only",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Exécution soumise à la demande du propriétaire",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre la demande du propriétaire",
+      "lastTransitionReason": "Créée sur demande du propriétaire, non exécutée",
+      "id": "T092",
+      "title": "startup-checks : refuser ou signaler CSP_REPORT_ONLY en production",
+      "objective": "Au démarrage en production, refuser ou signaler CSP_REPORT_ONLY, qui désactive le blocage de la CSP.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T086"
+      ],
+      "scope": [
+        "lib/security/startup-checks.ts",
+        "lib/security/startup-checks.test.ts",
+        "instrumentation.ts",
+        "docs/security/PRODUCTION-HARDENING.md"
+      ],
+      "acceptanceCriteria": [
+        "Choix refus ou signalement tranché par le propriétaire",
+        "En production, toute valeur activante reconnue par isCspReportOnly est détectée ; aucun drapeau de test ne contourne le contrôle",
+        "Hors production, comportement inchangé",
+        "Tests unitaires pour les deux cas"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 1,
+      "risk": "low",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
     }
   ],
   "history": [
@@ -5161,9 +5206,17 @@
       "to": "À_FAIRE",
       "by": "claude",
       "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T13:11:26.206Z",
+      "taskId": "T092",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
     }
   ],
-  "registryVersion": 151,
+  "registryVersion": 152,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
