@@ -10,13 +10,14 @@ Légende : **Allow** = autorisé par un contrôle serveur ; **Deny** = refusé p
 
 | Action / ressource | SUPER_ADMIN ACTIVE | ADMIN ACTIVE | USER ACTIVE | DISABLED ou PENDING |
 | --- | --- | --- | --- | --- |
-| `POST` login admin (`loginAdmin`) | Allow (session ou challenge MFA) | Allow (idem) | Deny (erreur générique) | Deny |
+| `POST` login admin (`loginAdmin`) | Allow (challenge MFA ou enrôlement forcé) | Allow (idem) | Deny (erreur générique) | Deny |
 | `POST` login portail (`loginPortalUser` / `/sign-in`) | Deny (erreur générique) | Deny | Allow (`portal_session`) | Deny |
 | Déconnexion portail (`/sign-out`) | N/A (cookie portail seulement) | N/A | Allow (efface `portal_session`) | Allow (no-op cookie) |
 | `/admin/login`, `/admin/login/mfa` | Redirect si session admin | Redirect si session admin | Allow (public) | Allow (public, login refuse ensuite) |
 | Middleware cookie JWT → `/admin/*` protégé | Allow si `admin_session` | Allow si `admin_session` | Redirect `/admin/login` (`portal_session` ignoré) | JWT admin éventuel : middleware peut laisser passer ; `requireAdmin` refuse |
 | `GET /admin` → dashboard | Allow (`requireAdmin`) | Allow | Redirect login | Redirect login |
-| MFA enroll / confirm / disable | Allow **soi uniquement** | Deny serveur | Deny | Deny |
+| MFA : enrôlement obligatoire (soi) | Allow | Allow | Portail, facultatif | Deny |
+| MFA : désactivation (soi, mot de passe + code) | Allow | Deny serveur | Allow (portail) | Deny |
 | `/portal` + API `/api/portal/*` | Allow via `admin_session` + `requirePortalActor` | Allow idem | Allow via `portal_session` + `requirePortalActor` | Deny |
 | `/admin/users` + API users/grants | Allow (créer USER/ADMIN, désactiver hors SUPER_ADMIN, grants) | Allow | Deny | Deny |
 | Changer `User.role` / promouvoir SUPER_ADMIN | N/A (pas d'API) | N/A | N/A | N/A |
@@ -25,8 +26,8 @@ Légende : **Allow** = autorisé par un contrôle serveur ; **Deny** = refusé p
 
 Défense en profondeur :
 
-1. **Login admin** (`app/admin/actions.ts`) : mot de passe, puis `getAdminAccessDenialReason` + `canAccessAdminConsole` + `isAdminRole`. Un `USER` ACTIVE reçoit la même erreur générique qu'un mot de passe faux. Si `mfaEnabled`, aucun cookie de session n'est posé avant le second facteur.
-2. **Login portail** (`app/(auth)/actions.ts`) : mot de passe, puis `canSignInAsPortalUser` (rôle `USER` + `ACTIVE` uniquement). Pose `portal_session` (JWT audience `clevones-portal`). Pas de MFA portail.
+1. **Login admin** (`app/admin/actions.ts`) : mot de passe, puis `getAdminAccessDenialReason` + `canAccessAdminConsole` + `isAdminRole`. Un `USER` ACTIVE reçoit la même erreur générique qu'un mot de passe faux. Aucun cookie de session n'est posé avant le second facteur ; sans MFA, enrôlement forcé.
+2. **Login portail** (`app/(auth)/actions.ts`) : mot de passe, puis `canSignInAsPortalUser` (rôle `USER` + `ACTIVE` uniquement). Pose `portal_session` (JWT audience `clevones-portal`). MFA portail facultative (`/sign-in/mfa`).
 3. **JWT admin** (`lib/auth/session-token.ts`) : `role` doit être `SUPER_ADMIN` ou `ADMIN`. Un jeton `USER` / portail est rejeté.
 4. **JWT portail** (`lib/auth/portal-session-token.ts`) : `role` doit être `USER`. Un jeton admin est rejeté (audience distincte).
 5. **Middleware** (`middleware.ts`) : `/admin/*` protégé exige `admin_session` (ou challenge MFA). `/portal*` exige `portal_session` **ou** `admin_session` ; sinon redirect `/sign-in`. Ne relit pas la base.

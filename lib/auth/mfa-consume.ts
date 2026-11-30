@@ -46,13 +46,21 @@ export async function consumeRecoveryCode(
   return result.count === 1;
 }
 
+export type MfaChallengeRef = {
+  id: string;
+  userId: string;
+  /** Only a challenge issued for this purpose is usable. */
+  purpose?: string;
+};
+
 export function usableMfaChallengeWhere(
-  params: { id: string; userId: string },
+  params: MfaChallengeRef,
   now = new Date(),
 ) {
   return {
     id: params.id,
     userId: params.userId,
+    ...(params.purpose ? { purpose: params.purpose } : {}),
     consumedAt: null,
     revokedAt: null,
     expiresAt: { gt: now },
@@ -62,7 +70,7 @@ export function usableMfaChallengeWhere(
 
 export async function consumeMfaChallenge(
   client: MfaDbClient,
-  params: { id: string; userId: string },
+  params: MfaChallengeRef,
   now = new Date(),
 ): Promise<boolean> {
   const result = await client.mfaChallenge.updateMany({
@@ -75,7 +83,7 @@ export async function consumeMfaChallenge(
 
 export async function registerMfaChallengeFailure(
   client: MfaDbClient,
-  params: { id: string; userId: string },
+  params: MfaChallengeRef,
   now = new Date(),
 ): Promise<"counted" | "exhausted" | "unusable"> {
   const result = await client.mfaChallenge.updateMany({
@@ -101,7 +109,7 @@ export async function registerMfaChallengeFailure(
 
 export async function findUsableMfaChallenge(
   client: MfaDbClient,
-  params: { id: string; userId: string },
+  params: MfaChallengeRef,
   now = new Date(),
 ) {
   return client.mfaChallenge.findFirst({

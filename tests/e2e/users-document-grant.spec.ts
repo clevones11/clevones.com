@@ -1,6 +1,7 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 
 import { loginE2eAdmin, readE2eRuntimeState } from "./admin-login";
+import { E2E_ORIGIN } from "./env";
 import { captureSafeEvidence } from "./safe-screenshot";
 
 test.describe.configure({ mode: "serial" });
@@ -80,15 +81,16 @@ test("users + DocumentGrant: admin create USER, grant access, deny without grant
   await expect(page.getByRole("heading", { name: "Portail documents" })).toBeVisible();
 
   const upload = await page.request.post("/api/portal/documents", {
+    headers: { origin: E2E_ORIGIN },
     multipart: {
       title: docTitle,
       description: "Fixture DocumentGrant e2e — never production.",
       category: "OTHER",
       accessLevel: "PRIVATE",
       file: {
-        name: "e2e-users-grant.txt",
-        mimeType: "text/plain",
-        buffer: Buffer.from(`e2e users document grant fixture ${stamp}`),
+        name: "e2e-users-grant.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from(`%PDF-1.7\n% e2e users document grant fixture ${stamp}\n%%EOF\n`),
       },
     },
   });
@@ -134,7 +136,7 @@ test("users + DocumentGrant: admin create USER, grant access, deny without grant
 
   const allowed = await page.request.get(`/api/portal/documents/${documentId}`);
   expect(allowed.ok()).toBeTruthy();
-  expect(allowed.headers()["content-type"]).toMatch(/text\/plain/);
+  expect(allowed.headers()["content-type"]).toMatch(/application\/pdf/);
   const body = await allowed.text();
   expect(body).toContain("e2e users document grant fixture");
   await captureSafeEvidence(page, `${project}-users-with-grant.png`);

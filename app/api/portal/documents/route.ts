@@ -1,19 +1,32 @@
 import { NextResponse } from "next/server";
+import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { getOptionalPortalActor } from "@/lib/auth/require-portal";
 import { uploadDocument } from "@/lib/documents/service";
+import { checkUploadedFile, sanitizeFileName, UPLOAD_REFUSED } from "@/lib/security/file-type";
 
 export const runtime = "nodejs";
 
+const MULTIPART_OVERHEAD = 64 * 1024;
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
+  const sameOrigin = assertSameOriginMutation(request);
+  if (!sameOrigin.ok) {
+    return sameOrigin.response;
+  }
+
   const actor = await getOptionalPortalActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
+  }
+
+  // Refuse oversized bodies before buffering them.
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES + MULTIPART_OVERHEAD) {
+    return NextResponse.json({ error: "Taille de fichier invalide." }, { status: 413 });
   }
 
   const form = await request.formData();
@@ -37,13 +50,22 @@ export async function POST(request: Request) {
   }
 
   const bytes = Buffer.from(await file.arrayBuffer());
+  const checked = checkUploadedFile({
+    bytes,
+    fileName: file.name,
+    declaredType: file.type,
+    maxBytes: MAX_BYTES,
+  });
+  if (!checked.ok) {
+    return NextResponse.json({ error: UPLOAD_REFUSED }, { status: 415 });
+  }
   const document = await uploadDocument({
     title,
     description,
     category: category as "CONTRACT" | "DELIVERABLE" | "EVIDENCE" | "OTHER",
     accessLevel: accessLevel as "PRIVATE" | "INTERNAL" | "RESTRICTED",
-    fileName: file.name || "upload.bin",
-    mimeType: file.type || "application/octet-stream",
+    fileName: sanitizeFileName(file.name, "document"),
+    mimeType: checked.mime,
     bytes,
     ownerId: actor.id,
     uploadedById: actor.id,

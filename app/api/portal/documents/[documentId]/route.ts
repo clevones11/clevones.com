@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
@@ -10,6 +11,7 @@ import {
   readDocumentBytes,
   softDeleteDocument,
 } from "@/lib/documents/service";
+import { buildAttachmentDisposition, safeDownloadType } from "@/lib/security/file-type";
 
 export const runtime = "nodejs";
 
@@ -52,8 +54,8 @@ export async function GET(_request: Request, context: RouteContext) {
 
     return new NextResponse(bytes, {
       headers: {
-        "Content-Type": document.mimeType,
-        "Content-Disposition": `attachment; filename="${document.fileName.replace(/"/g, "")}"`,
+        "Content-Type": safeDownloadType(document.mimeType),
+        "Content-Disposition": buildAttachmentDisposition(document.fileName),
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
       },
@@ -74,7 +76,12 @@ export async function GET(_request: Request, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: Request, context: RouteContext) {
+export async function DELETE(request: Request, context: RouteContext) {
+  const sameOrigin = assertSameOriginMutation(request);
+  if (!sameOrigin.ok) {
+    return sameOrigin.response;
+  }
+
   const actor = await getOptionalPortalActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });

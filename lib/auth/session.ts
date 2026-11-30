@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
+import { authCookieName, readSessionCookie } from "@/lib/auth/cookie-names";
 import {
   ADMIN_SESSION_COOKIE,
   getAdminSessionCookieOptions,
@@ -11,28 +12,36 @@ import {
   verifyAdminSessionToken,
   type AdminSessionClaims,
 } from "@/lib/auth/session-token";
+import { prisma } from "@/lib/db/prisma";
 
 export async function readAdminSessionClaims(): Promise<AdminSessionClaims | null> {
   const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
-  if (!token) {
-    return null;
-  }
-
-  return verifyAdminSessionToken(token);
+  const cookie = readSessionCookie(cookieStore, ADMIN_SESSION_COOKIE);
+  const claims = cookie ? await verifyAdminSessionToken(cookie.token) : null;
+  // A legacy-named cookie is only valid for a pre-T086 token.
+  return claims && cookie?.legacy && claims.sv !== undefined && authCookieName(ADMIN_SESSION_COOKIE) !== ADMIN_SESSION_COOKIE
+    ? null
+    : claims;
 }
 
 export async function setAdminSessionCookie(
   claims: AdminSessionClaims,
 ): Promise<void> {
-  const token = await createAdminSessionToken(claims);
+  const { sessionVersion } = await prisma.user.findUniqueOrThrow({
+    where: { id: claims.sub },
+    select: { sessionVersion: true },
+  });
+  const token = await createAdminSessionToken({ ...claims, sv: sessionVersion });
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_SESSION_COOKIE, token, getAdminSessionCookieOptions());
+  cookieStore.set(authCookieName(ADMIN_SESSION_COOKIE), token, getAdminSessionCookieOptions());
 }
 
 export async function clearAdminSessionCookie(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_SESSION_COOKIE, "", {
+  if (authCookieName(ADMIN_SESSION_COOKIE) !== ADMIN_SESSION_COOKIE) {
+    cookieStore.delete(ADMIN_SESSION_COOKIE);
+  }
+  cookieStore.set(authCookieName(ADMIN_SESSION_COOKIE), "", {
     ...getAdminSessionCookieOptions(),
     maxAge: 0,
   });

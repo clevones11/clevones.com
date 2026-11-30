@@ -1,16 +1,13 @@
 import { headers } from "next/headers";
 
+import { clientIpForAudit, getClientIpFromHeaders } from "@/lib/http/client-ip";
+
 export async function getRequestAuditContext() {
   const headerStore = await headers();
-  const forwarded = headerStore.get("x-forwarded-for");
-  const ipAddress =
-    forwarded?.split(",")[0]?.trim() ||
-    headerStore.get("x-real-ip")?.trim() ||
-    null;
   const userAgent = headerStore.get("user-agent");
 
   return {
-    ipAddress,
+    ipAddress: clientIpForAudit(getClientIpFromHeaders(headerStore)),
     userAgent: userAgent ? userAgent.slice(0, 512) : null,
   };
 }

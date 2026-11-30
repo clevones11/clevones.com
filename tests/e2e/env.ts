@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 const TEST_LIKE_DATABASE_NAME = /(?:test|tmp|mfa|e2e|ci_x100|x100)/i;
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
 
@@ -67,16 +69,29 @@ export function assertAllowedE2eDatabaseUrl(raw: string): string {
 }
 
 export const E2E_PORT = 3100;
-export const E2E_ORIGIN = `http://127.0.0.1:${E2E_PORT}`;
+/**
+ * `localhost` on purpose: the suite runs on a production build, whose cookies
+ * are `Secure`. Browsers and Playwright both accept them on http://localhost,
+ * and `NextURL` rewrites 127.0.0.1 to localhost in middleware redirects.
+ */
+export const E2E_ORIGIN = `http://localhost:${E2E_PORT}`;
 
-/** Dummy CI/e2e secrets — never production values. Length >= 32. */
-export const E2E_AUTH_SECRET = "ci-only-auth-secret-not-for-production-use";
-export const E2E_MFA_ENCRYPTION_KEY =
-  "eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg=";
+/**
+ * Random secrets for each run: the server runs in production mode, which
+ * refuses default values. They only exist in the git-ignored runtime state.
+ */
+export type E2eSecrets = { authSecret: string; mfaKey: string };
 
-export function e2eAppEnv(databaseUrl: string): NodeJS.ProcessEnv {
+export function generateE2eSecrets(): E2eSecrets {
+  return {
+    authSecret: randomBytes(48).toString("base64"),
+    mfaKey: randomBytes(32).toString("base64"),
+  };
+}
+
+export function e2eAppEnv(databaseUrl: string, secrets: E2eSecrets): NodeJS.ProcessEnv {
   const env: Record<string, string> = {
-    NODE_ENV: "development",
+    NODE_ENV: "production",
   };
   for (const [key, value] of Object.entries(process.env)) {
     if (typeof value === "string") {
@@ -84,21 +99,23 @@ export function e2eAppEnv(databaseUrl: string): NodeJS.ProcessEnv {
     }
   }
   // Prevent Actions/runner tokens from driving live GitHub calls during Playwright.
-  // Mirror remote fetches would otherwise add latency/flakes under next dev.
+  // Mirror remote fetches would otherwise add latency/flakes.
   delete env.GITHUB_TOKEN;
   delete env.GH_TOKEN;
   env.DATABASE_URL = databaseUrl;
-  env.AUTH_SECRET = E2E_AUTH_SECRET;
-  env.MFA_ENCRYPTION_KEY = E2E_MFA_ENCRYPTION_KEY;
+  env.AUTH_SECRET = secrets.authSecret;
+  env.MFA_ENCRYPTION_KEY = secrets.mfaKey;
   env.MFA_ISSUER = "CLEVONES-E2E";
   env.APP_ORIGIN = E2E_ORIGIN;
+  // Same topology as production: one proxy appends the client address.
+  env.TRUSTED_PROXY_HOPS = "1";
   env.X200_E2E = "1";
   if (process.env.CI) {
     env.CI = process.env.CI;
   }
   return {
     ...env,
-    NODE_ENV: "development",
+    NODE_ENV: "production",
   };
 }
 

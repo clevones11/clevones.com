@@ -3,19 +3,24 @@
 import { redirect } from "next/navigation";
 
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
-import { trackAnalyticsEvent } from "@/lib/analytics/track";
 import {
   canAccessAdminConsole,
   getAdminAccessDenialReason,
   isAdminRole,
 } from "@/lib/auth/admin-access";
 import { clearMfaChallengeCookie, issueMfaChallenge } from "@/lib/auth/mfa-challenge";
+import { ADMIN_ENROLL_FLOW, clearMfaFlow, issueMfaFlow } from "@/lib/auth/mfa-flow";
 import {
   clearFailedLogins,
   getLoginRateLimitKey,
   isLoginRateLimited,
   registerFailedLogin,
 } from "@/lib/auth/rate-limit";
+import {
+  confirmLoginFailure,
+  confirmLoginSuccess,
+  reserveLoginAttempt,
+} from "@/lib/auth/login-guard";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { adminRoutes, safeAdminCallbackUrl } from "@/lib/auth/routes";
 import {
@@ -26,10 +31,8 @@ import {
 import { getOptionalAdminActor } from "@/lib/auth/require-admin";
 import {
   clearAdminSessionCookie,
-  setAdminSessionCookie,
 } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
-import type { Prisma } from "@prisma/client";
 import {
   adminLoginSchema,
   formatZodFieldErrors,
@@ -99,6 +102,13 @@ export async function loginAdmin(
   }
 
   try {
+    const attempt = await reserveLoginAttempt(email, ipAddress);
+    if (!attempt.allowed) {
+      await verifyPasswordAgainstDummy(password);
+      await recordLoginFailure("rate_limited", email, ipAddress, userAgent);
+      return { error: RATE_LIMIT_ERROR };
+    }
+
     const user = await prisma.user.findUnique({
       where: { email },
       include: {
@@ -114,6 +124,7 @@ export async function loginAdmin(
     if (!user) {
       await verifyPasswordAgainstDummy(password);
       registerFailedLogin(rateLimitKey);
+      await confirmLoginFailure(attempt, { email }, { ipAddress, userAgent });
       await recordLoginFailure("unknown_user", email, ipAddress, userAgent);
       return { error: GENERIC_LOGIN_ERROR };
     }
@@ -121,6 +132,7 @@ export async function loginAdmin(
     const passwordMatches = await verifyPassword(user.passwordHash, password);
     if (!passwordMatches) {
       registerFailedLogin(rateLimitKey);
+      await confirmLoginFailure(attempt, { id: user.id, email }, { ipAddress, userAgent });
       await recordLoginFailure(
         "invalid_password",
         email,
@@ -134,6 +146,7 @@ export async function loginAdmin(
     const denialReason = getAdminAccessDenialReason(user);
     if (denialReason || !canAccessAdminConsole(user) || !isAdminRole(user.role)) {
       registerFailedLogin(rateLimitKey);
+      await confirmLoginFailure(attempt, { id: user.id, email }, { ipAddress, userAgent });
       await recordLoginFailure(
         denialReason ?? "access_denied",
         email,
@@ -158,44 +171,30 @@ export async function loginAdmin(
       }
 
       await clearAdminSessionCookie();
+      await clearMfaFlow(ADMIN_ENROLL_FLOW);
       await issueMfaChallenge({
         userId: user.id,
         callbackUrl: safeAdminCallbackUrl(callbackUrl),
       });
       clearFailedLogins(rateLimitKey);
+    await confirmLoginSuccess(email);
       mfaRedirect = true;
     } else {
-      await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-        await tx.user.update({
-          where: { id: user.id },
-          data: { lastLoginAt: new Date() },
-        });
-        await writeAuditLog(
-          {
-            actorId: user.id,
-            action: auditActions.AUTH_LOGIN_SUCCESS,
-            entityType: "User",
-            entityId: user.id,
-            metadata: { email: user.email, role: user.role },
-            ipAddress,
-            userAgent,
-          },
-          tx,
-        );
-      });
-
+      // MFA is mandatory: no console session, only a single-use enrollment token.
+      await clearAdminSessionCookie();
       await clearMfaChallengeCookie();
-      clearFailedLogins(rateLimitKey);
-      await setAdminSessionCookie({
-        sub: user.id,
-        email: user.email,
-        role: user.role,
-      });
-      await trackAnalyticsEvent({
-        name: "ADMIN_LOGIN",
-        path: "/admin/login",
+      await issueMfaFlow(ADMIN_ENROLL_FLOW, user.id, safeAdminCallbackUrl(callbackUrl));
+      await writeAuditLog({
         actorId: user.id,
+        action: auditActions.MFA_ENROLLMENT_REQUIRED,
+        entityType: "User",
+        entityId: user.id,
+        metadata: { role: user.role },
+        ipAddress,
+        userAgent,
       });
+      clearFailedLogins(rateLimitKey);
+    await confirmLoginSuccess(email);
     }
   } catch {
     return {
@@ -208,7 +207,7 @@ export async function loginAdmin(
     redirect(adminRoutes.mfaVerify);
   }
 
-  redirect(safeAdminCallbackUrl(callbackUrl));
+  redirect(adminRoutes.mfaSetup);
 }
 
 export async function logoutAdmin() {

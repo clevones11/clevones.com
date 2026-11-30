@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-11-20",
+  "updatedAt": "2026-11-30",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -3308,17 +3308,32 @@
       "lastFailureCause": null,
       "consecutiveSameCauseFailures": 0,
       "blockedReason": null,
-      "claim": {
-        "workerId": "local:fedora",
-        "token": "ffce55bd2e621ebbd3cbca051a506077",
-        "claimedAt": "2026-11-20T14:10:12.043Z",
-        "expiresAt": "2026-11-20T16:10:12.043Z",
-        "leaseSeconds": 7200
-      },
-      "evidenceRecords": [],
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "ci",
+          "command": "X200 CI pull_request / actions run 45419331714",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/45419331714",
+          "version": "37df7edcd6325c6e52fc0047c2be7953bb9a1930",
+          "at": "2026-11-30T11:06:10.478Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-11-30T11:06:11.108Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
       "regressionOf": null,
-      "nextAction": "exécuter le périmètre puis quality-gate",
-      "lastTransitionReason": "réservation par local:fedora",
+      "nextAction": null,
+      "lastTransitionReason": "critères et contrôles satisfaits",
       "id": "T084",
       "title": "Refonte site public : identité légale, doctrine, parcours produit, menu, logo officiel",
       "objective": "Aligner le site public sur les statuts et le RCCM de CLEVONE SARL (identité, RCCM/ID Nat. visibles, capital retiré), limiter la neutralité aux missions de coordination, ajouter un parcours demande produit/devis, réduire le menu à 5 entrées, harmoniser la marque et appliquer le logo et la palette officiels (thème clair).",
@@ -3379,13 +3394,19 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_COURS",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T084.md",
+        "PR #16 fusionnée le 2026-11-30T10:31:54Z, commit 7ebccc05d85c5130a439279ae36bc357652c2521",
+        "CI PR #16 quality mode=FULL SUCCESS run 45419331714 head 37df7edcd6325c6e52fc0047c2be7953bb9a1930",
+        "CI main run 46400878824 sur 7ebccc0 : ÉCHEC playwright seul (manifeste next dev), 14/15 étapes PASS",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 8,
       "risk": "medium",
-      "attempts": 1,
+      "attempts": 2,
       "requiresHuman": false,
-      "updatedAt": "2026-11-20"
+      "updatedAt": "2026-11-30"
     },
     {
       "project": "clevones.com",
@@ -3445,6 +3466,356 @@
       "attempts": 0,
       "requiresHuman": true,
       "updatedAt": "2026-11-23T11:54:10.281Z"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-master-prompt-2026-11-26-security-hardening",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": {
+        "workerId": "local:fedora",
+        "token": "86edccf8e1efe3007aac835380433781",
+        "claimedAt": "2026-11-30T11:06:11.713Z",
+        "expiresAt": "2026-12-01T11:06:11.713Z",
+        "leaseSeconds": 86400
+      },
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "exécuter le périmètre puis quality-gate",
+      "lastTransitionReason": "réservation par local:fedora",
+      "id": "T086",
+      "title": "Sécurité renforcée (défense en profondeur) et conception du Workspace",
+      "objective": "Doubler chaque protection : audit écrit, en-têtes HTTP et CSP à nonce, MFA obligatoire admin + MFA portail + step-up, IP fiable, limites persistantes PostgreSQL, révocation des sessions, téléversements vérifiés par octets magiques, CodeQL/Dependabot/actions épinglées, runbook de durcissement production (documentation) et blueprint du Workspace (documentation), sans nouvelle dépendance ni migration destructive.",
+      "priority": "P1",
+      "owner": "cursor",
+      "dependencies": [],
+      "scope": [
+        "next.config.ts",
+        "middleware.ts",
+        "instrumentation.ts",
+        ".env.example",
+        "lib/auth",
+        "lib/http",
+        "lib/security",
+        "lib/contact-rate-limit.ts",
+        "lib/documents",
+        "lib/payments",
+        "lib/admin",
+        "lib/email",
+        "lib/initiative-submission-log.ts",
+        "lib/i18n/content/pages/about.ts",
+        "components/seo",
+        "app/admin",
+        "app/(auth)",
+        "app/(dashboard)",
+        "app/api",
+        "prisma/schema.prisma",
+        "prisma/migrations",
+        "scripts/data-purge-submissions.ts",
+        ".github",
+        "docs/security",
+        "docs/architecture",
+        "docs/ADMIN_MFA.md",
+        "docs/ROLES_AND_PERMISSIONS.md",
+        "SECURITY.md",
+        "tests/e2e",
+        "package.json",
+        "backlog.json",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "Audit écrit docs/security/AUDIT-2026-11.md (surface d'attaque + constats classés)",
+        "En-têtes de sécurité et CSP stricte à nonce, sans violation sur les parcours e2e ; no-store sur /admin, /portal, /api",
+        "MFA obligatoire ADMIN/SUPER_ADMIN avec enrôlement forcé ; MFA portail facultative ; step-up 10 min sur les actions sensibles",
+        "IP client fiable (TRUSTED_PROXY_HOPS), limites persistantes PostgreSQL, verrouillage progressif, révocation par sessionVersion, cookies __Host- en production",
+        "Téléversements : liste blanche + octets magiques + Content-Type vérifié + Content-Disposition assaini",
+        "CodeQL, Dependency Review, Dependabot, actions tierces épinglées par SHA",
+        "Runbook production et blueprint Workspace (documentation uniquement), tâches Workspace créées non exécutées",
+        "Migrations additives uniquement ; aucune nouvelle dépendance ; CI quality FULL verte"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run x200:test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npx prisma validate",
+        "npm run build",
+        "npx playwright test",
+        "node scripts/ci-audit.mjs",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_COURS",
+      "evidence": [],
+      "estimatedCost": 13,
+      "risk": "high",
+      "attempts": 2,
+      "requiresHuman": false,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T087",
+      "title": "W-1 Workspace : modèle de données et isolation",
+      "objective": "Organization, Membership, User.accountType, organizationId et accès filtré unique.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T086"
+      ],
+      "scope": [
+        "prisma",
+        "lib/workspace"
+      ],
+      "acceptanceCriteria": [
+        "Migrations additives uniquement",
+        "Tests prouvant qu'un client A ne voit jamais les données d'un client B"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T088",
+      "title": "W-2 Workspace : invitation et auto-inscription",
+      "objective": "Invitations, vérification d'e-mail, validation CLEVONE, mot de passe oublié.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T087"
+      ],
+      "scope": [
+        "prisma",
+        "lib/workspace",
+        "app/(auth)"
+      ],
+      "acceptanceCriteria": [
+        "Migrations additives uniquement",
+        "Jetons hachés à usage unique ; réponses identiques que le compte existe ou non"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T089",
+      "title": "W-3 Workspace : espace clients et partenaires",
+      "objective": "Espace externe par organisation, reprise de /portal.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T087",
+        "T088"
+      ],
+      "scope": [
+        "app/(dashboard)",
+        "lib/workspace",
+        "middleware.ts"
+      ],
+      "acceptanceCriteria": [
+        "Cookies __Host- propres à l'hôte",
+        "Aucune donnée d'une autre organisation"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T090",
+      "title": "W-4 Workspace : espace équipe et RBAC",
+      "objective": "Espace interne, rôles et permissions vérifiés côté serveur, MFA obligatoire.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T087"
+      ],
+      "scope": [
+        "prisma",
+        "lib/workspace",
+        "app/(equipe)",
+        "middleware.ts"
+      ],
+      "acceptanceCriteria": [
+        "Migrations additives uniquement",
+        "Permissions vérifiées par un helper unique"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "docs/architecture/WORKSPACE-BLUEPRINT.md",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Décisions W1 à W4 du propriétaire en attente",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre les décisions du propriétaire",
+      "lastTransitionReason": "Créée sur consigne du propriétaire (T086), non exécutée",
+      "id": "T091",
+      "title": "W-5 Workspace : premier module CLEVONE DMS",
+      "objective": "Premier incrément ventes, puis stocks, facturation et rapports.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T090"
+      ],
+      "scope": [
+        "app/(equipe)",
+        "lib/dms",
+        "prisma"
+      ],
+      "acceptanceCriteria": [
+        "Migrations additives uniquement",
+        "Périmètre validé par la direction (W4)"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run test:mfa:postgres",
+        "npm run build",
+        "npx playwright test"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-11-30-csp-report-only",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": "Exécution soumise à la demande du propriétaire",
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "Attendre la demande du propriétaire",
+      "lastTransitionReason": "Créée sur demande du propriétaire, non exécutée",
+      "id": "T092",
+      "title": "startup-checks : refuser ou signaler CSP_REPORT_ONLY en production",
+      "objective": "Au démarrage en production, refuser ou signaler CSP_REPORT_ONLY, qui désactive le blocage de la CSP.",
+      "priority": "P2",
+      "owner": "human",
+      "dependencies": [
+        "T086"
+      ],
+      "scope": [
+        "lib/security/startup-checks.ts",
+        "lib/security/startup-checks.test.ts",
+        "instrumentation.ts",
+        "docs/security/PRODUCTION-HARDENING.md"
+      ],
+      "acceptanceCriteria": [
+        "Choix refus ou signalement tranché par le propriétaire",
+        "En production, toute valeur activante reconnue par isCspReportOnly est détectée ; aucun drapeau de test ne contourne le contrôle",
+        "Hors production, comportement inchangé",
+        "Tests unitaires pour les deux cas"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [],
+      "estimatedCost": 1,
+      "risk": "low",
+      "attempts": 0,
+      "requiresHuman": true,
+      "updatedAt": "2026-11-30"
     }
   ],
   "history": [
@@ -4747,9 +5118,105 @@
       "taskId": "T084",
       "status": "EN_COURS",
       "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-11-26T15:11:51.370Z",
+      "taskId": "T084",
+      "from": "EN_COURS",
+      "to": "TERMINÉE",
+      "by": "claude",
+      "note": "quality FULL SUCCESS run 45419331714 sur 37df7ed ; MERGED=NO DEPLOYED=NO"
+    },
+    {
+      "at": "2026-11-26T15:11:51.370Z",
+      "taskId": "T086",
+      "from": null,
+      "to": "PRÊTE",
+      "by": "claude",
+      "note": "création sur consigne du propriétaire"
+    },
+    {
+      "at": "2026-11-26",
+      "taskId": "T086",
+      "status": "EN_COURS",
+      "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-11-30T09:43:59.286Z",
+      "taskId": "T084",
+      "from": "TERMINÉE",
+      "to": "EN_COURS",
+      "by": "claude",
+      "note": "annulation : clôture prématurée (édition directe, PR #16 non fusionnée le 2026-11-30) ; état de 37df7ed rétabli"
+    },
+    {
+      "at": "2026-11-30",
+      "taskId": "T084",
+      "status": "EN_COURS",
+      "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-11-30",
+      "taskId": "T084",
+      "status": "TERMINÉE",
+      "note": "critères et contrôles satisfaits"
+    },
+    {
+      "at": "2026-11-30",
+      "taskId": "T086",
+      "status": "EN_COURS",
+      "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T087",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T088",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T089",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T090",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T12:24:27.224Z",
+      "taskId": "T091",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
+    },
+    {
+      "at": "2026-11-30T13:11:26.206Z",
+      "taskId": "T092",
+      "from": null,
+      "to": "À_FAIRE",
+      "by": "claude",
+      "note": "création, non exécutée"
     }
   ],
-  "registryVersion": 143,
+  "registryVersion": 152,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

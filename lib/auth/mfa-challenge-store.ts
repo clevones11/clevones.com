@@ -2,18 +2,26 @@ import "server-only";
 
 import type { MfaDbClient } from "@/lib/auth/mfa-consume";
 import { MFA_CHALLENGE_TTL_SECONDS } from "@/lib/auth/mfa-config";
-import { safeAdminCallbackUrl } from "@/lib/auth/routes";
+import { safeAdminCallbackUrl, safePortalCallbackUrl } from "@/lib/auth/routes";
+
+export type MfaChallengePurpose = "admin-login" | "admin-enroll" | "portal-login";
 
 export async function createMfaChallengeRecord(
   client: MfaDbClient,
   params: {
     userId: string;
     callbackUrl: string;
+    purpose?: MfaChallengePurpose;
+    ttlSeconds?: number;
   },
   now = new Date(),
 ) {
-  const expiresAt = new Date(now.getTime() + MFA_CHALLENGE_TTL_SECONDS * 1000);
-  const callbackUrl = safeAdminCallbackUrl(params.callbackUrl);
+  const expiresAt = new Date(now.getTime() + (params.ttlSeconds ?? MFA_CHALLENGE_TTL_SECONDS) * 1000);
+  const purpose = params.purpose ?? "admin-login";
+  const callbackUrl =
+    purpose === "portal-login"
+      ? safePortalCallbackUrl(params.callbackUrl)
+      : safeAdminCallbackUrl(params.callbackUrl);
 
   const create = async (tx: MfaDbClient) => {
     await tx.mfaChallenge.updateMany({
@@ -28,6 +36,7 @@ export async function createMfaChallengeRecord(
     return tx.mfaChallenge.create({
       data: {
         userId: params.userId,
+        purpose,
         callbackUrl,
         failureCount: 0,
         expiresAt,

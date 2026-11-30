@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 import { loginE2eAdmin, readE2eRuntimeState } from "./admin-login";
 import { loginE2ePortalUser } from "./portal-login";

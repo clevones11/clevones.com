@@ -39,11 +39,25 @@ export default async function PortalPage({ searchParams }: PageProps) {
             Mes paiements
           </Link>
           {" · "}
-          <Link href="/sign-out" className="text-gold-muted hover:text-gold">
-            Déconnexion
+          <Link href="/portal/security" className="text-gold-muted hover:text-gold">
+            Sécurité
           </Link>
+          {" · "}
+          <a href="/sign-out" className="text-gold-muted hover:text-gold">
+            Déconnexion
+          </a>
         </p>
       </div>
+
+      {actor.role === "USER" && !actor.mfaEnabled ? (
+        <p role="status" className="rounded-sm border border-gold/40 p-4 text-sm text-gold-muted">
+          Protégez votre compte :{" "}
+          <Link href="/portal/security" className="underline underline-offset-2">
+            activez la double authentification
+          </Link>{" "}
+          (recommandé).
+        </p>
+      ) : null}
 
       <DocumentUploadForm />
 

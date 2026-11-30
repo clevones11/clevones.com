@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 import { loginE2eAdmin, readE2eRuntimeState } from "./admin-login";
 import { captureSafeEvidence } from "./safe-screenshot";
@@ -92,7 +92,10 @@ test("payments gateway sandbox: seed → proof PENDING → CLEVONE reconcile →
   await proofForm.locator('input[name="file"]').setInputFiles({
     name: "e2e-proof.png",
     mimeType: "image/png",
-    buffer: Buffer.from("e2e-payment-proof-fixture"),
+    buffer: Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.from("e2e-payment-proof-fixture"),
+    ]),
   });
   await proofForm.getByRole("button", { name: "Envoyer preuve" }).click();
   await expect(page.getByText(/PENDING|source CLEVONE|pas de validation/i)).toBeVisible();

@@ -1,8 +1,8 @@
 /**
  * Per-IP rate limit for the public contact endpoint
  * (`/api/initiative-submission`). Same in-memory fixed-window model as
- * `lib/auth/rate-limit.ts`: per process, reset on restart — enough to curb
- * form spam on the single production instance, not a distributed quota.
+ * `lib/auth/rate-limit.ts`: per process, reset on restart. First layer only;
+ * the PostgreSQL quota (`lib/security/rate-limit.ts`) is the second one.
  */
 
 export const CONTACT_RATE_LIMIT_MAX = 5;
@@ -21,13 +21,6 @@ function pruneExpired(now: number) {
       submissions.delete(key);
     }
   }
-}
-
-/** First `x-forwarded-for` hop (set by the reverse proxy), then `x-real-ip`. */
-export function getContactClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return (forwarded || realIp || "unknown").slice(0, 64);
 }
 
 export type ContactRateLimitResult =

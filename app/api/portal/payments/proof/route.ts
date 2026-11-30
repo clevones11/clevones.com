@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { getOptionalPortalActor } from "@/lib/auth/require-portal";
 import { canAccessClientPayments } from "@/lib/payments/access";
@@ -8,19 +9,31 @@ import {
   persistProofAndDecision,
 } from "@/lib/payments/persist";
 import { paymentProofUploadSchema } from "@/lib/payments/schemas";
+import { checkUploadedFile, sanitizeFileName, UPLOAD_REFUSED } from "@/lib/security/file-type";
 
 export const runtime = "nodejs";
 
+const MULTIPART_OVERHEAD = 64 * 1024;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /** Upload preuve client : stocke + rapproche ; n'élève jamais seul à VERIFIED. */
 export async function POST(request: Request) {
+  const sameOrigin = assertSameOriginMutation(request);
+  if (!sameOrigin.ok) {
+    return sameOrigin.response;
+  }
+
   const actor = await getOptionalPortalActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
   }
   if (!canAccessClientPayments(actor.role)) {
     return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
+  }
+
+  // Refuse oversized bodies before buffering them.
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES + MULTIPART_OVERHEAD) {
+    return NextResponse.json({ error: "Taille de fichier invalide." }, { status: 413 });
   }
 
   const form = await request.formData();
@@ -55,12 +68,21 @@ export async function POST(request: Request) {
   }
 
   const bytes = Buffer.from(await file.arrayBuffer());
+  const checked = checkUploadedFile({
+    bytes,
+    fileName: file.name,
+    declaredType: file.type,
+    maxBytes: MAX_BYTES,
+  });
+  if (!checked.ok) {
+    return NextResponse.json({ error: UPLOAD_REFUSED }, { status: 415 });
+  }
   const service = createReconciliationService();
   const proof = await service.storeClientProof({
     paymentId: owned.payment.id,
     invoiceId: owned.id,
-    fileName: file.name || "proof.bin",
-    mimeType: file.type || "application/octet-stream",
+    fileName: sanitizeFileName(file.name, "proof"),
+    mimeType: checked.mime,
     bytes,
     reference: parsed.data.reference,
     amountCents: parsed.data.amountCents ?? owned.amountCents,

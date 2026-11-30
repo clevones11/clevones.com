@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { stepUpRequiredResponse } from "@/lib/auth/step-up-response";
 import { getOptionalAdminActor } from "@/lib/auth/require-admin";
 import { assertSameOriginMutation } from "@/lib/http/same-origin";
 import { readJsonBody } from "@/lib/http/read-json-body";
@@ -77,6 +78,14 @@ export async function POST(request: Request) {
       },
       { status: 400 },
     );
+  }
+
+  // Server-side proof: a client-supplied MFA token is never enough (audit M6).
+  if (!parsed.data.previewOnly) {
+    const stepUp = stepUpRequiredResponse(actor);
+    if (stepUp) {
+      return stepUp;
+    }
   }
 
   const adapterMode = resolveGithubActionAdapterMode();

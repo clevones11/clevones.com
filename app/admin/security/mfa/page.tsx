@@ -1,5 +1,6 @@
 import { createPageMetadata } from "@/lib/metadata";
 
+import { signOutEverywhere } from "@/app/admin/security/mfa/actions";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import MfaSettingsPanel from "@/app/admin/security/mfa/mfa-settings-panel";
 
@@ -20,13 +21,21 @@ export default async function AdminMfaSecurityPage() {
           Sécurité / MFA
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-pretty text-gray-muted">
-          Authentification à deux facteurs pour le compte super-administrateur.
+          Double authentification obligatoire de la console.
         </p>
       </div>
 
+      <form action={signOutEverywhere}>
+        <button
+          type="submit"
+          className="rounded-sm border border-gold/40 px-3 py-2 text-xs text-gold"
+        >
+          Se déconnecter de tous les appareils
+        </button>
+      </form>
+
       <MfaSettingsPanel
         isSuperAdmin={actor.role === "SUPER_ADMIN"}
-        mfaEnabled={actor.mfaEnabled}
       />
     </div>
   );

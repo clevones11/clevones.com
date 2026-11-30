@@ -3,13 +3,12 @@ import "server-only";
 import { redirect } from "next/navigation";
 
 import {
-  canAccessAdminConsole,
+  getAdminSessionDenialReason,
   toAdminActor,
   type AdminActor,
 } from "@/lib/auth/admin-access";
 import { adminRoutes, safeAdminCallbackUrl } from "@/lib/auth/routes";
 import {
-  clearAdminSessionCookie,
   readAdminSessionClaims,
 } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
@@ -30,14 +29,16 @@ export async function getOptionalAdminActor(): Promise<AdminActor | null> {
       role: true,
       status: true,
       mfaEnabled: true,
+      sessionVersion: true,
     },
   });
 
-  if (!user || !canAccessAdminConsole(user)) {
+  if (!user || user.sessionVersion !== (claims.sv ?? 0) || getAdminSessionDenialReason(user, claims.mfaAt)) {
     return null;
   }
 
-  return toAdminActor(user);
+  const actor = toAdminActor(user);
+  return actor ? { ...actor, mfaVerifiedAt: claims.mfaAt } : null;
 }
 
 export async function requireAdmin(): Promise<AdminActor> {
@@ -46,8 +47,8 @@ export async function requireAdmin(): Promise<AdminActor> {
     return actor;
   }
 
-  await clearAdminSessionCookie();
-  redirect(adminRoutes.login);
+  // Cookies cannot be changed while rendering a page: a route handler does it.
+  redirect(adminRoutes.sessionExpired);
 }
 
 export async function redirectIfAdminAuthenticated(callbackUrl?: string) {

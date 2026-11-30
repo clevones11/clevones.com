@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
+import { issueMfaFlow, PORTAL_LOGIN_FLOW } from "@/lib/auth/mfa-flow";
 import {
   canSignInAsPortalUser,
   getPortalSignInDenialReason,
@@ -13,6 +14,11 @@ import {
   isLoginRateLimited,
   registerFailedLogin,
 } from "@/lib/auth/rate-limit";
+import {
+  confirmLoginFailure,
+  confirmLoginSuccess,
+  reserveLoginAttempt,
+} from "@/lib/auth/login-guard";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import {
   clearPortalSessionCookie,
@@ -87,7 +93,16 @@ export async function loginPortalUser(
     return { error: RATE_LIMIT_ERROR };
   }
 
+  let mfaRequired = false;
+
   try {
+    const attempt = await reserveLoginAttempt(email, ipAddress);
+    if (!attempt.allowed) {
+      await verifyPasswordAgainstDummy(password);
+      await recordLoginFailure("rate_limited", email, ipAddress, userAgent);
+      return { error: RATE_LIMIT_ERROR };
+    }
+
     const user = await prisma.user.findUnique({
       where: { email },
       select: {
@@ -96,12 +111,14 @@ export async function loginPortalUser(
         passwordHash: true,
         role: true,
         status: true,
+        mfaEnabled: true,
       },
     });
 
     if (!user) {
       await verifyPasswordAgainstDummy(password);
       registerFailedLogin(rateLimitKey);
+      await confirmLoginFailure(attempt, { email }, { ipAddress, userAgent });
       await recordLoginFailure("unknown_user", email, ipAddress, userAgent);
       return { error: GENERIC_LOGIN_ERROR };
     }
@@ -109,6 +126,7 @@ export async function loginPortalUser(
     const passwordMatches = await verifyPassword(user.passwordHash, password);
     if (!passwordMatches) {
       registerFailedLogin(rateLimitKey);
+      await confirmLoginFailure(attempt, { id: user.id, email }, { ipAddress, userAgent });
       await recordLoginFailure(
         "invalid_password",
         email,
@@ -122,6 +140,7 @@ export async function loginPortalUser(
     const denialReason = getPortalSignInDenialReason(user);
     if (denialReason || !canSignInAsPortalUser(user)) {
       registerFailedLogin(rateLimitKey);
+      await confirmLoginFailure(attempt, { id: user.id, email }, { ipAddress, userAgent });
       await recordLoginFailure(
         denialReason ?? "access_denied",
         email,
@@ -132,6 +151,13 @@ export async function loginPortalUser(
       return { error: GENERIC_LOGIN_ERROR };
     }
 
+    clearFailedLogins(rateLimitKey);
+    await confirmLoginSuccess(email);
+    if (user.mfaEnabled) {
+      await clearPortalSessionCookie();
+      await issueMfaFlow(PORTAL_LOGIN_FLOW, user.id, safePortalCallbackUrl(callbackUrl));
+      mfaRequired = true;
+    } else {
     await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       await tx.user.update({
         where: { id: user.id },
@@ -151,17 +177,21 @@ export async function loginPortalUser(
       );
     });
 
-    clearFailedLogins(rateLimitKey);
     await setPortalSessionCookie({
       sub: user.id,
       email: user.email,
       role: "USER",
     });
+    }
   } catch {
     return {
       error:
         "La connexion au portail est temporairement indisponible. Réessayez plus tard.",
     };
+  }
+
+  if (mfaRequired) {
+    redirect(authRoutes.portalMfaVerify);
   }
 
   redirect(safePortalCallbackUrl(callbackUrl));

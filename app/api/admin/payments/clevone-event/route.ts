@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
+import { assertSameOriginMutation } from "@/lib/http/same-origin";
 
 import { NextResponse } from "next/server";
 
+import { stepUpRequiredResponse } from "@/lib/auth/step-up-response";
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
 import { getOptionalAdminActor } from "@/lib/auth/require-admin";
 import { readJsonBody } from "@/lib/http/read-json-body";
@@ -21,9 +23,18 @@ export const runtime = "nodejs";
  * eventKey immuable ; conflit d'identité → 409. Aucun webhook réseau, aucune clé PSP.
  */
 export async function POST(request: Request) {
+  const sameOrigin = assertSameOriginMutation(request);
+  if (!sameOrigin.ok) {
+    return sameOrigin.response;
+  }
+
   const actor = await getOptionalAdminActor();
   if (!actor) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
+  }
+  const stepUp = stepUpRequiredResponse(actor);
+  if (stepUp) {
+    return stepUp;
   }
   if (!canAccessAdminPayments(actor.role)) {
     return NextResponse.json({ error: "Accès admin paiements refusé." }, { status: 403 });

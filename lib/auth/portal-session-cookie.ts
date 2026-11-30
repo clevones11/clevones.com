@@ -1,3 +1,5 @@
+import { secureCookieBase } from "@/lib/auth/cookie-names";
+
 export const PORTAL_SESSION_COOKIE = "portal_session";
 
 const DEFAULT_SESSION_TTL_SECONDS = 60 * 60 * 8;
@@ -17,11 +19,5 @@ export function getPortalSessionTtlSeconds(): number {
 }
 
 export function getPortalSessionCookieOptions() {
-  return {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict" as const,
-    path: "/",
-    maxAge: getPortalSessionTtlSeconds(),
-  };
+  return { ...secureCookieBase(), maxAge: getPortalSessionTtlSeconds() };
 }
