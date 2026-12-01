@@ -23,9 +23,16 @@ const productValues = productOptions.map((option) => option.value) as [
   ...(typeof productOptions)[number]["value"][],
 ];
 
-function requiredString(message: string) {
-  return z.string({ error: message }).trim().min(1, message);
+/** Every stored field is bounded: short values and free text. */
+const SHORT_MAX = 300;
+const TEXT_MAX = 5000;
+
+function requiredString(message: string, max = SHORT_MAX) {
+  return z.string({ error: message }).trim().min(1, message).max(max, `Maximum ${max} characters.`);
 }
+
+/** Language of the page the form was sent from. */
+const localeField = z.enum(["fr", "en"]).optional().default("fr").catch("fr");
 
 function optionalString(max = 200) {
   return z.string().trim().max(max, `Maximum ${max} characters.`).optional().default("");
@@ -38,6 +45,7 @@ function optionalString(max = 200) {
  */
 export const productInquirySchema = z.object({
   intent: z.literal("product"),
+  locale: localeField,
   organizationName: requiredString("Organization name is required.").max(200),
   contactPerson: requiredString("Contact person is required.").max(200),
   professionalEmail: requiredString("Professional email is required.")
@@ -64,32 +72,34 @@ export const productInquirySchema = z.object({
 /** Governance intents — structured initiative path (unchanged requirements). */
 export const governanceInitiativeSchema = z.object({
   intent: z.enum(governanceIntents),
+  locale: localeField,
   organizationName: requiredString("Organization name is required."),
   legalStatus: requiredString("Legal status is required."),
   country: requiredString("Country is required."),
-  website: z.string().trim().optional().default(""),
+  website: optionalString(SHORT_MAX),
   contactPerson: requiredString("Contact person is required."),
   professionalEmail: requiredString("Professional email is required.").email(
     "Enter a valid email address.",
   ),
-  phone: z.string().trim().optional().default(""),
+  phone: optionalString(40),
   actorType: z.enum(actorTypeValues, {
     message: "Select an actor type.",
   }),
-  actorTypeOther: z.string().trim().optional().default(""),
+  actorTypeOther: optionalString(SHORT_MAX),
   initiativeTitle: requiredString("Initiative title is required."),
   initiativeStage: z.enum(initiativeStageValues, {
     message: "Select an initiative stage.",
   }),
-  shortDescription: requiredString("Short description is required.").min(
+  shortDescription: requiredString("Short description is required.", TEXT_MAX).min(
     40,
     "Provide at least 40 characters describing the initiative.",
   ),
   territoryConcerned: requiredString("Territory concerned is required."),
-  availableDocumentation: z.string().trim().optional().default(""),
-  complianceStatus: requiredString("Compliance status is required."),
+  availableDocumentation: optionalString(TEXT_MAX),
+  complianceStatus: requiredString("Compliance status is required.", TEXT_MAX),
   expectedCollaborationType: requiredString(
     "Expected collaboration type is required.",
+    TEXT_MAX,
   ),
   complianceConfirmation: z.literal(true, {
     message: "You must confirm the governance acknowledgment.",

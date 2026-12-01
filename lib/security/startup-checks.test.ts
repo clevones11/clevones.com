@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 
-import { assertProductionSecrets, findWeakSecrets } from "@/lib/security/startup-checks";
+import { assertProductionSecrets, findWeakSecrets, warnProductionEmail } from "@/lib/security/startup-checks";
 
 const good = {
   NODE_ENV: "production",
@@ -43,4 +43,23 @@ test("short, default, low-entropy or missing secrets stop a production start", (
 
 test("development is not blocked", () => {
   assert.doesNotThrow(() => assertProductionSecrets(env({ NODE_ENV: "development", AUTH_SECRET: "" })));
+});
+
+test("missing e-mail settings warn in production without refusing or leaking", () => {
+  const warned = (values: Record<string, string | undefined>) => {
+    const out: string[] = [];
+    warnProductionEmail(env(values), (message) => out.push(message));
+    return out;
+  };
+  const full = { EMAIL_PROVIDER: "brevo", EMAIL_API_KEY: "k3y-value", EMAIL_FROM: "a@b.test", CONTACT_NOTIFICATION_TO: "c@d.test" };
+  assert.deepEqual(warned(full), []);
+  assert.match(warned({ EMAIL_PROVIDER: "console" })[0]!, /NOT delivered.*EMAIL_PROVIDER/);
+  assert.match(warned({})[0]!, /EMAIL_PROVIDER/);
+  for (const name of ["EMAIL_API_KEY", "EMAIL_FROM", "CONTACT_NOTIFICATION_TO"]) {
+    const [message] = warned({ ...full, [name]: " " });
+    assert.match(message!, new RegExp(`${name} is missing`));
+    assert.doesNotMatch(message!, /k3y-value|a@b\.test|c@d\.test/);
+  }
+  assert.deepEqual(warned({ NODE_ENV: "development" }), []);
+  assert.doesNotThrow(() => assertProductionSecrets(env({ EMAIL_PROVIDER: "console" })));
 });

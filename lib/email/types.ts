@@ -11,6 +11,9 @@ export type EmailMessage = {
   html?: string;
   locale?: "fr" | "en";
   headers?: Record<string, string>;
+  replyTo?: string;
+  /** Same key on every retry: the provider drops duplicates when it can. */
+  idempotencyKey?: string;
 };
 
 export type EmailSendResult = {
@@ -18,6 +21,8 @@ export type EmailSendResult = {
   provider: string;
   messageId?: string;
   error?: string;
+  /** false: the same request would fail again (bad key, refused content). */
+  retryable?: boolean;
   attempts: number;
 };
 

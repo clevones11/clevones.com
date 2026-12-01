@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -3849,6 +3849,91 @@
       "attempts": 0,
       "requiresHuman": true,
       "updatedAt": "2026-11-30"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-01-contact-persistence",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-01T11:56:39.604Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": null,
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T093",
+      "title": "Contact : aucune demande perdue",
+      "objective": "Enregistrer chaque demande de contact avant tout envoi d'e-mail, la traiter dans la console, et brancher de vrais fournisseurs e-mail sans nouvelle dépendance.",
+      "priority": "P0",
+      "owner": "cursor",
+      "dependencies": [
+        "T086"
+      ],
+      "scope": [
+        "prisma",
+        "lib/contact",
+        "lib/email",
+        "lib/validation",
+        "lib/security",
+        "lib/constants",
+        "lib/contact-form.ts",
+        "lib/initiative-submission-email.ts",
+        "lib/http",
+        "lib/admin",
+        "lib/auth",
+        "app/api/initiative-submission",
+        "app/api/admin/contacts",
+        "app/admin/contacts",
+        "app/admin/layout.tsx",
+        "components/sections",
+        "instrumentation.ts",
+        "scripts/data-purge-submissions.ts",
+        ".env.example",
+        "docs",
+        "tests/e2e",
+        "package.json",
+        "backlog.json",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "Demande enregistrée avant l'e-mail ; e-mail en échec → succès et donnée conservée ; base en échec → 500 honnête avec le numéro officiel",
+        "/admin/contacts : liste, filtres, détail, statut ; export et suppression sous step-up ; audit de chaque action",
+        "resend | brevo | console sans dépendance, délai, journaux sans donnée personnelle",
+        "Avertissement au démarrage sans refus ; purge 24 mois manuelle",
+        "Migration additive ; jamais d'IP en clair ; CI quality FULL verte"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run x200:test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npx prisma validate",
+        "npm run build",
+        "npx playwright test",
+        "node scripts/ci-audit.mjs",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-01"
     }
   ],
   "history": [
@@ -5253,9 +5338,29 @@
       "taskId": "T086",
       "status": "TERMINÉE",
       "note": "critères et contrôles satisfaits"
+    },
+    {
+      "at": "2026-12-01T09:35:32.772Z",
+      "taskId": "T093",
+      "from": null,
+      "to": "PRÊTE",
+      "by": "claude",
+      "note": "création sur consigne du propriétaire"
+    },
+    {
+      "at": "2026-12-01",
+      "taskId": "T093",
+      "status": "EN_COURS",
+      "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-12-01",
+      "taskId": "T093",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 153,
+  "registryVersion": 156,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

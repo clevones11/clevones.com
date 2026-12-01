@@ -1,10 +1,7 @@
 /**
- * Retention of contact-form traces (owner decision S4, default 24 months).
- *
- * Contact submissions are not stored in the database: they are e-mailed.
- * The only persisted trace is first-party analytics (`AnalyticsEvent`
- * FORM_SUBMIT / COMMERCIAL_ACTION on `/api/initiative-submission`), which
- * this purge targets. Never scheduled automatically.
+ * Retention of contact requests (owner decision S4, default 24 months):
+ * `ContactSubmission` rows, whatever their status, and the matching analytics
+ * events. Never scheduled automatically.
  */
 
 export const CONTACT_SUBMISSION_PATH = "/api/initiative-submission";
@@ -16,7 +13,7 @@ export type PurgeArgs = { olderThanMonths: number; apply: boolean };
 export class PurgeArgsError extends Error {}
 
 export function parsePurgeArgs(argv: readonly string[]): PurgeArgs {
-  let olderThanMonths: number | null = null;
+  let olderThanMonths = DEFAULT_RETENTION_MONTHS;
   let apply = false;
   let dryRun = false;
   for (const arg of argv) {
@@ -30,9 +27,6 @@ export function parsePurgeArgs(argv: readonly string[]): PurgeArgs {
     } else {
       throw new PurgeArgsError(`Argument inconnu : ${arg}`);
     }
-  }
-  if (olderThanMonths === null) {
-    throw new PurgeArgsError("--older-than=<mois> est obligatoire.");
   }
   if (olderThanMonths < 1 || olderThanMonths > 120) {
     throw new PurgeArgsError("--older-than doit être compris entre 1 et 120 mois.");

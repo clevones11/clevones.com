@@ -6,12 +6,13 @@ import { PurgeArgsError, parsePurgeArgs, retentionCutoff } from "@/lib/security/
 describe("contact submission retention", () => {
   it("is a dry run unless --apply is given", () => {
     assert.deepEqual(parsePurgeArgs(["--older-than=24", "--dry-run"]), { olderThanMonths: 24, apply: false });
+    assert.deepEqual(parsePurgeArgs([]), { olderThanMonths: 24, apply: false });
     assert.deepEqual(parsePurgeArgs(["--older-than=24"]), { olderThanMonths: 24, apply: false });
     assert.deepEqual(parsePurgeArgs(["--older-than=6", "--apply"]), { olderThanMonths: 6, apply: true });
   });
 
-  it("rejects missing, out-of-range, unknown or contradictory arguments", () => {
-    for (const argv of [[], ["--older-than=0"], ["--older-than=121"], ["--older-than=abc"], ["--older-than=12", "--all"], ["--older-than=12", "--apply", "--dry-run"]]) {
+  it("rejects out-of-range, unknown or contradictory arguments", () => {
+    for (const argv of [["--older-than=0"], ["--older-than=121"], ["--older-than=abc"], ["--older-than=12", "--all"], ["--older-than=12", "--apply", "--dry-run"]]) {
       assert.throws(() => parsePurgeArgs(argv), PurgeArgsError, argv.join(" "));
     }
   });

@@ -43,6 +43,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 Analytics
               </Link>
               <Link
+                href={adminRoutes.contacts}
+                prefetch={false}
+                className="text-xs font-medium text-gold-muted transition-colors hover:text-gold"
+              >
+                Contacts
+              </Link>
+              <Link
                 href={adminRoutes.payments}
                 className="text-xs font-medium text-gold-muted transition-colors hover:text-gold"
               >

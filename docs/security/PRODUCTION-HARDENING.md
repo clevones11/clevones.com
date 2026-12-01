@@ -449,14 +449,14 @@ Le démarrage refuse désormais en production un `AUTH_SECRET` de moins de 32 ca
 
 1. Sauvegarde vérifiée (§ 10). **Avant** toute bascule, vérifier que `AUTH_SECRET` et `MFA_ENCRYPTION_KEY` de la VM ne sont ni courts ni d'exemple : sinon la nouvelle version refuse de démarrer.
 2. `git fetch && git checkout <sha-fusionné>` puis `npm ci && npm run build`.
-3. Migrations **additives** (deux) :
+3. Migrations **additives** :
 
    ```bash
    npx prisma migrate status
    npx prisma migrate deploy
    ```
 
-   `20261126110000_add_mfa_challenge_purpose` (colonne `MfaChallenge.purpose`, défaut `admin-login`) et `20261126120000_add_session_version_rate_limit_bucket` (colonne `User.sessionVersion`, table `RateLimitBucket`).
+   `20261126110000_add_mfa_challenge_purpose` (colonne `MfaChallenge.purpose`, défaut `admin-login`) et `20261126120000_add_session_version_rate_limit_bucket` (colonne `User.sessionVersion`, table `RateLimitBucket`). Depuis T093, aussi `20261201090000_add_contact_submission` (table `ContactSubmission`) : sans elle, le formulaire de contact répond 500.
 4. `.env` : ajouter `TRUSTED_PROXY_HOPS=1` (après le § 6.1).
    **Ne jamais définir `CSP_REPORT_ONLY` en production** : la CSP ne bloquerait plus rien. Contrôle (aucune sortie attendue) :
 
@@ -499,3 +499,38 @@ Le démarrage refuse désormais en production un `AUTH_SECRET` de moins de 32 ca
 4. Pare-feu : n'autoriser 80/443 **que** depuis les plages Cloudflare (règle GCP + `ufw`), pour que la VM ne soit plus joignable en direct.
 5. Désactiver la mise en cache Cloudflare pour `/admin*`, `/portal*`, `/api/*`, `/sign-in*` (règle de cache « Bypass »).
 6. Changer l'IP publique de la VM après la bascule si l'ancienne a été largement exposée.
+
+## 15. Mise en service de l'e-mail
+
+Les demandes de contact sont enregistrées en base (`/admin/contacts`) **avant** tout e-mail. Sans fournisseur, rien n'est perdu, mais personne n'est notifié : consulter `/admin/contacts` chaque jour. Le démarrage affiche alors un avertissement `[startup] E-mail notifications are NOT delivered`.
+
+1. **Compte** : créer un compte Resend (`resend`) ou Brevo (`brevo`), activer sa double authentification.
+2. **Domaine** : ajouter `clevones.com` (ou `mail.clevones.com`) chez le fournisseur, puis poser chez le gestionnaire DNS les enregistrements qu'il affiche :
+   - **SPF** : un seul enregistrement `v=spf1` par nom. S'il en existe déjà un, y ajouter l'`include` du fournisseur, ne pas en créer un second ;
+   - **DKIM** : copier exactement la clé affichée ;
+   - **DMARC** : s'il n'existe pas, commencer par `v=DMARC1; p=none; rua=mailto:<boîte de suivi>`, puis passer à `quarantine` et `reject` après quelques semaines sans anomalie.
+
+   ```bash
+   dig +short TXT clevones.com | grep spf1
+   dig +short TXT _dmarc.clevones.com
+   ```
+
+3. **Clé** : créer une clé limitée à l'envoi. Ne la coller dans aucun ticket ni terminal partagé.
+4. **Variables** dans `/home/clevones/apps/clevones.com/.env` (mode `600`) :
+
+   | Variable | Contenu |
+   |---|---|
+   | `EMAIL_PROVIDER` | `resend` ou `brevo` |
+   | `EMAIL_API_KEY` | la clé (secret) |
+   | `EMAIL_FROM` | adresse du domaine vérifié, ou `Nom <adresse>` |
+   | `CONTACT_NOTIFICATION_TO` | boîte qui reçoit les notifications |
+
+   Puis `sudo systemctl restart clevones-web` (ou `pm2 restart clevones-com --update-env`).
+5. **Test** : envoyer une demande depuis `https://clevones.com/contact`, vérifier qu'elle est dans `/admin/contacts` **et** dans la boîte, que « Répondre » vise le visiteur, et que l'en-tête `Authentication-Results` indique `spf=pass`, `dkim=pass`, `dmarc=pass`. Clôturer puis supprimer la demande de test.
+6. **En cas d'échec** : chercher `[contact] notification not sent` dans les journaux (`http_401` : clé ; `http_403`/`http_422` : domaine ou expéditeur ; `timeout`/`network` : réseau). La demande reste en base. Aucune donnée personnelle n'y est écrite.
+
+Délai : 5 s par tentative, trois tentatives au plus, pas de nouvelle tentative si le fournisseur refuse la demande.
+
+**Rétention** : `npm run data:purge-submissions -- --dry-run` (24 mois par défaut), puis `--apply` après sauvegarde. Jamais automatique ; toutes les demandes plus anciennes sont supprimées, quel que soit leur statut.
+
+**Confidentialité** : ces données et le fournisseur choisi doivent figurer dans la politique de confidentialité. À faire valider par un juriste.

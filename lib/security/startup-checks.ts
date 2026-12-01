@@ -42,3 +42,32 @@ export function assertProductionSecrets(env: NodeJS.ProcessEnv = process.env): v
     throw new Error(`Refusing to start: weak, default or missing secret(s): ${weak.join(", ")}.`);
   }
 }
+
+/**
+ * E-mail settings that would leave notifications undelivered in production.
+ * Never a refusal: contact requests are stored in the database first.
+ */
+export function findEmailWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
+  const provider = (env.EMAIL_PROVIDER || "console").trim().toLowerCase();
+  if (provider !== "resend" && provider !== "brevo") {
+    return ["EMAIL_PROVIDER does not deliver (expected resend or brevo)"];
+  }
+  return ["EMAIL_API_KEY", "EMAIL_FROM", "CONTACT_NOTIFICATION_TO"]
+    .filter((name) => !env[name]?.trim())
+    .map((name) => `${name} is missing`);
+}
+
+export function warnProductionEmail(
+  env: NodeJS.ProcessEnv = process.env,
+  warn: (message: string) => void = console.warn,
+): void {
+  if (env.NODE_ENV !== "production") {
+    return;
+  }
+  const warnings = findEmailWarnings(env);
+  if (warnings.length > 0) {
+    warn(
+      `[startup] E-mail notifications are NOT delivered: ${warnings.join("; ")}. Contact requests stay available in /admin/contacts.`,
+    );
+  }
+}

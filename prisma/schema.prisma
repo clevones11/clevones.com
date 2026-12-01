@@ -499,3 +499,30 @@ model VerifiedPaymentReferenceClaim {
   @@index([paymentId])
   @@index([decisionId])
 }
+
+enum ContactSubmissionStatus {
+  NEW
+  IN_PROGRESS
+  CLOSED
+}
+
+/// Contact request, stored before any e-mail is attempted. `details` holds the
+/// intent-specific form fields; `ipHash` is a keyed fingerprint, never the IP.
+model ContactSubmission {
+  id                String                  @id @default(cuid())
+  intent            String
+  locale            String
+  organizationName  String
+  contactPerson     String
+  professionalEmail String
+  phone             String?
+  details           Json
+  status            ContactSubmissionStatus @default(NEW)
+  ipHash            String?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @default(now()) @updatedAt
+
+  @@index([status, createdAt])
+  @@index([intent, createdAt])
+  @@index([createdAt])
+}

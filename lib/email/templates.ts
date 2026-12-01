@@ -4,6 +4,7 @@ import type { EmailMessage } from "@/lib/email/types";
 export function initiativeEmailTemplate(
   prepared: PreparedInitiativeEmail,
   locale: "fr" | "en" = "en",
+  notificationTo?: string,
 ): EmailMessage {
   const intro =
     prepared.intro?.[locale] ??
@@ -25,7 +26,8 @@ export function initiativeEmailTemplate(
   ].join("\n");
 
   return {
-    to: [{ email: "operations@example.invalid", name: "Clevones Operations" }],
+    to: [{ email: notificationTo || "operations@example.invalid", name: "Clevones Operations" }],
+    replyTo: prepared.replyTo,
     subject: prepared.subject,
     text,
     locale,

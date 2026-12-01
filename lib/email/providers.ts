@@ -22,6 +22,16 @@ export function createConsoleEmailProvider(): EmailProvider {
   };
 }
 
+/** A real provider was requested without its key or sender: never pretends. */
+export function createUnconfiguredEmailProvider(): EmailProvider {
+  return {
+    name: "unconfigured",
+    async send(): Promise<EmailSendResult> {
+      return { ok: false, provider: "unconfigured", error: "unconfigured", attempts: 1, retryable: false };
+    },
+  };
+}
+
 export type MemoryEmailRecord = EmailMessage & {
   at: string;
   messageId: string;

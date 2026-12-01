@@ -1,20 +1,21 @@
 import { NextResponse } from "next/server";
 
 import { trackAnalyticsEvent } from "@/lib/analytics/track";
-import { resolveEmailProviderFromEnv, sendEmail } from "@/lib/email/send";
-import { initiativeEmailTemplate } from "@/lib/email/templates";
 import { consumeContactSubmission } from "@/lib/contact-rate-limit";
+import { contactUnavailableMessage, recordContactSubmission } from "@/lib/contact/submit";
+import { prisma } from "@/lib/db/prisma";
 import { getClientIp } from "@/lib/http/client-ip";
 import { readJsonBody } from "@/lib/http/read-json-body";
 import { assertSameOriginMutation } from "@/lib/http/same-origin";
 import { consumeQuota, RATE_LIMIT_POLICIES } from "@/lib/security/rate-limit";
 import { rateLimitStore } from "@/lib/security/rate-limit-store";
-import { prepareInitiativeSubmissionEmail } from "@/lib/initiative-submission-email";
 import { logInitiativeSubmissionInDevelopment } from "@/lib/initiative-submission-log";
 import {
   formatInitiativeSubmissionErrors,
   initiativeSubmissionSchema,
 } from "@/lib/validation/initiative-submission";
+
+const MAX_BODY_BYTES = 64 * 1024;
 
 export async function POST(request: Request) {
   if (!assertSameOriginMutation(request).ok) {
@@ -50,6 +51,13 @@ export async function POST(request: Request) {
     );
   }
 
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { success: false, error: "The submission is too large." },
+      { status: 413 },
+    );
+  }
+
   const json = await readJsonBody(request);
 
   if (!json.ok) {
@@ -75,18 +83,11 @@ export async function POST(request: Request) {
     );
   }
 
+  const submission = parsed.data;
   try {
-    const submission = parsed.data;
-
     logInitiativeSubmissionInDevelopment(submission);
 
-    const preparedEmail = prepareInitiativeSubmissionEmail(submission);
-    const message = initiativeEmailTemplate(preparedEmail, "en");
-    await sendEmail(message, {
-      provider: resolveEmailProviderFromEnv(),
-      maxAttempts: 3,
-      retryDelayMs: 0,
-    });
+    await recordContactSubmission(submission, ip, prisma);
 
     const isProduct = submission.intent === "product";
 
@@ -113,8 +114,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        error:
-          "The submission could not be recorded at this time. Please try again later or contact the governance team through official channels.",
+        error: contactUnavailableMessage(submission.locale),
       },
       { status: 500 },
     );

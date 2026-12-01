@@ -72,3 +72,39 @@ test("contact route answers 429 with Retry-After after 5 posts from one IP", asy
   );
   assert.equal(otherIp.status, 400);
 });
+
+test("contact route answers an honest 500 with the official number when the database fails", async () => {
+  const saved = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = "postgresql://none:none@127.0.0.1:1/none";
+  const body = {
+    intent: "product",
+    organizationName: "Org",
+    contactPerson: "P",
+    professionalEmail: "p@example.test",
+    product: "clevone-dms",
+    need: "Un besoin suffisamment long.",
+    privacyConsent: true,
+  };
+  try {
+    for (const [locale, text] of [["fr", /PAS été enregistrée/], ["en", /NOT recorded/]] as const) {
+      const response = await POST(
+        contactRequest({ origin: ORIGIN, "x-forwarded-for": "192.0.2.30" }, JSON.stringify({ ...body, locale })),
+      );
+      assert.equal(response.status, 500);
+      const payload = (await response.json()) as { success: boolean; error: string };
+      assert.equal(payload.success, false);
+      assert.match(payload.error, text);
+      assert.match(payload.error, /\+243 828 320 130/);
+    }
+  } finally {
+    if (saved === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = saved;
+  }
+});
+
+test("contact route refuses oversized bodies", async () => {
+  const response = await POST(
+    contactRequest({ origin: ORIGIN, "x-forwarded-for": "192.0.2.31", "content-length": "70000" }),
+  );
+  assert.equal(response.status, 413);
+});
