@@ -3867,11 +3867,31 @@
           "version": null,
           "at": "2026-12-01T11:56:39.604Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 46643578891",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/46643578891",
+          "version": "e26b2d0218e7ed1c944c047888798bdf80d16db9",
+          "at": "2026-12-01T12:16:19.412Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 46643579095",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/46643579095",
+          "version": "e26b2d0218e7ed1c944c047888798bdf80d16db9",
+          "at": "2026-12-01T12:16:19.412Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main e26b2d0 réconcilié",
       "id": "T093",
       "title": "Contact : aucune demande perdue",
       "objective": "Enregistrer chaque demande de contact avant tout envoi d'e-mail, la traiter dans la console, et brancher de vrais fournisseurs e-mail sans nouvelle dépendance.",
@@ -3927,8 +3947,17 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T093.md",
+        "PR #21 fusionnée le 2026-12-01T12:10:50Z, commit e26b2d0218e7ed1c944c047888798bdf80d16db9",
+        "CI main quality mode=FULL SUCCESS run 46643578891, Playwright 66",
+        "CodeQL main SUCCESS run 46643579095",
+        "Dependency Review (non obligatoire) : ÉCHEC, graphe désactivé",
+        "x200:quality-gate T093 : 11/11",
+        "WhatsApp +243 828 320 130 confirmé par le propriétaire",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 8,
       "risk": "high",
       "attempts": 1,
@@ -5358,9 +5387,17 @@
       "taskId": "T093",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-01T12:16:19.412Z",
+      "taskId": "T093",
+      "from": "EN_CONTRÔLE",
+      "to": "TERMINÉE",
+      "by": "claude",
+      "note": "quality FULL SUCCESS run 46643578891 ; MERGED=YES DEPLOYED=NO"
     }
   ],
-  "registryVersion": 156,
+  "registryVersion": 157,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
