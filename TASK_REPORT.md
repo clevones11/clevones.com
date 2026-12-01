@@ -10,7 +10,7 @@ T093
 
 ## Statut
 
-EN_CONTRÔLE
+TERMINÉE
 
 ## Objectif
 
@@ -18,7 +18,7 @@ Aucune demande de contact perdue : enregistrement avant l'e-mail, traitement dan
 
 ## Résultat
 
-Implémenté et testé localement. Détail : `reports/tasks/T093.md`. MERGED=NO, DEPLOYED=NO.
+Fusionné dans `main` (`e26b2d0`, PR #21). CI `main` : `quality` FULL SUCCESS. MERGED=YES, DEPLOYED=NO.
 
 ## Fichiers créés
 
@@ -57,7 +57,7 @@ Implémenté et testé localement. Détail : `reports/tasks/T093.md`. MERGED=NO,
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=1 additive, non appliquée en production
-- MERGED=NO
+- MERGED=YES
 - DEPLOYED=NO
 
 ## Commit
@@ -66,10 +66,13 @@ Implémenté et testé localement. Détail : `reports/tasks/T093.md`. MERGED=NO,
 
 ## Pull Request
 
-- voir la branche `fix/contact-persistence`
+- https://github.com/clevones11/clevones.com/pull/21 (fusionnée le 2026-12-01)
 
 ## Preuves
 
+- `quality` FULL SUCCESS, Playwright 66 : https://github.com/clevones11/clevones.com/actions/runs/46643578891
+- CodeQL SUCCESS : https://github.com/clevones11/clevones.com/actions/runs/46643579095
+- Dependency Review (non obligatoire) en échec, graphe désactivé
 - reports/tasks/T093.md
 
 ## Risques
