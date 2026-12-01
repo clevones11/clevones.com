@@ -1,17 +1,19 @@
 import type { EmailMessage, EmailProvider, EmailSendResult } from "@/lib/email/types";
-import { createConsoleEmailProvider } from "@/lib/email/providers";
+import { createBrevoEmailProvider, createResendEmailProvider } from "@/lib/email/http-providers";
+import { createConsoleEmailProvider, createUnconfiguredEmailProvider } from "@/lib/email/providers";
 
 export type EmailJournalEntry = {
   at: string;
   provider: string;
-  subject: string;
-  to: string[];
+  recipients: number;
   ok: boolean;
   error?: string;
   messageId?: string;
   attempt: number;
 };
 
+/** Process memory only: bounded, no address and no subject. */
+const MAX_JOURNAL = 200;
 const journal: EmailJournalEntry[] = [];
 
 export function getEmailJournal(): readonly EmailJournalEntry[] {
@@ -34,7 +36,7 @@ function sleep(ms: number): Promise<void> {
 
 /**
  * Sends email via an abstracted provider with retries and an in-process journal.
- * No real secrets. Default provider is console (dev/test).
+ * Default provider is console (dev/test).
  */
 export async function sendEmail(
   message: EmailMessage,
@@ -57,14 +59,16 @@ export async function sendEmail(
     journal.push({
       at: new Date().toISOString(),
       provider: provider.name,
-      subject: message.subject,
-      to: message.to.map((item) => item.email),
+      recipients: message.to.length,
       ok: last.ok,
       error: last.error,
       messageId: last.messageId,
       attempt,
     });
-    if (last.ok) {
+    if (journal.length > MAX_JOURNAL) {
+      journal.shift();
+    }
+    if (last.ok || last.retryable === false) {
       return last;
     }
     if (attempt < maxAttempts && retryDelayMs > 0) {
@@ -78,10 +82,16 @@ export async function sendEmail(
 export function resolveEmailProviderFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): EmailProvider {
-  const mode = (env.EMAIL_PROVIDER || "console").toLowerCase();
-  if (mode === "console" || mode === "test" || mode === "memory") {
-    return createConsoleEmailProvider();
+  const mode = (env.EMAIL_PROVIDER || "console").trim().toLowerCase();
+  if (mode === "resend" || mode === "brevo") {
+    const apiKey = env.EMAIL_API_KEY?.trim();
+    const from = env.EMAIL_FROM?.trim();
+    if (!apiKey || !from) {
+      return createUnconfiguredEmailProvider();
+    }
+    return mode === "resend"
+      ? createResendEmailProvider({ apiKey, from })
+      : createBrevoEmailProvider({ apiKey, from });
   }
-  // Future SMTP/API providers require secrets outside Git (T026/human).
   return createConsoleEmailProvider();
 }

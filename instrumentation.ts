@@ -4,7 +4,8 @@ export async function register() {
       "./lib/auth/mfa-config"
     );
     assertMfaEncryptionKeyForProduction();
-    const { assertProductionSecrets } = await import("./lib/security/startup-checks");
+    const { assertProductionSecrets, warnProductionEmail } = await import("./lib/security/startup-checks");
     assertProductionSecrets();
+    warnProductionEmail();
   }
 }

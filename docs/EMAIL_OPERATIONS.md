@@ -1,22 +1,7 @@
-# Notifications email opérationnelles (T023)
+# Notifications e-mail
 
-Livré 2026-09-10. Aucun secret réel. Aucun envoi réseau obligatoire.
-
-## Architecture
-
-- `EmailProvider` abstrait (`lib/email/types.ts`)
-- Providers : `console` (défaut), `memory` (tests), `flaky` (tests retries)
-- `sendEmail` : retries + journal processus (`getEmailJournal`)
-- Templates FR/EN : `initiativeEmailTemplate`
-- Branchement : `POST /api/initiative-submission`
-
-## Configuration
-
-`.env.example` : `EMAIL_PROVIDER=console|test|memory`
-
-Pas de SMTP credentials dans Git. Un provider réel = gate humain / T026.
-
-## Preuves
-
-- `lib/email/send.test.ts` retries + outbox
-- mode dev/test sans réseau
+- `EMAIL_PROVIDER` : `console` (défaut, n'envoie rien), `resend`, `brevo`. Appels HTTPS directs, sans dépendance (`lib/email/http-providers.ts`).
+- `EMAIL_API_KEY`, `EMAIL_FROM`, `CONTACT_NOTIFICATION_TO` : hors Git. Clé ou expéditeur absents : fournisseur `unconfigured`, qui échoue explicitement.
+- `sendEmail` : trois tentatives, 5 s chacune ; journal en mémoire borné, sans adresse ni sujet.
+- Contact : la demande est enregistrée (`ContactSubmission`) avant l'e-mail (`lib/contact/submit.ts`).
+- Mise en service : `docs/security/PRODUCTION-HARDENING.md` § 15.

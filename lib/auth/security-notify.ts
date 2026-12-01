@@ -2,8 +2,8 @@ import { resolveEmailProviderFromEnv, sendEmail } from "@/lib/email/send";
 import type { EmailProvider } from "@/lib/email/types";
 
 /**
- * Security e-mails, only through a provider that really delivers. The
- * repository has none today (audit M8): the audit log is then the record.
+ * Security e-mails, only through a provider that really delivers (resend or
+ * brevo). Without one, the audit log is the record.
  */
 const EVENTS = {
   MFA_ENABLED: "La double authentification vient d'être activée sur votre compte.",
@@ -15,7 +15,7 @@ const EVENTS = {
 
 export type SecurityEvent = keyof typeof EVENTS;
 
-const NON_DELIVERING = new Set(["console", "memory", "test"]);
+const NON_DELIVERING = new Set(["console", "memory", "test", "unconfigured"]);
 
 export async function notifySecurityEvent(
   email: string,

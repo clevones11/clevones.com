@@ -6,27 +6,27 @@
 
 ## ID
 
-T086
+T093
 
 ## Statut
 
-TERMINÉE
+EN_COURS
 
 ## Objectif
 
-Sécurité en couches (« double sécurité ») et conception du Workspace, selon la consigne du propriétaire du 2026-11-26 : audit écrit, en-têtes HTTP et CSP à nonce, MFA obligatoire pour l'admin, MFA portail et step-up, IP fiable, limites persistantes, révocation des sessions, téléversements vérifiés, sécurité continue en CI, runbook de durcissement de la production et blueprint du Workspace (documentation).
+Aucune demande de contact perdue : enregistrement avant l'e-mail, traitement dans la console, fournisseurs e-mail réels.
 
 ## Résultat
 
-Phases 0 à 8 fusionnées dans `main` (`812499f`, PR #18). CI `main` : `quality` FULL SUCCESS. Détail : `reports/tasks/T086.md`. MERGED=YES, DEPLOYED=NO.
+Implémenté et testé localement. Détail : `reports/tasks/T093.md`. MERGED=NO, DEPLOYED=NO.
 
 ## Fichiers créés
 
-- Voir `git diff --stat origin/main...HEAD` et `reports/tasks/T086.md`
+- `lib/contact/*`, `lib/email/http-providers.ts`, `app/admin/contacts/*`, `app/api/admin/contacts/export/route.ts`, migration `20261201090000_add_contact_submission`, tests
 
 ## Fichiers modifiés
 
-- Voir `reports/tasks/T086.md` ; `backlog.json` (T084 TERMINÉE après fusion de #16, T087 à T091 créées)
+- `app/api/initiative-submission/route.ts`, `lib/validation/initiative-submission.ts`, `lib/email/*`, `lib/security/startup-checks.ts`, `scripts/data-purge-submissions.ts`, `.env.example`, `docs/security/PRODUCTION-HARDENING.md`, `docs/EMAIL_OPERATIONS.md`, `backlog.json`
 
 ## Commandes
 
@@ -34,18 +34,15 @@ Phases 0 à 8 fusionnées dans `main` (`812499f`, PR #18). CI `main` : `quality`
 
 ## Tests réussis
 
-- Local : npm test 265/265 ; x200:test 77/77 ; PostgreSQL 9/9 ; Playwright 64/64
-- CI `9f814a0` : `quality` mode=FULL SUCCESS, 15/15 étapes, Playwright 64 (run 46423814598)
-- CI `9f814a0` : CodeQL SUCCESS, 0 alerte (run 46423814709) ; l'alerte élevée vue sur `5a77f33` est corrigée par `9f814a0`
+- npm test 279/279 ; PostgreSQL 10/10 ; Playwright 66/66 (build de production, base neuve)
 
 ## Tests échoués
 
-- Dependency Review, non obligatoire : ÉCHEC sur `9f814a0` (run 46423814814, 2 tentatives), graphe de dépendances désactivé sur le dépôt ; aucune dépendance contrôlée
-- Antérieur, corrigé : `playwright` rouge sur `main` `7ebccc0` (run 46400878824), lecture de manifeste `next dev`
+- aucun reproductible ; échecs intermédiaires liés à la machine (disque saturé, DNS)
 
 ## Lint
 
-- PASS (0 avertissement)
+- PASS
 
 ## Type-check
 
@@ -59,29 +56,25 @@ Phases 0 à 8 fusionnées dans `main` (`812499f`, PR #18). CI `main` : `quality`
 
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
-- PRISMA_MIGRATION=2 additives, non appliquées en production
-- MERGED=YES
+- PRISMA_MIGRATION=1 additive, non appliquée en production
+- MERGED=NO
 - DEPLOYED=NO
 
 ## Commit
 
-- Dernier commit de code : `9f814a0`. Liste par phase : `reports/tasks/T086.md`
+- branche `fix/contact-persistence`
 
 ## Pull Request
 
-- https://github.com/clevones11/clevones.com/pull/18 (fusionnée le 2026-11-30)
+- voir la branche `fix/contact-persistence`
 
 ## Preuves
 
-- `main` `812499f` : `quality` FULL SUCCESS, Playwright 64 https://github.com/clevones11/clevones.com/actions/runs/46431632014 ; CodeQL SUCCESS, 0 alerte https://github.com/clevones11/clevones.com/actions/runs/46431632020
-- x200:quality-gate T086 : 11/11 PASS
-- PR #18 : `quality` https://github.com/clevones11/clevones.com/actions/runs/46423814598 ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/46423814709
-- PR #16 : `quality` mode=FULL SUCCESS https://github.com/clevones11/clevones.com/actions/runs/45419331714 sur `37df7ed`
-- reports/tasks/T086.md
+- reports/tasks/T093.md
 
 ## Risques
 
-- Déploiement : toutes les sessions admin se ferment ; secrets faibles refusés au démarrage ; Nginx et `TRUSTED_PROXY_HOPS` à régler (runbook)
+- Sans la migration, le formulaire répond 500 ; politique de confidentialité à mettre à jour
 
 ## Blocage
 

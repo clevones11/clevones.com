@@ -206,7 +206,7 @@ export async function submitProductInquiry(
 }
 
 async function postContactPayload<E>(
-  payload: unknown,
+  payload: Record<string, unknown>,
   mapErrors: (errors: Record<string, string>) => E,
 ): Promise<InitiativeSubmissionApiSuccess> {
   const response = await fetch("/api/initiative-submission", {
@@ -214,7 +214,7 @@ async function postContactPayload<E>(
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, locale: document.documentElement.lang.startsWith("en") ? "en" : "fr" }),
   });
 
   let result: InitiativeSubmissionApiResponse;
