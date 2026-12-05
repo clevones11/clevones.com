@@ -6,7 +6,7 @@
 
 ## ID
 
-T094
+T095
 
 ## Statut
 
@@ -14,32 +14,33 @@ EN_COURS
 
 ## Objectif
 
-Guide et scripts versionnés pour installer un serveur de production neuf, sécurisé dès le départ, et remettre clevones.com en ligne (ancien projet GCP supprimé).
+Variante AWS du guide d'installation du serveur de production (EC2, Session Manager, S3), la variante Google Cloud restant utilisable et inchangée par défaut.
 
 ## Résultat
 
-Implémenté et testé localement. Aucune action sur une infrastructure réelle. MERGED=NO, DEPLOYED=NO.
+Implémenté et testé localement. Aucune action sur une infrastructure réelle (AWS, serveur, DNS). MERGED=NO, DEPLOYED=NO. T094 clôturée dans le même cycle (PR #23 fusionnée, quality FULL main 17f4f9e).
 
 ## Fichiers créés
 
-- `docs/deploy/NOUVEAU-SERVEUR.md`, `docs/deploy/FICHE-SERVEUR.md`
-- `ops/bootstrap/{10-system,20-database,30-app,35-first-admin,40-service,50-nginx,60-verify,70-backups,clevones-backup}.sh`, `ops/bootstrap/lib/commun.sh`
-- `ops/systemd/clevones-web.service`, `ops/systemd/clevones-backup.{service,timer}`, `ops/nginx/*.conf`, `ops/gcs/sauvegardes-cycle-de-vie.json`
-- `scripts/ci-shellcheck.mjs`, `scripts/ops-bootstrap.test.mjs`, `reports/tasks/T094.md`
+- `docs/deploy/NOUVEAU-SERVEUR-AWS.md`
+- `ops/aws/{role-confiance-ec2,politique-ecriture-sauvegardes,politique-bucket-sauvegardes,sauvegardes-cycle-de-vie,cloudwatch-agent-disque}.json`
+- `reports/tasks/T095.md`
 
 ## Fichiers modifiés
 
-- `DEPLOYMENT.md`, `docs/security/PRODUCTION-HARDENING.md`, `PROJECT_CONTEXT.md`, `docs/BACKUPS.md`, `docs/SECRETS.md`, `.github/workflows/ci.yml`, `scripts/ci-gate.mjs`, `backlog.json`
+- `ops/bootstrap/lib/commun.sh`, `10-system.sh`, `70-backups.sh`, `clevones-backup.sh`, `30-app.sh` (course SC2337), `ops/systemd/clevones-backup.service` (description)
+- `docs/deploy/NOUVEAU-SERVEUR.md`, `docs/deploy/FICHE-SERVEUR.md`, `DEPLOYMENT.md`, `PROJECT_CONTEXT.md`, `docs/BACKUPS.md`
+- `scripts/ops-bootstrap.test.mjs`, `backlog.json`, `BACKLOG.md`
 
 ## Commandes
 
-- npm ci, x200:validate, x200:test, npm test, lint, tsc, x200:scan-secrets, git diff --check, ci-shellcheck (shellcheck 0.11.0)
-- conteneur ubuntu:24.04 : 10-system.sh --dry-run ; 20-database.sh réel ×3 (PostgreSQL 16 du conteneur)
+- x200:validate, x200:test, npm test, lint, tsc, x200:scan-secrets, git diff --check, ci-shellcheck (shellcheck 0.12.0 et 0.9.0)
+- conteneur ubuntu:24.04 : dry-run 10-system (gcp et aws), 70-backups (gcp et aws), clevones-backup (aws, ancien backup.conf) ; signature SigV4 de curl 8.5 vérifiée
 
 ## Tests réussis
 
-- x200:test 89/89 ; npm test 279/279 ; ops-bootstrap 12/12 ; shellcheck 10 fichiers OK
-- 20-database.sh : création, relance (mot de passe conservé), rotation ; .env 600 clevones ; accès réseau refusé ; 0 occurrence de « password » dans le journal PostgreSQL
+- x200:test 95/95 ; npm test 279/279 ; ops-bootstrap 18/18 ; shellcheck 10 fichiers OK
+- sorties dry-run GCP identiques à `main` (hors une ligne d'information et les libellés)
 
 ## Tests échoués
 
@@ -67,7 +68,7 @@ Implémenté et testé localement. Aucune action sur une infrastructure réelle.
 
 ## Commit
 
-- branche `ops/new-production-server`
+- branche `ops/aws-variant`
 
 ## Pull Request
 
@@ -75,11 +76,11 @@ Implémenté et testé localement. Aucune action sur une infrastructure réelle.
 
 ## Preuves
 
-- reports/tasks/T094.md
+- reports/tasks/T095.md
 
 ## Risques
 
-- 30-app.sh, 40-service.sh, 50-nginx.sh et 70-backups.sh n'ont été exécutés qu'en dry-run : premier usage réel par le propriétaire sur la VM
+- chemin S3 exécuté seulement en dry-run et contre un vérificateur SigV4 local : premier envoi réel par le propriétaire sur l'instance (étape 10.3 du guide AWS)
 
 ## Blocage
 

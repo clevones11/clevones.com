@@ -8,6 +8,8 @@ Rien dans ce guide n'a été exécuté par l'auteur : c'est vous qui tapez chaqu
 
 Notez au fur et à mesure les valeurs non secrètes (projet, zone, IP, versions, dates) dans [`FICHE-SERVEUR.md`](FICHE-SERVEUR.md).
 
+**Deux variantes.** Ce guide installe le serveur sur **Google Cloud** (scripts sans option, comportement par défaut). Pour **AWS**, suivez [`NOUVEAU-SERVEUR-AWS.md`](NOUVEAU-SERVEUR-AWS.md) (T095) : il reprend les étapes 2 à 9 d'ici et détaille compte, serveur EC2, sauvegardes S3 et surveillance (scripts lancés avec `--cloud=aws`). La variante en service est indiquée dans la fiche serveur.
+
 ## Où taper les commandes
 
 | Repère | Où | Comment l'ouvrir |

@@ -238,3 +238,104 @@ test("ci-shellcheck : trouve les scripts et échoue clairement sans l'outil", ()
   assert.match(missing.message, /SHELLCHECK_FAIL shellcheck est introuvable/);
   assert.equal(runShellcheck({ files: [] }).ok, false);
 });
+
+// --- T095 : variante AWS (--cloud=aws), Google Cloud par défaut inchangé ---------
+
+test("commun.sh : fournisseur gcp par défaut, aws accepté, autre refusé", () => {
+  const def = withCommun('valider_cloud; printf "%s" "$CLOUD"', { CLOUD_PROVIDER: "" });
+  assert.equal(def.status, 0, def.stderr);
+  assert.equal(def.stdout, "gcp");
+  const aws = withCommun('valider_cloud; printf "%s" "$CLOUD"', { CLOUD_PROVIDER: "aws" });
+  assert.equal(aws.stdout, "aws");
+  const bad = withCommun("valider_cloud", { CLOUD_PROVIDER: "azure" });
+  assert.notEqual(bad.status, 0);
+  assert.match(bad.stderr, /fournisseur inconnu : « azure »/);
+});
+
+test("10-system.sh : options --cloud et --acces contrôlées avant toute action", () => {
+  const cas = [
+    [["--cloud=azure"], /fournisseur inconnu/],
+    [["--cloud", "gcp", "--acces", "ssm"], /sur GCP, seul « ssh »/],
+    [["--cloud=aws", "--acces", "telnet"], /--acces attend ssm ou ssh/],
+    [["--cloud=aws", "--ssh-depuis", "203.0.113.7/32"], /--ssh-depuis n'a pas de sens avec --acces ssm/],
+  ];
+  for (const [args, attendu] of cas) {
+    const run = spawnSync("bash", [SCRIPTS[0], ...args], { encoding: "utf8" });
+    assert.notEqual(run.status, 0, args.join(" "));
+    assert.match(run.stderr, attendu, args.join(" "));
+  }
+  const text = readFileSync(SCRIPTS[0], "utf8");
+  // GCP : comportement historique (plage IAP exemptée dans fail2ban, SSH dans ufw).
+  assert.match(text, /\[\[ "\$CLOUD" == "gcp" \]\] && ignorer="\$\{ignorer\} 35\.235\.240\.0\/20"/);
+  assert.match(text, /lancer ufw allow 22\/tcp/);
+  // AWS + Session Manager : aucune ouverture SSH dans ufw.
+  assert.match(text, /if \[\[ "\$acces" == "ssm" \]\]; then\n\s+# Retire une éventuelle ouverture SSH/);
+});
+
+test("70-backups.sh : bucket S3 sans point, --region réservé à AWS", () => {
+  const dir = mkdtempSync(join(tmpdir(), "t095-"));
+  try {
+    const cle = join(dir, "cle.asc");
+    writeFileSync(cle, "-----BEGIN PGP PUBLIC KEY BLOCK-----\n");
+    const script = SCRIPTS[7];
+    const point = spawnSync("bash", [script, "--cloud=aws", "--bucket", "clevones.sauvegardes", "--cle-publique", cle], { encoding: "utf8" });
+    assert.notEqual(point.status, 0);
+    assert.match(point.stderr, /nom de bucket S3 invalide/);
+    const region = spawnSync("bash", [script, "--bucket", "clevones-sauvegardes", "--region", "eu-west-3", "--cle-publique", cle], { encoding: "utf8" });
+    assert.notEqual(region.status, 0);
+    assert.match(region.stderr, /--region ne s'utilise qu'avec --cloud=aws/);
+    const mauvaise = spawnSync("bash", [script, "--cloud=aws", "--bucket", "clevones-sauvegardes", "--region", "paris", "--cle-publique", cle], { encoding: "utf8" });
+    assert.notEqual(mauvaise.status, 0);
+    assert.match(mauvaise.stderr, /région AWS comme eu-west-3/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("clevones-backup.sh : S3 par rôle d'instance, sans AWS CLI ni secret en argument", () => {
+  const text = readFileSync(SCRIPTS[8], "utf8");
+  assert.match(text, /FOURNISSEUR="gcp"/, "Google Cloud reste le défaut d'un backup.conf existant");
+  assert.match(text, /--aws-sigv4 "aws:amz:\$\{REGION\}:s3"/);
+  assert.match(text, /-K "\$\{travail\}\/curl-aws"/, "identifiants dans un fichier de configuration curl");
+  assert.match(text, /X-aws-ec2-metadata-token-ttl-seconds/, "IMDSv2");
+  assert.doesNotMatch(text, /^\s*aws\s/m, "pas d'AWS CLI");
+  assert.doesNotMatch(text, /--user\b|-u "\$|AWS_SECRET_ACCESS_KEY=/, "aucun identifiant en argument");
+  assert.match(text, /LECTURE_REFUSEE_OK/);
+  assert.match(text, /storage\.googleapis\.com\/upload\/storage\/v1\/b\/\$\{BUCKET\}/, "envoi GCS inchangé");
+});
+
+test("ops/aws : politiques minimales et cycle de vie équivalent à Cloud Storage", () => {
+  const json = (p) => JSON.parse(read(p));
+  const ecriture = json("ops/aws/politique-ecriture-sauvegardes.json");
+  assert.equal(ecriture.Statement.length, 1);
+  assert.deepEqual([...ecriture.Statement[0].Action].sort(), ["s3:AbortMultipartUpload", "s3:PutObject"]);
+  assert.equal(ecriture.Statement[0].Resource, "arn:aws:s3:::BUCKET_A_RENSEIGNER/clevones.com/*");
+  const bucket = json("ops/aws/politique-bucket-sauvegardes.json");
+  assert.equal(bucket.Statement[0].Effect, "Deny");
+  assert.equal(bucket.Statement[0].Condition.Bool["aws:SecureTransport"], "false");
+  const confiance = json("ops/aws/role-confiance-ec2.json");
+  assert.deepEqual(confiance.Statement[0].Principal, { Service: "ec2.amazonaws.com" });
+  const gcs = json("ops/gcs/sauvegardes-cycle-de-vie.json").lifecycle.rule;
+  const s3 = json("ops/aws/sauvegardes-cycle-de-vie.json").Rules;
+  assert.equal(s3[0].Expiration.Days, gcs.find((r) => r.condition.age).condition.age);
+  assert.equal(s3[0].NoncurrentVersionExpiration.NoncurrentDays, gcs.find((r) => r.condition.daysSinceNoncurrentTime).condition.daysSinceNoncurrentTime);
+  assert.ok(s3.every((r) => r.Status === "Enabled"));
+  json("ops/aws/cloudwatch-agent-disque.json");
+});
+
+test("guide AWS : Paid plan, références existantes, --cloud=aws aux étapes 2 et 10", () => {
+  const guide = read("docs/deploy/NOUVEAU-SERVEUR-AWS.md");
+  for (const ref of new Set(guide.match(/\bops\/[A-Za-z0-9_./-]+\.(?:sh|conf|service|timer|json)\b/g) || [])) {
+    assert.ok(existsSync(join(ROOT, ref)), `référence absente : ${ref}`);
+  }
+  assert.match(guide, /Choisissez \*Paid plan\*/);
+  assert.match(guide, /sudo bash ops\/bootstrap\/10-system\.sh --cloud=aws\n/);
+  assert.match(guide, /sudo bash ops\/bootstrap\/70-backups\.sh --cloud=aws --bucket/);
+  assert.match(guide, /HttpTokens=required/);
+  assert.match(guide, /AmazonSSMManagedInstanceCore/);
+  for (const etape of ["Étape 0", "Étape 1", "Étapes 2 à 9", "Étape 10", "Étape 11", "Étape 12"]) {
+    assert.ok(guide.includes(`## ${etape}`), etape);
+  }
+  assert.doesNotMatch(guide, /postgres(?:ql)?:\/\/[^\s`]*:[^\s`]*@/);
+  assert.match(read("docs/deploy/NOUVEAU-SERVEUR.md"), /NOUVEAU-SERVEUR-AWS\.md/);
+});

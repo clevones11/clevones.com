@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Étape 2 du guide docs/deploy/NOUVEAU-SERVEUR.md — socle système.
+# Étape 2 du guide docs/deploy/NOUVEAU-SERVEUR.md (GCP) ou NOUVEAU-SERVEUR-AWS.md
+# (AWS, --cloud=aws) — socle système.
 # Mises à jour, correctifs automatiques, Node.js LTS, PostgreSQL (PGDG),
 # Nginx, Certbot, utilisateur applicatif, durcissement SSH, ufw, fail2ban.
 # Relançable sans casse. Aucun secret n'est créé ici.
@@ -15,12 +16,16 @@ usage() {
 Usage : sudo bash ops/bootstrap/10-system.sh [options]
 
   --dry-run                  affiche ce qui serait fait, ne modifie rien
+  --cloud=gcp|aws            fournisseur (défaut : gcp, ou variable CLOUD_PROVIDER)
+  --acces ssm|ssh            AWS seulement. ssm (défaut) : accès par Session
+                             Manager, aucun port 22 ouvert dans ufw ;
+                             ssh : clé SSH + port 22 (avec --ssh-depuis VOTRE_IP/32)
   --node-major N             version majeure de Node.js (défaut : 22)
   --pg-major N               version majeure de PostgreSQL (défaut : 18)
   --swap TAILLE              crée un fichier d'échange (ex. 2G), utile sur e2-small
   --ssh-depuis CIDR          n'autorise SSH dans ufw que depuis cette plage
                              (ex. 35.235.240.0/20 avec IAP). Défaut : toute source,
-                             le filtrage se fait dans le pare-feu Google Cloud.
+                             le filtrage se fait dans le pare-feu du fournisseur.
   --confirme-seconde-session poursuit même si une seule session SSH est détectée
   -h, --help                 cette aide
 EOF
@@ -31,10 +36,15 @@ pg_major="$PG_MAJOR_DEFAUT"
 swap_taille=""
 ssh_depuis=""
 confirme_session=0
+acces=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRY_RUN=1; shift ;;
+    --cloud=*) CLOUD="${1#*=}"; shift ;;
+    --cloud) CLOUD="${2:?valeur manquante}"; shift 2 ;;
+    --acces=*) acces="${1#*=}"; shift ;;
+    --acces) acces="${2:?valeur manquante}"; shift 2 ;;
     --node-major) node_major="${2:?valeur manquante}"; shift 2 ;;
     --pg-major) pg_major="${2:?valeur manquante}"; shift 2 ;;
     --swap) swap_taille="${2:?valeur manquante}"; shift 2 ;;
@@ -54,9 +64,23 @@ if [[ -n "$ssh_depuis" && ! "$ssh_depuis" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{
   echec "--ssh-depuis attend une plage IPv4 comme 35.235.240.0/20"
 fi
 
+valider_cloud
+if [[ -z "$acces" ]]; then
+  if [[ "$CLOUD" == "aws" ]]; then acces="ssm"; else acces="ssh"; fi
+fi
+case "${CLOUD}/${acces}" in
+  gcp/ssh|aws/ssh|aws/ssm) ;;
+  gcp/*) echec "--acces : sur GCP, seul « ssh » existe (IAP ou clé SSH)" ;;
+  *) echec "--acces attend ssm ou ssh" ;;
+esac
+if [[ "$acces" == "ssm" && -n "$ssh_depuis" ]]; then
+  echec "--ssh-depuis n'a pas de sens avec --acces ssm (aucun port 22 ouvert). Utilisez --acces ssh pour l'alternative clé SSH."
+fi
+
 exiger_root "$@"
 exiger_ubuntu_2404
 [[ "$DRY_RUN" -eq 1 ]] && info "MODE DRY-RUN : aucune modification ne sera faite."
+info "fournisseur : ${CLOUD}, accès d'administration : ${acces}"
 
 export DEBIAN_FRONTEND=noninteractive
 APT=(apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
@@ -89,7 +113,7 @@ lancer systemctl enable --now unattended-upgrades
 etape "3/9 Fichier d'échange"
 if [[ -z "$swap_taille" ]]; then
   info "aucun demandé (--swap). Recommandé seulement sur une VM de 2 Go."
-elif swapon --show=NAME --noheadings | grep -qx /swapfile; then
+elif grep -qx /swapfile <<<"$(swapon --show=NAME --noheadings)"; then
   ok "/swapfile déjà actif"
 else
   lancer fallocate -l "$swap_taille" /swapfile
@@ -185,7 +209,11 @@ lancer install -d -m 750 -o "$CLEVONES_USER" -g "$CLEVONES_USER" "${CLEVONES_HOM
 
 # --- 7. Durcissement SSH ------------------------------------------------------
 etape "7/9 Durcissement SSH"
-exiger_seconde_session "$confirme_session"
+if [[ "$acces" == "ssm" ]]; then
+  info "accès par Session Manager : ni SSH ni ufw ne peuvent couper cette session (l'agent SSM sort en HTTPS)."
+else
+  exiger_seconde_session "$confirme_session"
+fi
 # Le nom 10-… est lu avant 60-cloudimg-settings.conf : la première valeur gagne.
 ecrire_fichier /etc/ssh/sshd_config.d/10-clevones-hardening.conf 644 <<'EOF'
 # clevones.com — guide docs/deploy/NOUVEAU-SERVEUR.md, étape 2.
@@ -208,11 +236,23 @@ if [[ "$DRY_RUN" -eq 0 ]]; then
 fi
 
 # --- 8. Pare-feu ufw ----------------------------------------------------------
-etape "8/9 Pare-feu ufw : entrée refusée sauf SSH, 80 et 443"
-exiger_seconde_session "$confirme_session"
+if [[ "$acces" == "ssm" ]]; then
+  etape "8/9 Pare-feu ufw : entrée refusée sauf 80 et 443 (aucun SSH)"
+else
+  etape "8/9 Pare-feu ufw : entrée refusée sauf SSH, 80 et 443"
+  exiger_seconde_session "$confirme_session"
+fi
 lancer ufw default deny incoming
 lancer ufw default allow outgoing
-if [[ -n "$ssh_depuis" ]]; then
+if [[ "$acces" == "ssm" ]]; then
+  # Retire une éventuelle ouverture SSH laissée par une exécution précédente.
+  if [[ "$DRY_RUN" -eq 0 ]] && grep -Eq '^22(/tcp)? ' <<<"$(ufw status)"; then
+    ufw status numbered | awk -F'[][]' '/ 22(\/tcp)? / {print $2}' | sort -rn | while read -r n; do
+      ufw --force delete "$n"
+    done
+  fi
+  info "SSH non autorisé dans ufw (accès par Session Manager)"
+elif [[ -n "$ssh_depuis" ]]; then
   lancer ufw allow from "$ssh_depuis" to any port 22 proto tcp
 else
   lancer ufw allow 22/tcp
@@ -223,15 +263,18 @@ lancer ufw --force enable
 
 # --- 9. fail2ban --------------------------------------------------------------
 etape "9/9 fail2ban (sshd, nginx-limit-req)"
-# 35.235.240.0/20 : plage d'IAP. Toutes les connexions SSH par IAP en viennent ;
-# bannir une de ces adresses pourrait couper l'accès du propriétaire.
-ecrire_fichier /etc/fail2ban/jail.d/clevones.local 644 <<'EOF'
+# GCP : 35.235.240.0/20 est la plage d'IAP. Toutes les connexions SSH par IAP
+# en viennent ; bannir une de ces adresses pourrait couper l'accès du
+# propriétaire. AWS : aucune plage à exempter (Session Manager ne passe pas par SSH).
+ignorer="127.0.0.1/8 ::1"
+[[ "$CLOUD" == "gcp" ]] && ignorer="${ignorer} 35.235.240.0/20"
+ecrire_fichier /etc/fail2ban/jail.d/clevones.local 644 <<EOF
 [DEFAULT]
 bantime = 1h
 findtime = 10m
 maxretry = 5
 backend = systemd
-ignoreip = 127.0.0.1/8 ::1 35.235.240.0/20
+ignoreip = ${ignorer}
 
 [sshd]
 enabled = true
@@ -253,6 +296,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   exit 0
 fi
 sleep 2
+# shellcheck disable=SC1091
 printf '    %-22s %s\n' "Système" "$(. /etc/os-release && printf '%s' "$PRETTY_NAME")"
 printf '    %-22s %s\n' "Node.js / npm" "$(node -v) / $(npm -v)"
 printf '    %-22s %s\n' "PostgreSQL" "$(sudo -u postgres psql -Atqc 'SHOW server_version;')"
@@ -264,6 +308,11 @@ printf '    %-22s %s\n' "unattended-upgrades" "$(systemctl is-active unattended-
 printf '    %-22s %s\n' "fail2ban" "$(systemctl is-active fail2ban) — prisons : $(fail2ban-client status 2>/dev/null | awk -F': *' '/Jail list/ {print $2}')"
 printf '    %-22s %s\n' "ufw" "$(ufw status | head -1)"
 ufw status | sed -n '4,$p' | sed 's/^/                           /'
+if [[ "$CLOUD" == "aws" ]]; then
+  agent_ssm="$(systemctl is-active snap.amazon-ssm-agent.amazon-ssm-agent.service 2>/dev/null || true)"
+  printf '    %-22s %s\n' "Agent SSM" "${agent_ssm:-absent}"
+  [[ "$agent_ssm" == "active" ]] || avert "agent SSM inactif : Session Manager ne fonctionnera pas (guide AWS, étape 1)."
+fi
 ecoute_pg="$(ss -Hltn '( sport = :5432 )' | awk '{print $4}' | sort -u | tr '\n' ' ')"
 printf '    %-22s %s\n' "PostgreSQL écoute sur" "${ecoute_pg:-rien}"
 for adresse in $ecoute_pg; do

@@ -8,6 +8,8 @@
 > - racine locale `/var/backups/clevones.com` (root, `700`), 14 dernières sauvegardes ;
 > - premier test de restauration **obligatoire** avant la mise en production, déchiffrement contrôlé hors de Google Cloud, copie hebdomadaire hors de Google Cloud.
 >
+> **Variante AWS (T095).** `70-backups.sh --cloud=aws` : même chaîne, copie vers un bucket S3 dédié (versionné, chiffré, accès public bloqué, cycle de vie `ops/aws/sauvegardes-cycle-de-vie.json`), écriture par le rôle de l'instance seulement (`s3:PutObject`, identifiants temporaires IMDSv2, aucune clé stockée, aucune AWS CLI sur le serveur). Contrôle et copie hebdomadaire hors d'AWS. Guide [`docs/deploy/NOUVEAU-SERVEUR-AWS.md`](deploy/NOUVEAU-SERVEUR-AWS.md), étape 10.
+>
 > La suite de ce document décrit le plan T011 d'origine (chemins `/home/clevones/backups/…`), conservé comme référence des scripts.
 
 Plan T011 : automatisation **préparée**, non activée en production. Réutilise la procédure T004 (`scripts/backup-postgres.sh`, `scripts/verify-backup.sh`). Aucun secret ici.

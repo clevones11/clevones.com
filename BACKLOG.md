@@ -3,19 +3,19 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 142
+- Registre : 161
 - Mode : single-executor
-- Mis à jour : 2026-09-13
+- Mis à jour : 2026-12-05
 
 ## Compteurs
 
-- EN_COURS : 0
+- EN_COURS : 1
 - EN_CONTRÔLE : 0
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
-- À_FAIRE : 0
-- TERMINÉE : 47
+- À_FAIRE : 7
+- TERMINÉE : 51
 - ANNULÉE : 0
 
 ## Tâches
@@ -69,3 +69,15 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T045 | P0 | TERMINÉE | Interactive X200 Control Center — safe operations | non |
 | T046 | P0 | TERMINÉE | X200 Human Action Center — approvals, release, deploy and recovery | non |
 | T047 | P0 | TERMINÉE | X200 Operational Mirror + Universal Action Console | non |
+| T084 | P1 | TERMINÉE | Refonte site public : identité légale, doctrine, parcours produit, menu, logo officiel | non |
+| T085 | P2 | À_FAIRE | Migration Prisma 7 | oui |
+| T086 | P1 | TERMINÉE | Sécurité renforcée (défense en profondeur) et conception du Workspace | non |
+| T087 | P2 | À_FAIRE | W-1 Workspace : modèle de données et isolation | oui |
+| T088 | P2 | À_FAIRE | W-2 Workspace : invitation et auto-inscription | oui |
+| T089 | P2 | À_FAIRE | W-3 Workspace : espace clients et partenaires | oui |
+| T090 | P2 | À_FAIRE | W-4 Workspace : espace équipe et RBAC | oui |
+| T091 | P2 | À_FAIRE | W-5 Workspace : premier module CLEVONE DMS | oui |
+| T092 | P2 | À_FAIRE | startup-checks : refuser ou signaler CSP_REPORT_ONLY en production | oui |
+| T093 | P0 | TERMINÉE | Contact : aucune demande perdue | non |
+| T094 | P0 | TERMINÉE | Nouveau serveur de production : guide et scripts d’installation sécurisée | non |
+| T095 | P0 | EN_COURS | Variante AWS du guide d'installation du serveur (GCP conservé) | non |
