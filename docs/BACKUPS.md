@@ -1,5 +1,15 @@
 # Sauvegardes PostgreSQL — Clevones.com
 
+> **Nouveau serveur (T094).** L'ancien serveur et toutes ses sauvegardes (T004 `20260907T020712Z`, T005 `20260907T134843Z`, T026) sont **SUPPRIMÉS (12/2026)**. Sur le nouveau serveur, la sauvegarde est installée dès le premier jour par `ops/bootstrap/70-backups.sh` (guide [`docs/deploy/NOUVEAU-SERVEUR.md`](deploy/NOUVEAU-SERVEUR.md), étape 10) :
+>
+> - unité `ops/systemd/clevones-backup.service` + `.timer` (02:15 UTC), exécutée en root depuis une copie root des scripts (`/usr/local/lib/clevones/`) ; elle remplace le modèle T011 `clevones-postgres-backup.*`, qui supposait `sudo` pour l'utilisateur `clevones` (il n'en a pas) ;
+> - dump `clevones_prod` (`scripts/backup-postgres.sh`) + vérification (`scripts/verify-backup.sh`) + archive de `.data/` ;
+> - chiffrement GPG avec une clé **publique** (clé privée hors de la VM), copie vers un bucket Cloud Storage dédié (versionné, suppression réversible 30 jours, compte de service limité à `roles/storage.objectCreator`) ;
+> - racine locale `/var/backups/clevones.com` (root, `700`), 14 dernières sauvegardes ;
+> - premier test de restauration **obligatoire** avant la mise en production, déchiffrement contrôlé hors de Google Cloud, copie hebdomadaire hors de Google Cloud.
+>
+> La suite de ce document décrit le plan T011 d'origine (chemins `/home/clevones/backups/…`), conservé comme référence des scripts.
+
 Plan T011 : automatisation **préparée**, non activée en production. Réutilise la procédure T004 (`scripts/backup-postgres.sh`, `scripts/verify-backup.sh`). Aucun secret ici.
 
 Classe des faits : l’architecture et les scripts sont **CONFIRMÉS** dans ce dépôt. L’activation systemd sur la VM, l’existence actuelle des dumps T004/T005 et un test de restauration récent en production sont **NON_ACCESSIBLES** depuis cette tâche.

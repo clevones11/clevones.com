@@ -1,0 +1,15 @@
+# clevones.com — déclenche la sauvegarde chaque jour à 02:15 UTC.
+# Installé et activé par ops/bootstrap/70-backups.sh.
+
+[Unit]
+Description=Sauvegarde quotidienne clevones.com
+
+[Timer]
+OnCalendar=*-*-* 02:15:00 UTC
+Persistent=true
+RandomizedDelaySec=600
+AccuracySec=1min
+Unit=clevones-backup.service
+
+[Install]
+WantedBy=timers.target

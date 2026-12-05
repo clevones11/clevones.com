@@ -40,7 +40,11 @@ Le workflow CI et les tests e2e portent des **valeurs factices** documentées (`
 
 `SECRETS_IN_GIT` (valeurs d’exploitation) : **NO**
 
-## Architecture actuelle (INDIQUÉ)
+## Architecture actuelle
+
+**Nouveau serveur (T094)** : les secrets (`DATABASE_URL`, `AUTH_SECRET`, `MFA_ENCRYPTION_KEY`) sont générés **sur la VM** par `ops/bootstrap/20-database.sh` et `ops/bootstrap/30-app.sh` (`openssl rand`), écrits directement dans `/home/clevones/apps/clevones.com/.env` (mode `600`, propriétaire `clevones`) et jamais affichés ; le service systemd `clevones-web` les lit par `EnvironmentFile`. Voir `docs/deploy/NOUVEAU-SERVEUR.md`, étapes 3 et 4. La clé de chiffrement des sauvegardes est une clé GPG dont seule la partie **publique** est sur la VM (étape 10).
+
+### Ancien serveur (SUPPRIMÉ 12/2026, historique)
 
 ```
 opérateur humain
@@ -52,7 +56,7 @@ La production n’a pas été accédée pour T010. Les chemins VM viennent de `D
 
 ## Architecture cible (PROPOSÉ)
 
-Projet GCP `clevonegroup` (INDIQUÉ). Stockage central : **Google Cloud Secret Manager**.
+Projet GCP : celui du nouveau serveur (À RENSEIGNER, `docs/deploy/FICHE-SERVEUR.md` ; l'ancien `clevonegroup` est supprimé). Stockage central : **Google Cloud Secret Manager**.
 
 ```
 Secret Manager (secrets nommés, versions)

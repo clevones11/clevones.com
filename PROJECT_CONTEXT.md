@@ -13,8 +13,8 @@ Point de reprise versionné. Classer tout fait : **CONFIRMÉ**, **INDIQUÉ**, **
 | Produit | site institutionnel Next.js + `/admin` MFA + portail USER + CMS/docs/analytics/paiements sandbox + `/health` + Control Center `/admin/x200` (Operational Mirror T047) | CONFIRMÉ dans le dépôt |
 | Gouvernance | X200 AUTOPLAN + FAST-LANE (alias `x100:*`) | CONFIRMÉ |
 | Langues | FR / EN dans le site public | INDIQUÉ par le dépôt |
-| Hébergement | VM GCP `clevones-serveur` (`europe-west1-b`), projet `clevonegroup` | INDIQUÉ (`DEPLOYMENT.md`) — non revérifié cette session |
-| Production HEAD / PM2 | valeurs historiques `DEPLOYMENT.md` | NON_ACCESSIBLE ici |
+| Hébergement | Ancien : projet GCP `clevonegroup`, VM `clevones-serveur` (`europe-west1-b`, IP `35.187.57.95`) **SUPPRIMÉS (12/2026)**, site hors ligne. Nouveau serveur : à installer selon `docs/deploy/NOUVEAU-SERVEUR.md` (T094) ; projet, VM et IP À RENSEIGNER dans `docs/deploy/FICHE-SERVEUR.md` | CONFIRMÉ par le propriétaire (2026-12-05) |
+| Production HEAD | aucune production en service | CONFIRMÉ par le propriétaire (2026-12-05) |
 
 ## Objectif courant
 

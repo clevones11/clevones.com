@@ -1,0 +1,33 @@
+# clevones.com — sauvegarde quotidienne complète (base + .data), chiffrée, copiée
+# vers Cloud Storage. Installée par ops/bootstrap/70-backups.sh.
+# Guide : docs/deploy/NOUVEAU-SERVEUR.md, étape 10. Remplace, sur le nouveau
+# serveur, le modèle T011 clevones-postgres-backup.* (qui supposait sudo pour
+# l'utilisateur clevones).
+#
+# Exécutée en root : elle doit lire .data/ (propriété de clevones) et lancer
+# pg_dump en tant que postgres. Les sauvegardes restent hors de portée de
+# l'utilisateur applicatif (/var/backups/clevones.com, mode 700, root).
+# Le script lancé est une copie appartenant à root (/usr/local/lib/clevones),
+# jamais un fichier du dossier de l'application, modifiable par clevones.
+# N'utilise jamais .env, n'affiche aucun secret.
+
+[Unit]
+Description=Sauvegarde clevones.com (PostgreSQL + .data, chiffrée, copie Cloud Storage)
+Documentation=https://github.com/clevones11/clevones.com/blob/main/docs/deploy/NOUVEAU-SERVEUR.md
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/clevones/clevones-backup.sh
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=1h
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=clevones-backup
