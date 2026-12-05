@@ -202,7 +202,7 @@ if [[ "$mise_a_jour" -eq 1 ]] || systemctl is-enabled --quiet clevones-web 2>/de
   systemctl start clevones-web
   attendre_health || echec "/health ne répond pas 200. Journal : sudo journalctl -u clevones-web -n 50 --no-pager"
 else
-  if ss -Hltn "( sport = :${APP_PORT} )" | grep -q .; then
+  if grep -q . <<<"$(ss -Hltn "( sport = :${APP_PORT} )")"; then
     echec "le port ${APP_PORT} est déjà utilisé : un autre processus tourne (sudo ss -ltnp)."
   fi
   journal="$(mktemp)"

@@ -13,7 +13,7 @@ Point de reprise versionné. Classer tout fait : **CONFIRMÉ**, **INDIQUÉ**, **
 | Produit | site institutionnel Next.js + `/admin` MFA + portail USER + CMS/docs/analytics/paiements sandbox + `/health` + Control Center `/admin/x200` (Operational Mirror T047) | CONFIRMÉ dans le dépôt |
 | Gouvernance | X200 AUTOPLAN + FAST-LANE (alias `x100:*`) | CONFIRMÉ |
 | Langues | FR / EN dans le site public | INDIQUÉ par le dépôt |
-| Hébergement | Ancien : projet GCP `clevonegroup`, VM `clevones-serveur` (`europe-west1-b`, IP `35.187.57.95`) **SUPPRIMÉS (12/2026)**, site hors ligne. Nouveau serveur : à installer selon `docs/deploy/NOUVEAU-SERVEUR.md` (T094) ; projet, VM et IP À RENSEIGNER dans `docs/deploy/FICHE-SERVEUR.md` | CONFIRMÉ par le propriétaire (2026-12-05) |
+| Hébergement | Ancien : projet GCP `clevonegroup`, VM `clevones-serveur` (`europe-west1-b`, IP `35.187.57.95`) **SUPPRIMÉS (12/2026)**, site hors ligne. Nouveau serveur : deux variantes versionnées, Google Cloud `docs/deploy/NOUVEAU-SERVEUR.md` (T094) et AWS `docs/deploy/NOUVEAU-SERVEUR-AWS.md` (T095, compte Google Cloud bloqué au 2026-12-05) ; variante en service : À RENSEIGNER ; compte, instance et IP À RENSEIGNER dans `docs/deploy/FICHE-SERVEUR.md` | CONFIRMÉ par le propriétaire (2026-12-05) |
 | Production HEAD | aucune production en service | CONFIRMÉ par le propriétaire (2026-12-05) |
 
 ## Objectif courant
@@ -62,7 +62,7 @@ Aucun écart **automatique** restant au registre. Les écarts restants sont des 
 |---|---|
 | SMTP réel | Console/mémoire seulement ; pas de provider SMTP dans le dépôt |
 | PSP live (M-PESA / RAWBANK / Stripe) | Gateway sandbox complète ; pas de webhooks/clés réseau |
-| Alertes GCP / uptime | Documentées ; non provisionnées |
+| Alertes GCP ou AWS / uptime | Documentées (étape 11 des deux guides) ; non provisionnées |
 | Timer backup production | Unités `ops/systemd/` préparées ; **non activées** |
 | Merge `main` / PR ready | PR drafts #8/#9/#10 ; pas de merge auto |
 | Deploy + migrations production | Migrations CI/éphémères seulement |

@@ -2,16 +2,22 @@
 
 > **Ancien hébergement SUPPRIMÉ (12/2026).** Le projet Google Cloud `clevonegroup`, la VM `clevones-serveur` (`europe-west1-b`, IP `35.187.57.95`), le processus PM2 `clevones-com` et toutes les sauvegardes listées ci-dessous (T004, T005, T026) n'existent plus. Aucune donnée n'en est récupérable. Ce document est conservé comme **historique**.
 >
-> **Nouveau serveur** : suivre [`docs/deploy/NOUVEAU-SERVEUR.md`](docs/deploy/NOUVEAU-SERVEUR.md) (T094) et noter les valeurs dans [`docs/deploy/FICHE-SERVEUR.md`](docs/deploy/FICHE-SERVEUR.md).
+> **Nouveau serveur** : deux variantes versionnées, mêmes scripts `ops/bootstrap/*` :
+>
+> - **Google Cloud** : [`docs/deploy/NOUVEAU-SERVEUR.md`](docs/deploy/NOUVEAU-SERVEUR.md) (T094, comportement par défaut des scripts) ;
+> - **AWS** : [`docs/deploy/NOUVEAU-SERVEUR-AWS.md`](docs/deploy/NOUVEAU-SERVEUR-AWS.md) (T095, scripts avec `--cloud=aws`).
+>
+> Valeurs à noter dans [`docs/deploy/FICHE-SERVEUR.md`](docs/deploy/FICHE-SERVEUR.md).
 >
 > | Élément | Nouveau serveur |
 > |---|---|
-> | Projet GCP | À RENSEIGNER (fiche serveur) |
-> | VM / zone / IP statique | À RENSEIGNER (fiche serveur) |
+> | Variante en service (GCP ou AWS) | À RENSEIGNER |
+> | Projet GCP ou compte AWS / région | À RENSEIGNER (fiche serveur) |
+> | VM ou instance / IP statique ou Elastic IP | À RENSEIGNER (fiche serveur) |
 > | Application | `/home/clevones/apps/clevones.com`, utilisateur `clevones` sans sudo |
 > | Processus | service systemd `clevones-web` (plus de PM2) |
 > | Base | `clevones_prod`, rôle `clevones_app`, PostgreSQL 18 (PGDG) |
-> | Sauvegardes | `/var/backups/clevones.com` + bucket Cloud Storage chiffré (étape 10 du guide) |
+> | Sauvegardes | `/var/backups/clevones.com` + bucket Cloud Storage ou S3, chiffré (étape 10 du guide) |
 > | Mise à jour | `sudo bash ops/bootstrap/30-app.sh --sha <SHA>` depuis la copie d'installation |
 
 Runbook local pour l’exploitation. Aucun secret, mot de passe, jeton ou contenu de `.env` n’est documenté ici. Aucune migration, aucun redémarrage et aucun déploiement ne sont autorisés par T004.

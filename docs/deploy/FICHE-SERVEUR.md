@@ -1,10 +1,17 @@
 # Fiche du serveur de production — clevones.com
 
-À remplir par le propriétaire pendant et après l'installation ([`NOUVEAU-SERVEUR.md`](NOUVEAU-SERVEUR.md)).
+À remplir par le propriétaire pendant et après l'installation ([`NOUVEAU-SERVEUR.md`](NOUVEAU-SERVEUR.md) pour Google Cloud, [`NOUVEAU-SERVEUR-AWS.md`](NOUVEAU-SERVEUR-AWS.md) pour AWS).
 
 **Aucun secret ici** : ni mot de passe, ni contenu de `.env`, ni clé privée, ni phrase de passe, ni code de secours MFA. Ces éléments vont dans le gestionnaire de mots de passe ou sur support hors ligne. Les valeurs ci-dessous (IP, ID de projet) ne sont pas secrètes, mais évitez de les publier hors du dépôt si Cloudflare est adopté plus tard (l'IP doit alors rester discrète).
 
-## Hébergement
+## Variante en service
+
+| Élément | Valeur |
+|---|---|
+| Fournisseur en service (GCP ou AWS) | À RENSEIGNER |
+| Depuis le (date de bascule DNS) | À RENSEIGNER |
+
+## Hébergement — Google Cloud
 
 | Élément | Valeur |
 |---|---|
@@ -23,6 +30,34 @@
 | Accès SSH | À RENSEIGNER (IAP recommandé / clé + IP) |
 | Compte de service de la VM | `clevones-vm@<PROJET>.iam.gserviceaccount.com` |
 | Protection contre la suppression | À RENSEIGNER (activée ?) |
+
+## Hébergement — AWS
+
+| Élément | Valeur |
+|---|---|
+| ID du compte AWS (12 chiffres) | À RENSEIGNER |
+| Plan du compte | À RENSEIGNER (doit être *Paid plan*) |
+| Adresse e-mail root (boîte surveillée) | À RENSEIGNER |
+| MFA root (appareils, sans le code) / clés d'accès root | À RENSEIGNER — clés d'accès root : aucune |
+| Administrateur | `clevones-admin` (MFA, sans clé d'accès) |
+| URL de connexion (alias du compte) | À RENSEIGNER |
+| Contacts facturation / opérations / sécurité | À RENSEIGNER |
+| Crédits : montant, expiration (Billing → Credits, vérifié le) | À RENSEIGNER |
+| Budget mensuel et seuils (crédits exclus) | À RENSEIGNER (montant) — 50 % / 90 % / 100 % + prévision 100 % |
+| Coût mensuel estimé (calculateur) | À RENSEIGNER |
+| Région | À RENSEIGNER |
+| Mesures de latence (eu-west-3 / eu-west-1 / af-south-1, médianes, dates) | À RENSEIGNER |
+| Type d'instance | À RENSEIGNER (recommandé : t3.medium) |
+| ID de l'instance (`clevones-prod`) | À RENSEIGNER |
+| AMI (ID, propriétaire `099720109477`) | À RENSEIGNER |
+| Disque | 30 Gio gp3 chiffré, conservé à la suppression |
+| Elastic IP (`clevones-ip`) | À RENSEIGNER |
+| Security Group `clevones-web` (ID) | À RENSEIGNER — entrées 80/443 seulement |
+| Accès | À RENSEIGNER (Session Manager recommandé / clé SSH + IP) |
+| Rôle de l'instance | `clevones-prod-ec2` |
+| IMDSv2 obligatoire / protection contre la suppression | À RENSEIGNER (oui / oui) |
+| Bucket S3 de sauvegarde, région | À RENSEIGNER |
+| Health check Route 53 / alarme disque (créés le, e-mails confirmés) | À RENSEIGNER |
 
 ## Installation
 
@@ -44,7 +79,7 @@
 | Élément | Valeur |
 |---|---|
 | Capture des enregistrements avant modification (où elle est rangée) | À RENSEIGNER |
-| A `@` (ancienne → nouvelle) | `35.187.57.95` → À RENSEIGNER |
+| A `@` (ancienne → nouvelle IP statique ou Elastic IP) | `35.187.57.95` → À RENSEIGNER |
 | `www` (type, ancienne → nouvelle) | À RENSEIGNER |
 | AAAA supprimés | À RENSEIGNER (aucun / lesquels) |
 | MX et TXT e-mail inchangés (vérifié le) | À RENSEIGNER |
@@ -53,14 +88,14 @@
 
 | Élément | Valeur |
 |---|---|
-| Bucket Cloud Storage | À RENSEIGNER |
+| Bucket (Cloud Storage ou S3) | À RENSEIGNER |
 | Emplacement du bucket | À RENSEIGNER (recommandé : EU) |
 | Empreinte de la clé GPG de sauvegarde | À RENSEIGNER |
 | Où sont rangées les deux copies de la clé PRIVÉE (sans la clé elle-même) | À RENSEIGNER |
 | Sauvegardes locales sur la VM | `/var/backups/clevones.com` (14 dernières) |
 | Premier test de restauration VM (date, `RESTORE_TEST_OK`) | À RENSEIGNER |
-| Premier déchiffrement hors Google Cloud (date, `sha256sum -c` OK) | À RENSEIGNER |
-| Où est rangée la copie hebdomadaire hors Google Cloud | À RENSEIGNER |
+| Premier déchiffrement hors du fournisseur (date, `sha256sum -c` OK) | À RENSEIGNER |
+| Où est rangée la copie hebdomadaire hors du fournisseur | À RENSEIGNER |
 
 ## Surveillance
 
