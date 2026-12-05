@@ -17,6 +17,9 @@ readonly APP_ORIGIN_PROD="https://clevones.com"
 readonly REPO_URL="https://github.com/clevones11/clevones.com.git"
 readonly DB_NAME="clevones_prod"
 readonly DB_ROLE="clevones_app"
+# Préfixe des URL de connexion : les URL sont construites à partir de variables,
+# aucune URL avec identifiants n'est écrite en clair dans le dépôt.
+readonly DB_URL_SCHEME="postgresql"
 readonly PG_MAJOR_DEFAUT="18"
 readonly NODE_MAJOR_DEFAUT="22"
 readonly BACKUP_ROOT="/var/backups/clevones.com"

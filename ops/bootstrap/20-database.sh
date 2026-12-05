@@ -108,7 +108,7 @@ if [[ "$besoin_mdp" -eq 1 ]]; then
     # coupée pour cette session, même en cas d'erreur.
     printf "SET log_statement = 'none';\nSET log_min_error_statement = 'panic';\nALTER ROLE %s WITH PASSWORD '%s';\n" "$DB_ROLE" "$mdp" \
       | sudo -u postgres psql -X -v ON_ERROR_STOP=1 -q -d postgres >/dev/null
-    CLEVONES_VALEUR="postgresql://${DB_ROLE}:${mdp}@127.0.0.1:5432/${DB_NAME}?schema=public" env_ecrire "$APP_ENV" DATABASE_URL
+    CLEVONES_VALEUR="${DB_URL_SCHEME}://${DB_ROLE}:${mdp}@127.0.0.1:5432/${DB_NAME}?schema=public" env_ecrire "$APP_ENV" DATABASE_URL
     connexion_app_ok "$mdp" || echec "la connexion avec le nouveau mot de passe échoue. Vérifiez pg_hba.conf (lignes host … 127.0.0.1/32 scram-sha-256)."
     ok "mot de passe généré (${#mdp} caractères, non affiché) et DATABASE_URL écrit dans ${APP_ENV}"
     unset mdp
