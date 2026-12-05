@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-05",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -3963,6 +3963,73 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-01"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-05-new-production-server",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": {
+        "workerId": "local:fedora",
+        "token": "a84559023abd1e5f417d3d0d5d2639d4",
+        "claimedAt": "2026-12-05T08:46:54.397Z",
+        "expiresAt": "2026-12-05T10:46:54.397Z",
+        "leaseSeconds": 7200
+      },
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "exécuter le périmètre puis quality-gate",
+      "lastTransitionReason": "réservation par local:fedora",
+      "id": "T094",
+      "title": "Nouveau serveur de production : guide et scripts d’installation sécurisée",
+      "objective": "Versionner un guide pas à pas et des scripts idempotents pour installer un serveur neuf sécurisé dès le départ et remettre clevones.com en ligne, sans action sur une infrastructure réelle.",
+      "priority": "P0",
+      "owner": "claude",
+      "dependencies": [
+        "T086",
+        "T093"
+      ],
+      "scope": [
+        "docs/deploy",
+        "ops",
+        "DEPLOYMENT.md",
+        "docs/security/PRODUCTION-HARDENING.md",
+        "docs/BACKUPS.md",
+        "docs/SECRETS.md",
+        "PROJECT_CONTEXT.md",
+        "scripts/ops-bootstrap.test.mjs",
+        "scripts/ci-shellcheck.mjs",
+        "scripts/ci-gate.mjs",
+        ".github/workflows/ci.yml",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "docs/deploy/NOUVEAU-SERVEUR.md couvre les étapes 0 à 12 avec un contrôle par étape",
+        "Scripts ops/bootstrap en set -euo pipefail, idempotents, --dry-run, messages en français, aucun secret affiché",
+        "Unité systemd durcie, configuration Nginx (X-Forwarded-For écrasé, limites, tailles), sauvegarde chiffrée vers Cloud Storage",
+        "Documents existants : ancien hébergement marqué SUPPRIMÉ, renvoi vers le guide, fiche serveur sans secret",
+        "shellcheck des scripts ops/bootstrap dans la CI ; CI quality FULL verte ; aucun code applicatif modifié"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_COURS",
+      "evidence": [],
+      "estimatedCost": 5,
+      "risk": "medium",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-05"
     }
   ],
   "history": [
@@ -5395,9 +5462,21 @@
       "to": "TERMINÉE",
       "by": "claude",
       "note": "quality FULL SUCCESS run 46643578891 ; MERGED=YES DEPLOYED=NO"
+    },
+    {
+      "at": "2026-12-05",
+      "taskId": "T094",
+      "status": "PRÊTE",
+      "note": "créée sur demande du propriétaire"
+    },
+    {
+      "at": "2026-12-05",
+      "taskId": "T094",
+      "status": "EN_COURS",
+      "note": "réservation par local:fedora"
     }
   ],
-  "registryVersion": 157,
+  "registryVersion": 159,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

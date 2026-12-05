@@ -1,0 +1,46 @@
+# clevones.com — service Next.js durci (runbook docs/security/PRODUCTION-HARDENING.md § 7).
+# Installé par ops/bootstrap/40-service.sh vers /etc/systemd/system/clevones-web.service.
+# Guide : docs/deploy/NOUVEAU-SERVEUR.md, étape 5.
+
+[Unit]
+Description=clevones.com (Next.js)
+Documentation=https://github.com/clevones11/clevones.com/blob/main/docs/deploy/NOUVEAU-SERVEUR.md
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=clevones
+Group=clevones
+WorkingDirectory=/home/clevones/apps/clevones.com
+EnvironmentFile=/home/clevones/apps/clevones.com/.env
+Environment=NODE_ENV=production PORT=3000 HOSTNAME=127.0.0.1 NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/clevones/apps/clevones.com/.data /home/clevones/apps/clevones.com/.next/cache
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

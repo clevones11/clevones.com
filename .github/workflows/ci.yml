@@ -122,6 +122,16 @@ jobs:
         continue-on-error: true
         run: node scripts/ci-step.mjs typecheck -- npx tsc --noEmit
 
+      - name: Ensure shellcheck
+        if: steps.classify.outputs.mode != 'METADATA'
+        continue-on-error: true
+        run: command -v shellcheck || (sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck)
+
+      - name: Shellcheck server install scripts
+        if: steps.classify.outputs.mode != 'METADATA'
+        continue-on-error: true
+        run: node scripts/ci-step.mjs shellcheck -- node scripts/ci-shellcheck.mjs
+
       - name: X200 doctor
         if: steps.classify.outputs.mode == 'FULL'
         continue-on-error: true

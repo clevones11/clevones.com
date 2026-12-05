@@ -6,39 +6,44 @@
 
 ## ID
 
-T093
+T094
 
 ## Statut
 
-TERMINÉE
+EN_COURS
 
 ## Objectif
 
-Aucune demande de contact perdue : enregistrement avant l'e-mail, traitement dans la console, fournisseurs e-mail réels.
+Guide et scripts versionnés pour installer un serveur de production neuf, sécurisé dès le départ, et remettre clevones.com en ligne (ancien projet GCP supprimé).
 
 ## Résultat
 
-Fusionné dans `main` (`e26b2d0`, PR #21). CI `main` : `quality` FULL SUCCESS. MERGED=YES, DEPLOYED=NO.
+Implémenté et testé localement. Aucune action sur une infrastructure réelle. MERGED=NO, DEPLOYED=NO.
 
 ## Fichiers créés
 
-- `lib/contact/*`, `lib/email/http-providers.ts`, `app/admin/contacts/*`, `app/api/admin/contacts/export/route.ts`, migration `20261201090000_add_contact_submission`, tests
+- `docs/deploy/NOUVEAU-SERVEUR.md`, `docs/deploy/FICHE-SERVEUR.md`
+- `ops/bootstrap/{10-system,20-database,30-app,35-first-admin,40-service,50-nginx,60-verify,70-backups,clevones-backup}.sh`, `ops/bootstrap/lib/commun.sh`
+- `ops/systemd/clevones-web.service`, `ops/systemd/clevones-backup.{service,timer}`, `ops/nginx/*.conf`, `ops/gcs/sauvegardes-cycle-de-vie.json`
+- `scripts/ci-shellcheck.mjs`, `scripts/ops-bootstrap.test.mjs`, `reports/tasks/T094.md`
 
 ## Fichiers modifiés
 
-- `app/api/initiative-submission/route.ts`, `lib/validation/initiative-submission.ts`, `lib/email/*`, `lib/security/startup-checks.ts`, `scripts/data-purge-submissions.ts`, `.env.example`, `docs/security/PRODUCTION-HARDENING.md`, `docs/EMAIL_OPERATIONS.md`, `backlog.json`
+- `DEPLOYMENT.md`, `docs/security/PRODUCTION-HARDENING.md`, `PROJECT_CONTEXT.md`, `docs/BACKUPS.md`, `docs/SECRETS.md`, `.github/workflows/ci.yml`, `scripts/ci-gate.mjs`, `backlog.json`
 
 ## Commandes
 
-- npm ci, prisma generate, lint, tsc, npm test, x200:test, test:mfa:postgres, build, playwright, ci-audit, scan-secrets
+- npm ci, x200:validate, x200:test, npm test, lint, tsc, x200:scan-secrets, git diff --check, ci-shellcheck (shellcheck 0.11.0)
+- conteneur ubuntu:24.04 : 10-system.sh --dry-run ; 20-database.sh réel ×3 (PostgreSQL 16 du conteneur)
 
 ## Tests réussis
 
-- npm test 279/279 ; PostgreSQL 10/10 ; Playwright 66/66 (build de production, base neuve)
+- x200:test 89/89 ; npm test 279/279 ; ops-bootstrap 12/12 ; shellcheck 10 fichiers OK
+- 20-database.sh : création, relance (mot de passe conservé), rotation ; .env 600 clevones ; accès réseau refusé ; 0 occurrence de « password » dans le journal PostgreSQL
 
 ## Tests échoués
 
-- aucun reproductible ; échecs intermédiaires liés à la machine (disque saturé, DNS)
+- aucun
 
 ## Lint
 
@@ -50,34 +55,31 @@ Fusionné dans `main` (`e26b2d0`, PR #21). CI `main` : `quality` FULL SUCCESS. M
 
 ## Build
 
-- PASS
+- non exécuté localement (aucun code applicatif modifié) ; CI FULL
 
 ## Sécurité
 
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
-- PRISMA_MIGRATION=1 additive, non appliquée en production
-- MERGED=YES
+- PRISMA_MIGRATION=0
+- MERGED=NO
 - DEPLOYED=NO
 
 ## Commit
 
-- branche `fix/contact-persistence`
+- branche `ops/new-production-server`
 
 ## Pull Request
 
-- https://github.com/clevones11/clevones.com/pull/21 (fusionnée le 2026-12-01)
+- à ouvrir
 
 ## Preuves
 
-- `quality` FULL SUCCESS, Playwright 66 : https://github.com/clevones11/clevones.com/actions/runs/46643578891
-- CodeQL SUCCESS : https://github.com/clevones11/clevones.com/actions/runs/46643579095
-- Dependency Review (non obligatoire) en échec, graphe désactivé
-- reports/tasks/T093.md
+- reports/tasks/T094.md
 
 ## Risques
 
-- Sans la migration, le formulaire répond 500 ; politique de confidentialité à mettre à jour
+- 30-app.sh, 40-service.sh, 50-nginx.sh et 70-backups.sh n'ont été exécutés qu'en dry-run : premier usage réel par le propriétaire sur la VM
 
 ## Blocage
 

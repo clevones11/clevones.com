@@ -2,18 +2,23 @@
 
 Tâche X200 : T086. **Documentation uniquement.** Rien dans ce document n'a été exécuté sur la VM. Chaque commande est à lancer par le propriétaire, dans l'ordre, après lecture.
 
-## Contexte connu (à revérifier)
+## Contexte connu
 
-| Élément | Valeur documentée | Source |
+**Ancien serveur SUPPRIMÉ (12/2026)** : projet GCP `clevonegroup`, VM `clevones-serveur` (`europe-west1-b`, IP `35.187.57.95`), PM2 `clevones-com`, PostgreSQL 15.19. Rien n'en est récupérable.
+
+**Nouveau serveur** : installé selon [`docs/deploy/NOUVEAU-SERVEUR.md`](../deploy/NOUVEAU-SERVEUR.md) (T094), qui applique ce runbook dès la première minute avec les scripts `ops/bootstrap/`. Valeurs propres à l'installation : [`docs/deploy/FICHE-SERVEUR.md`](../deploy/FICHE-SERVEUR.md).
+
+| Élément | Nouveau serveur | Source |
 |---|---|---|
-| VM | `clevones-serveur`, GCP `clevonegroup`, zone `europe-west1-b` | `DEPLOYMENT.md` (T004) |
-| Application | `/home/clevones/apps/clevones.com`, PM2 `clevones-com` | `DEPLOYMENT.md`, `docs/SECRETS.md` |
-| Proxy | Nginx devant Next.js | `docs/MONITORING.md` |
-| PostgreSQL | 15.19, **à vérifier** | `DEPLOYMENT.md` |
+| VM, projet, zone, IP | À RENSEIGNER | fiche serveur |
+| Système | Ubuntu 24.04 LTS | guide, étape 1 |
+| Application | `/home/clevones/apps/clevones.com`, service systemd `clevones-web` (option A du § 7) | `ops/systemd/clevones-web.service` |
+| Proxy | Nginx devant Next.js | `ops/nginx/` |
+| PostgreSQL | 18 (dépôt PGDG), `localhost` seulement | `ops/bootstrap/10-system.sh` |
+| Accès SSH | IAP recommandé (port 22 limité à `35.235.240.0/20`) | guide, étape 1 |
 | Plafonds de téléversement | documents 10 Mo, preuves de paiement 5 Mo | `app/api/portal/**` |
-| Système | inconnu | à vérifier : `cat /etc/os-release` |
 
-Les commandes ci-dessous supposent Debian ou Ubuntu (`apt`, `ufw`). Adapter si `os-release` indique autre chose.
+Les commandes ci-dessous supposent Debian ou Ubuntu (`apt`, `ufw`).
 
 Règles générales :
 
@@ -24,14 +29,20 @@ Règles générales :
 
 ## 0. Ordre recommandé
 
+**Nouveau serveur** : suivre l'ordre de [`docs/deploy/NOUVEAU-SERVEUR.md`](../deploy/NOUVEAU-SERVEUR.md) (SSH, pare-feu, fail2ban et mises à jour avant toute exposition ; base ; application ; service ; Nginx ; DNS ; TLS ; sauvegardes avant la mise en production).
+
+**Serveur déjà en service** :
+
 1. Sauvegarde PostgreSQL vérifiée (§ 10), **avant tout**.
-2. Déploiement de la branche T086 (§ 13) : migrations additives, variables `TRUSTED_PROXY_HOPS`, enrôlement MFA.
-3. Nginx : en-têtes client, limitation de débit, taille des requêtes (§ 6).
+2. Nginx, en-têtes client (§ 6.1) : X-Forwarded-For doit être **écrasé** avant que l'application lui fasse confiance (`TRUSTED_PROXY_HOPS=1`, § 13 étape 4). Puis limitation de débit (§ 6.2) et taille des requêtes (§ 6.3).
+3. Déploiement (§ 13) : migrations additives, `TRUSTED_PROXY_HOPS=1`, enrôlement MFA.
 4. SSH (§ 1), puis pare-feu (§ 2), puis fail2ban (§ 3).
 5. Mises à jour automatiques (§ 4), TLS (§ 5).
 6. Service Node durci (§ 7), PostgreSQL (§ 8).
 7. Surveillance (§ 11), rotation des secrets (§ 12).
 8. Décision S2 : Cloudflare (§ 14).
+
+(Version précédente de cette liste : le déploiement (§ 13), qui pose `TRUSTED_PROXY_HOPS=1`, passait avant Nginx (§ 6), alors que le § 13 exige le § 6.1 d'abord. Corrigé par T094.)
 
 ## 1. SSH
 
@@ -44,6 +55,8 @@ sudo sshd -T | grep -Ei '^(port|permitrootlogin|passwordauthentication|kbdintera
 Attendu : `permitrootlogin no`, `passwordauthentication no`, `kbdinteractiveauthentication no`, `pubkeyauthentication yes`, `allowusers clevones`. Noter le port affiché : c'est le port SSH documenté.
 
 Sur GCP, la connexion passe souvent par OS Login ou les clés de métadonnées du projet : vérifier avant de restreindre `AllowUsers`.
+
+**Nouveau serveur** : ne pas mettre `AllowUsers clevones`. L'utilisateur `clevones` n'a ni shell ni connexion SSH (il exécute seulement l'application) et, avec OS Login, le nom d'utilisateur SSH vient du compte Google. `ops/bootstrap/10-system.sh` pose les autres réglages ci-dessous ; le port 22 est restreint à la plage IAP dans le pare-feu Google Cloud.
 
 ```bash
 gcloud compute instances describe clevones-serveur --zone europe-west1-b --format='value(metadata.items)'
