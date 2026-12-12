@@ -2,6 +2,7 @@ export * from "./about";
 export * from "./clevone-dms";
 export * from "./challenge";
 export * from "./contact";
+export * from "./custom-web-apps";
 export * from "./ecosystem";
 export * from "./evidence";
 export * from "./faq";

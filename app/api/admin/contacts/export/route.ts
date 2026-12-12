@@ -31,7 +31,11 @@ export async function POST(request: Request) {
   }
 
   const form = await request.formData();
-  const filters = parseContactFilters({ intent: form.get("intent"), status: form.get("status") });
+  const filters = parseContactFilters({
+    intent: form.get("intent"),
+    status: form.get("status"),
+    offer: form.get("offer"),
+  });
   const rows = await prisma.contactSubmission.findMany({
     where: contactWhere(filters),
     orderBy: { createdAt: "desc" },
@@ -48,7 +52,12 @@ export async function POST(request: Request) {
     actorId: actor.id,
     action: auditActions.CONTACT_EXPORTED,
     entityType: "ContactSubmission",
-    metadata: { count: rows.length, intent: filters.intent ?? "all", status: filters.status ?? "all" },
+    metadata: {
+      count: rows.length,
+      intent: filters.intent ?? "all",
+      status: filters.status ?? "all",
+      offer: filters.offer ?? "all",
+    },
     ...(await getRequestAuditContext()),
   });
 

@@ -30,6 +30,8 @@ type PageHeroProps = {
   maxWidth?: "3xl" | "4xl";
   actions?: readonly PageHeroAction[];
   children?: ReactNode;
+  /** Rendered below the title block, e.g. a custom CTA group. */
+  footer?: ReactNode;
 };
 
 export function PageHero({
@@ -40,6 +42,7 @@ export function PageHero({
   maxWidth = "4xl",
   actions,
   children,
+  footer,
 }: PageHeroProps) {
   return (
     <Section
@@ -89,6 +92,7 @@ export function PageHero({
               ))}
             </CtaButtonGroup>
           ) : null}
+          {footer}
         </div>
       </Container>
     </Section>

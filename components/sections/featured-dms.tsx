@@ -3,7 +3,6 @@ import { Card, CardDescription } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getLocaleContent } from "@/lib/i18n/get-locale-content";
 import { buttonFullMobile, cardAccentLine } from "@/lib/ui-classes";
 
 export type FeaturedDmsContent = {
@@ -83,9 +82,4 @@ export function FeaturedDmsSection({
       </Container>
     </Section>
   );
-}
-
-export async function FeaturedDmsHomeSection() {
-  const { pages } = await getLocaleContent();
-  return <FeaturedDmsSection content={pages.home.featuredSolution} />;
 }

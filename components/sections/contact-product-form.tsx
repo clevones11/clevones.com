@@ -8,7 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormSectionHeading } from "@/components/ui/form-section-heading";
 import { FormField, Input, Select, Textarea } from "@/components/ui/form-field";
-import { productNeedMaxLength } from "@/lib/constants/contact-form-options";
+import {
+  productNeedMaxLength,
+  type ProductOption,
+} from "@/lib/constants/contact-form-options";
 import {
   emptyProductInquiry,
   type ProductInquiry,
@@ -26,13 +29,18 @@ import { cn } from "@/lib/utils";
  * No governance fields: no documentation, compliance, territory or
  * neutrality acknowledgment.
  */
-export function ContactProductForm() {
+export function ContactProductForm({
+  defaultProduct,
+}: {
+  /** Offer preselected from `?offer=`; none means the visitor chooses. */
+  defaultProduct?: ProductOption;
+} = {}) {
   const locale = getLocaleFromPath(usePathname());
   const page = getContent(locale).pages.contact;
   const content = page.productForm;
   const intentContent = page.intents.product;
   const [form, setForm] = useState<ProductInquiry>(() =>
-    emptyProductInquiry("clevone-dms"),
+    emptyProductInquiry(defaultProduct ?? ""),
   );
   const [errors, setErrors] = useState<ProductInquiryErrors>({});
   const [submitted, setSubmitted] = useState(false);
@@ -74,7 +82,7 @@ export function ContactProductForm() {
     try {
       await submitProductInquiry(form);
       setSubmitted(true);
-      setForm(emptyProductInquiry("clevone-dms"));
+      setForm(emptyProductInquiry(defaultProduct ?? ""));
     } catch (error) {
       const submissionError = error as Error & {
         formErrors?: ProductInquiryErrors;

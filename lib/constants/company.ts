@@ -105,3 +105,27 @@ export const companyAddressInlineEn = companyAddressLinesEn.join(", ");
 
 /** JSON-LD streetAddress: « N° 05, 5e Avenue des Musiciens, Commune de Makiso ». */
 export const companyStreetAddress = `${companyStreetLine}, ${company.address.commune}` as const;
+
+/**
+ * WhatsApp — main sales channel (free 30-minute diagnostic).
+ * Single source for every WhatsApp button: a plain wa.me link, no third-party
+ * script or widget, so the CSP stays unchanged.
+ */
+export const companyWhatsApp = {
+  number: "243828320130",
+  diagnosticMessageFr:
+    "Bonjour CLEVONE, je souhaite un diagnostic gratuit de 30 minutes pour mon entreprise.",
+  diagnosticMessageEn:
+    "Hello CLEVONE, I would like a free 30-minute diagnostic for my business.",
+} as const;
+
+function whatsAppUrl(message: string): string {
+  return `https://wa.me/${companyWhatsApp.number}?text=${encodeURIComponent(message)}`;
+}
+
+export const whatsAppDiagnosticUrlFr = whatsAppUrl(companyWhatsApp.diagnosticMessageFr);
+export const whatsAppDiagnosticUrlEn = whatsAppUrl(companyWhatsApp.diagnosticMessageEn);
+
+export function whatsAppDiagnosticUrl(locale: "fr" | "en"): string {
+  return locale === "fr" ? whatsAppDiagnosticUrlFr : whatsAppDiagnosticUrlEn;
+}

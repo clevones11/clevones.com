@@ -109,19 +109,18 @@ export type HomePageContent = {
     }[];
     miningDisclaimer: string;
   };
-  featuredSolution: {
+  /** Main offer block (custom web applications, December 2026 plan). */
+  featuredOffer: {
     eyebrow: string;
     name: string;
-    type: string;
-    positioning: string;
+    headline: string;
     description: string;
-    capabilitiesLabel: string;
-    functions: readonly string[];
-    note: string;
+    examplesLabel: string;
+    examples: readonly string[];
+    highlights: readonly string[];
+    whatsappCta: string;
     href: string;
     cta: string;
-    quoteHref?: string;
-    quoteCta?: string;
   };
   filters: {
     eyebrow: string;
@@ -222,9 +221,9 @@ const enEcosystemEntities = [
   },
   {
     name: "Btlearn",
-    role: "Certified education",
+    role: "Education and training",
     description:
-      "Btlearn provides certified training in languages, IT, business, leadership, cloud, AI, and professional skills — strengthening human and institutional capacity.",
+      "Btlearn provides training in languages, IT, business, leadership, cloud, AI, and professional skills — strengthening human and institutional capacity.",
     href: "https://btlearn.org",
     operational: false,
   },
@@ -284,9 +283,9 @@ const frEcosystemEntities = [
   },
   {
     name: "Btlearn",
-    role: "Formation certifiante",
+    role: "Formation",
     description:
-      "Btlearn propose des formations certifiantes en langues, informatique, affaires, leadership, cloud, IA et compétences professionnelles, renforçant les capacités humaines et institutionnelles.",
+      "Btlearn propose des formations en langues, informatique, affaires, leadership, cloud, IA et compétences professionnelles, renforçant les capacités humaines et institutionnelles.",
     href: "https://btlearn.org",
     operational: false,
   },
@@ -310,7 +309,7 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
       subtitle:
         `A Congolese multi-sector commercial company based in Kisangani: ${companyActivitiesEn}.`,
       valueProposition:
-        "Featured product: CLEVONE DMS — sales, stock, invoicing and reporting in one system.",
+        "Our main offer: custom web applications for SMEs and shops in Kisangani — stock, sales, invoices and customers in a tool built for you.",
       primaryCta: { label: "Our solutions", href: "/solutions" },
       secondaryCta: {
         label: "Contact us",
@@ -345,7 +344,7 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
           { name: "CLEVONET", detail: "Digital infrastructure" },
           { name: "CLEVODIA", detail: "Economic intelligence" },
           { name: "BICUNI", detail: "Scientific knowledge" },
-          { name: "Btlearn", detail: "Certified education" },
+          { name: "Btlearn", detail: "Education and training" },
         ],
       },
       trustLine: "Kisangani · Democratic Republic of the Congo",
@@ -477,33 +476,28 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
       entities: enEcosystemEntities,
       miningDisclaimer: clevoneMiningSeparationDisclaimer,
     },
-    featuredSolution: {
-      eyebrow: "Business software",
-      name: "CLEVONE DMS",
-      type: "Commercial software / Digital Management System",
-      positioning: "Digital Management System for modern businesses",
+    featuredOffer: {
+      eyebrow: "Our main offer",
+      name: "Custom web applications",
+      headline: "Your application, built for your business.",
       description:
-        "One system to track sales, stock, invoices and finances — with dashboards, controlled user access and cloud synchronization.",
-      capabilitiesLabel: "Capabilities",
-      functions: [
-        "Sales",
-        "Customers",
-        "Inventory",
-        "Suppliers",
-        "Expenses",
-        "Revenue",
-        "Invoices",
-        "Documents",
-        "Dashboards",
-        "Reports",
-        "Users & Permissions",
-        "Cloud Synchronization",
+        "Stock, sales or till still kept in a notebook or Excel? We build the tool that fits the way you work — for SMEs and shops in Kisangani.",
+      examplesLabel: "Examples",
+      examples: [
+        "Stock and shortage alerts",
+        "Sales and till",
+        "Invoices and receipts",
+        "Customers and debts",
+        "Staff",
       ],
-      note: "The functions listed describe the product scope and roadmap. Contact us to check availability for your organization.",
-      href: "/solutions/clevone-dms",
-      cta: "Explore CLEVONE DMS",
-      quoteHref: "/contact?intent=product",
-      quoteCta: "Request a quote",
+      highlights: [
+        "Free 30-minute diagnostic",
+        "Quote in US dollars or Congolese francs",
+        "Pay in two instalments: 50% on order, 50% on delivery",
+      ],
+      whatsappCta: "Free diagnostic on WhatsApp",
+      href: "/solutions/custom-web-apps",
+      cta: "Discover the offer",
     },
     filters: {
       eyebrow: "Engagement criteria",
@@ -604,7 +598,7 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
       subtitle:
         `Société commerciale congolaise multisectorielle basée à Kisangani : ${companyActivitiesFr}.`,
       valueProposition:
-        "Produit phare : CLEVONE DMS — ventes, stocks, facturation et rapports dans un seul système.",
+        "Notre offre principale : des applications web sur mesure pour les PME et commerces de Kisangani — stock, ventes, factures et clients dans un outil fait pour vous.",
       primaryCta: {
         label: "Nos solutions",
         href: "/domaines",
@@ -642,7 +636,7 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
           { name: "CLEVONET", detail: "Infrastructure numérique" },
           { name: "CLEVODIA", detail: "Intelligence économique" },
           { name: "BICUNI", detail: "Savoir scientifique" },
-          { name: "Btlearn", detail: "Formation certifiante" },
+          { name: "Btlearn", detail: "Formation" },
         ],
       },
       trustLine: "Kisangani · République Démocratique du Congo",
@@ -775,33 +769,28 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
       entities: frEcosystemEntities,
       miningDisclaimer: clevoneMiningSeparationDisclaimerFr,
     },
-    featuredSolution: {
-      eyebrow: "Progiciel",
-      name: "CLEVONE DMS",
-      type: "Progiciel de gestion numérique",
-      positioning: "Progiciel de gestion numérique pour les entreprises modernes",
+    featuredOffer: {
+      eyebrow: "Notre offre principale",
+      name: "Applications web sur mesure",
+      headline: "Votre application, faite pour votre entreprise.",
       description:
-        "Un seul système pour suivre ventes, stocks, factures et finances — avec tableaux de bord, accès utilisateurs contrôlés et synchronisation cloud.",
-      capabilitiesLabel: "Capacités",
-      functions: [
-        "Ventes",
-        "Clients",
-        "Stocks",
-        "Fournisseurs",
-        "Dépenses",
-        "Recettes",
-        "Factures",
-        "Documents",
-        "Tableaux de bord",
-        "Rapports",
-        "Utilisateurs et permissions",
-        "Synchronisation cloud",
+        "Stock, ventes ou caisse encore sur cahier ou Excel ? Nous créons l'outil qui s'adapte à votre façon de travailler — pour les PME et commerces de Kisangani.",
+      examplesLabel: "Exemples",
+      examples: [
+        "Stock et alertes de rupture",
+        "Ventes et caisse",
+        "Factures et reçus",
+        "Clients et dettes",
+        "Personnel",
       ],
-      note: "Les fonctions présentées décrivent le périmètre du produit et sa feuille de route. Contactez-nous pour connaître sa disponibilité pour votre organisation.",
-      href: "/domaines/clevone-dms",
-      cta: "Découvrir CLEVONE DMS",
-      quoteHref: "/collaboration?intent=product",
-      quoteCta: "Demander un devis",
+      highlights: [
+        "Diagnostic gratuit de 30 minutes",
+        "Devis en dollars ou en francs congolais",
+        "Paiement en deux fois : 50 % à la commande, 50 % à la livraison",
+      ],
+      whatsappCta: "Diagnostic gratuit sur WhatsApp",
+      href: "/domaines/applications-sur-mesure",
+      cta: "Découvrir l'offre",
     },
     filters: {
       eyebrow: "Critères d'engagement",

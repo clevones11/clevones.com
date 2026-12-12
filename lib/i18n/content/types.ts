@@ -20,6 +20,7 @@ import type {
   WhyNowPageContent,
   AboutPageContent,
   ClevoneDmsPageContent,
+  CustomWebAppsPageContent,
 } from "@/lib/i18n/content/pages";
 
 export type ShellNavLabels = {
@@ -110,5 +111,6 @@ export type LocaleContent = {
     privacy: PrivacyPageContent;
     about: AboutPageContent;
     clevoneDms: ClevoneDmsPageContent;
+    customWebApps: CustomWebAppsPageContent;
   };
 };

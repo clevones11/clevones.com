@@ -53,7 +53,7 @@ export const productInquirySchema = z.object({
     .email("Enter a valid email address."),
   phone: optionalString(40),
   location: optionalString(160),
-  product: z.enum(productValues, { message: "Select a product." }),
+  product: z.enum(productValues, { message: "Select an offer." }),
   estimatedUsers: z
     .string()
     .trim()

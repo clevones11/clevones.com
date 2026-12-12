@@ -18,6 +18,8 @@ const publicRoutes = [
   { path: "/domaines", priority: 0.9 },
   { path: "/solutions/clevone-dms", priority: 0.88 },
   { path: "/domaines/clevone-dms", priority: 0.88 },
+  { path: "/solutions/custom-web-apps", priority: 0.9 },
+  { path: "/domaines/applications-sur-mesure", priority: 0.9 },
   { path: "/methodology", priority: 0.9 },
   { path: "/methodologie", priority: 0.9 },
   { path: "/governance", priority: 0.88 },

@@ -52,6 +52,8 @@ export type ContactPageContent = {
   };
   guidance: { title: string; description: string; steps: readonly string[] };
   productGuidance: { title: string; description: string; steps: readonly string[] };
+  /** Free 30-minute diagnostic on WhatsApp (main sales channel). */
+  whatsapp: { description: string; cta: string };
 };
 
 const actorValues = ["institution", "investor", "structured-logistics", "strategic-partner", "academic-research", "business-customer", "other"] as const;
@@ -59,7 +61,7 @@ const stageValues = ["concept", "documented-initiative", "institutional-discussi
 
 export const contactPageContent = {
   en: {
-    meta: { title: "Contact", description: "Contact CLEVONE SARL in Kisangani: product inquiry or quote (CLEVONE DMS and other solutions), or a multi-party initiative." },
+    meta: { title: "Contact", description: "Contact CLEVONE SARL in Kisangani: custom web applications, websites, cybersecurity, CLEVONE DMS and other requests, or a multi-party initiative." },
     hero: {
       eyebrow: "Contact",
       title: "Contact CLEVONE SARL",
@@ -76,7 +78,7 @@ export const contactPageContent = {
       product: {
         eyebrow: "Product inquiry / quote",
         title: "Ask about a product or request a quote",
-        subtitle: "CLEVONE DMS or another solution: describe your need and we will reply by email.",
+        subtitle: "Custom web application, website, cybersecurity, CLEVONE SchoolOps, CLEVONE DMS or another request: describe your need and we will reply by email.",
         submitLabel: "Send my request",
         href: "/contact?intent=product",
         navLabel: "Product inquiry / quote",
@@ -114,15 +116,19 @@ export const contactPageContent = {
         professionalEmail: { label: "Professional email" },
         phone: { label: "Phone / WhatsApp" },
         location: { label: "City and country" },
-        product: { label: "Product" },
+        product: { label: "Offer" },
         estimatedUsers: { label: "Estimated number of users" },
         need: { label: "Your need", hint: `What you want to manage or improve (up to ${productNeedMaxLength} characters).` },
       },
       productOptions: [
+        { value: "custom-web-app", label: "Custom web application" },
+        { value: "website", label: "Website" },
+        { value: "cybersecurity", label: "Cybersecurity" },
+        { value: "schoolops", label: "CLEVONE SchoolOps (schools)" },
         { value: "clevone-dms", label: "CLEVONE DMS" },
-        { value: "other-solution", label: "Other solution" },
+        { value: "other-solution", label: "Other" },
       ],
-      selectProduct: "Select a product",
+      selectProduct: "Select an offer",
       privacyConsent: {
         before: "I accept that CLEVONE SARL uses this information to answer my request, as described in the ",
         linkLabel: "privacy policy",
@@ -207,9 +213,13 @@ export const contactPageContent = {
         "We reply by email, with a quote when relevant.",
       ],
     },
+    whatsapp: {
+      description: "Prefer WhatsApp? Book a free 30-minute diagnostic for your business.",
+      cta: "Free diagnostic on WhatsApp",
+    },
   },
   fr: {
-    meta: { title: "Contact", description: "Contactez CLEVONE SARL à Kisangani : demande produit ou devis (CLEVONE DMS et autres solutions), ou initiative multi-acteurs." },
+    meta: { title: "Contact", description: "Contactez CLEVONE SARL à Kisangani : demande applications web sur mesure, sites web, cybersécurité, CLEVONE DMS et autres demandes, ou initiative multi-acteurs." },
     hero: {
       eyebrow: "Contact",
       title: "Contacter CLEVONE SARL",
@@ -226,7 +236,7 @@ export const contactPageContent = {
       product: {
         eyebrow: "Demande produit / devis",
         title: "Une question produit ou un devis",
-        subtitle: "CLEVONE DMS ou une autre solution : décrivez votre besoin, nous vous répondons par e-mail.",
+        subtitle: "Application web sur mesure, site web, cybersécurité, CLEVONE SchoolOps, CLEVONE DMS ou autre demande : décrivez votre besoin, nous vous répondons par e-mail.",
         submitLabel: "Envoyer ma demande",
         href: "/collaboration?intent=product",
         navLabel: "Demande produit / devis",
@@ -264,15 +274,19 @@ export const contactPageContent = {
         professionalEmail: { label: "E-mail professionnel" },
         phone: { label: "Téléphone / WhatsApp" },
         location: { label: "Ville et pays" },
-        product: { label: "Produit" },
+        product: { label: "Offre concernée" },
         estimatedUsers: { label: "Nombre d'utilisateurs estimé" },
         need: { label: "Votre besoin", hint: `Ce que vous voulez gérer ou améliorer (${productNeedMaxLength} caractères maximum).` },
       },
       productOptions: [
+        { value: "custom-web-app", label: "Application web sur mesure" },
+        { value: "website", label: "Site web" },
+        { value: "cybersecurity", label: "Cybersécurité" },
+        { value: "schoolops", label: "CLEVONE SchoolOps (écoles)" },
         { value: "clevone-dms", label: "CLEVONE DMS" },
-        { value: "other-solution", label: "Autre solution" },
+        { value: "other-solution", label: "Autre" },
       ],
-      selectProduct: "Sélectionnez un produit",
+      selectProduct: "Sélectionnez une offre",
       privacyConsent: {
         before: "J'accepte que CLEVONE SARL utilise ces informations pour répondre à ma demande, comme décrit dans la ",
         linkLabel: "politique de confidentialité",
@@ -356,6 +370,10 @@ export const contactPageContent = {
         "Nous vérifions la disponibilité et le périmètre pour votre organisation.",
         "Nous vous répondons par e-mail, avec un devis si nécessaire.",
       ],
+    },
+    whatsapp: {
+      description: "Vous préférez WhatsApp ? Demandez un diagnostic gratuit de 30 minutes pour votre entreprise.",
+      cta: "Diagnostic gratuit sur WhatsApp",
     },
   },
 } as const satisfies LocalizedPageContent<ContactPageContent>;

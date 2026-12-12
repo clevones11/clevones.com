@@ -47,7 +47,7 @@ function prepareProductInquiryEmail(
       {
         heading: "Request",
         body: [
-          `Product: ${productLabel}`,
+          `Offer (offre concernée): ${productLabel}`,
           submission.estimatedUsers
             ? `Estimated users: ${submission.estimatedUsers}`
             : null,

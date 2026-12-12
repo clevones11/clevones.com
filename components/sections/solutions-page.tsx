@@ -1,4 +1,6 @@
 import { FeaturedDmsSection } from "@/components/sections/featured-dms";
+import { ButtonLink } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { FeatureCard, FeatureCardGrid } from "@/components/ui/feature-card";
 import { PageCtaSection } from "@/components/ui/page-cta-section";
@@ -7,6 +9,7 @@ import { ProseSection } from "@/components/ui/prose-section";
 import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getLocaleContent } from "@/lib/i18n/get-locale-content";
+import { buttonFullMobile, cardAccentLine } from "@/lib/ui-classes";
 
 export async function SolutionsPageContent() {
   const { pages } = await getLocaleContent();
@@ -27,6 +30,54 @@ export async function SolutionsPageContent() {
         tone="elevated"
         bordered="bottom"
       />
+
+      <Section tone="default" spacing="md" bordered="bottom">
+        <Container>
+          <SectionHeading
+            eyebrow={solutions.offers.eyebrow}
+            title={solutions.offers.title}
+            description={solutions.offers.description}
+          />
+          <ul className="mt-10 grid gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2">
+            {solutions.offers.items.map((offer) => (
+              <li key={offer.id} className="flex">
+                <Card
+                  variant="elevated"
+                  padding="md"
+                  className="flex w-full flex-col"
+                  data-testid={`offer-${offer.id}`}
+                >
+                  <div className={cardAccentLine} aria-hidden />
+                  <CardTitle>{offer.title}</CardTitle>
+                  <p className="mt-2 text-xs font-semibold tracking-[0.12em] text-gold-muted uppercase">
+                    {solutions.offers.audienceLabel} : {offer.audience}
+                  </p>
+                  {"status" in offer && offer.status ? (
+                    <p
+                      className="mt-4 rounded-sm border border-gold/40 bg-gold/5 px-3 py-2 text-sm font-medium text-foreground"
+                      data-testid="offer-status"
+                    >
+                      {offer.status}
+                    </p>
+                  ) : null}
+                  <CardDescription className="mt-4">
+                    {offer.description}
+                  </CardDescription>
+                  <div className="mt-auto pt-6">
+                    <ButtonLink
+                      href={offer.href}
+                      variant={offer.id === "custom-web-app" ? "primary" : "outline"}
+                      className={buttonFullMobile}
+                    >
+                      {offer.cta}
+                    </ButtonLink>
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
 
       <FeaturedDmsSection content={solutions.featuredProduct} tone="elevated" />
 

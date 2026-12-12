@@ -9,6 +9,8 @@ import { Section } from "@/components/ui/section";
 import { getContent, getLocaleFromHeaders } from "@/lib/i18n";
 import { type ContactIntent } from "@/lib/i18n/content/pages";
 import { cn } from "@/lib/utils";
+import type { ProductOption } from "@/lib/constants/contact-form-options";
+import { WhatsAppDiagnosticButton } from "@/components/ui/whatsapp-diagnostic-button";
 import { headers } from "next/headers";
 
 const intentOrder: readonly ContactIntent[] = [
@@ -20,10 +22,13 @@ const intentOrder: readonly ContactIntent[] = [
 
 type ContactPageContentProps = {
   intent?: ContactIntent;
+  /** Offer preselected in the product form (`?offer=`). */
+  offer?: ProductOption;
 };
 
 export async function ContactPageContent({
   intent,
+  offer,
 }: ContactPageContentProps) {
   const locale = getLocaleFromHeaders(await headers());
   const { shell, pages } = getContent(locale);
@@ -57,6 +62,16 @@ export async function ContactPageContent({
               showRegistration
               className="mt-4"
             />
+            <div className="mt-6 border-t border-border-subtle/60 pt-5">
+              <p className="text-sm leading-relaxed text-muted">
+                {page.whatsapp.description}
+              </p>
+              <WhatsAppDiagnosticButton
+                locale={locale}
+                label={page.whatsapp.cta}
+                className="mt-4"
+              />
+            </div>
           </div>
         </Container>
       </Section>
@@ -120,7 +135,7 @@ export async function ContactPageContent({
             </ul>
           </nav>
           {isProduct ? (
-            <ContactProductForm />
+            <ContactProductForm defaultProduct={offer} />
           ) : (
             <ContactInitiativeForm intent={activeIntent as Exclude<ContactIntent, "product">} />
           )}

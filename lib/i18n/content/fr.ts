@@ -9,6 +9,7 @@ import {
   challengePageContent,
   clevoneDmsPageContent,
   contactPageContent,
+  customWebAppsPageContent,
   ecosystemPageContent,
   evidencePageContent,
   faqPageContent,
@@ -99,5 +100,6 @@ export const frContent = {
     privacy: privacyPageContent.fr,
     about: aboutPageContent.fr,
     clevoneDms: clevoneDmsPageContent.fr,
+    customWebApps: customWebAppsPageContent.fr,
   },
 } as const satisfies LocaleContent;

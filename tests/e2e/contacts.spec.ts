@@ -21,12 +21,13 @@ test("a submitted request reaches /admin/contacts and can be handled", async ({ 
   expect((await page.request.post("/api/admin/contacts/export", { headers: { origin: E2E_ORIGIN } })).status()).toBe(401);
 
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${project === "mobile" ? 150 : 140}` });
-  await page.goto("/collaboration?intent=product");
+  // Offer preselected from the « Applications web sur mesure » page link.
+  await page.goto("/collaboration?intent=product&offer=custom-web-app");
   const form = page.getByTestId("product-inquiry-form");
+  await expect(form.locator('select[name="product"]')).toHaveValue("custom-web-app");
   await form.locator('input[name="organizationName"]').fill(organization);
   await form.locator('input[name="contactPerson"]').fill("E2E Contact");
   await form.locator('input[name="professionalEmail"]').fill("e2e.contact@example.test");
-  await form.locator('select[name="product"]').selectOption("clevone-dms");
   await form.locator('textarea[name="need"]').fill("Besoin fixture e2e, jamais une donnée de production.");
   await form.locator('input[name="privacyConsent"]').check();
   await form.getByRole("button", { name: "Envoyer ma demande" }).click();
@@ -38,6 +39,11 @@ test("a submitted request reaches /admin/contacts and can be handled", async ({ 
   const link = page.getByRole("link", { name: organization });
   await expect(link).toBeVisible();
   await captureSafeEvidence(page, `${project}-admin-contacts.png`);
+  await page.goto("/admin/contacts?intent=product&offer=custom-web-app");
+  await expect(page.getByRole("link", { name: organization })).toBeVisible();
+  await expect(page.getByText("Application web sur mesure").first()).toBeVisible();
+  await page.goto("/admin/contacts?offer=clevone-dms");
+  await expect(page.getByRole("link", { name: organization })).toHaveCount(0);
   await page.goto("/admin/contacts?intent=eligibility");
   await expect(page.getByRole("link", { name: organization })).toHaveCount(0);
 

@@ -22,7 +22,8 @@ export type PageKey =
   | "contact"
   | "legal"
   | "privacy"
-  | "clevoneDms";
+  | "clevoneDms"
+  | "customWebApps";
 
 export type LocalizedPaths = Partial<Record<Locale, string>>;
 
@@ -59,6 +60,13 @@ export const localizedPages: readonly LocalizedPage[] = [
   {
     key: "clevoneDms",
     paths: { en: "/solutions/clevone-dms", fr: "/domaines/clevone-dms" },
+  },
+  {
+    key: "customWebApps",
+    paths: {
+      en: "/solutions/custom-web-apps",
+      fr: "/domaines/applications-sur-mesure",
+    },
   },
 ] as const;
 

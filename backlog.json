@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-10",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -4030,6 +4030,73 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-05"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-10-offres-decembre-2026",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [],
+      "regressionOf": null,
+      "nextAction": "exécuter le périmètre puis quality-gate",
+      "lastTransitionReason": "Créée sur demande du propriétaire",
+      "id": "T096",
+      "title": "Offres commerciales de décembre 2026 : applications web sur mesure, sites web, cybersécurité, SchoolOps",
+      "objective": "Refléter sur le site public les seuls points essentiels du plan commercial adopté le 7/12/2026 : page Applications web sur mesure FR/EN, offre mise en avant sur l'accueil, quatre familles sur Solutions, lien WhatsApp centralisé, offre concernée dans le formulaire produit et la console, sans prix, certification, référence client ni argument réglementaire.",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T084",
+        "T093"
+      ],
+      "scope": [
+        "app/(public)",
+        "app/admin/contacts",
+        "app/api/admin/contacts",
+        "app/sitemap.ts",
+        "components/sections",
+        "components/seo",
+        "components/ui",
+        "lib/constants",
+        "lib/contact",
+        "lib/i18n",
+        "lib/validation",
+        "lib/initiative-submission-email.ts",
+        "lib/auth/integration/contact-postgres.test.ts",
+        "tests/e2e",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "Page /domaines/applications-sur-mesure et /solutions/custom-web-apps : accroche, constat, exemples, démarche en 4 étapes, atouts, CTA WhatsApp et devis (offre présélectionnée), métadonnées, hreflang, sitemap, JSON-LD Service provider CLEVONE SARL",
+        "Accueil : le bloc DMS devient l'offre Applications web sur mesure avec diagnostic gratuit WhatsApp ; CLEVONE DMS reste sur Solutions et sa page",
+        "Solutions : quatre familles puis CLEVONE DMS ; SchoolOps « En préparation — diagnostic et programme pilote pour les écoles privées », jamais présenté comme disponible",
+        "Lien WhatsApp unique dans lib/constants/company.ts, message FR/EN encodé, target _blank et rel noopener noreferrer, aucun script tiers, CSP inchangée",
+        "Formulaire produit : six offres, schéma Zod, libellés FR/EN, e-mail, filtre par offre dans /admin/contacts et export ; aucune migration (details JSON)",
+        "Aucun prix, nom d'équipe, certification, référence client ni argument ANCY/ordonnance publié ; menu et définition de l'entreprise inchangés",
+        "Tests unitaires, intégration PostgreSQL et e2e ; captures 375 et 1280 px ; CI quality FULL verte"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npm run build",
+        "npx playwright test tests/e2e/offers.spec.ts tests/e2e/contacts.spec.ts tests/e2e/product-surfaces.spec.ts",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "PRÊTE",
+      "evidence": [],
+      "estimatedCost": 3,
+      "risk": "low",
+      "attempts": 0,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-10"
     }
   ],
   "history": [
@@ -5474,6 +5541,12 @@
       "taskId": "T094",
       "status": "EN_COURS",
       "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-12-10",
+      "taskId": "T096",
+      "status": "PRÊTE",
+      "note": "créée sur demande du propriétaire"
     }
   ],
   "registryVersion": 159,
