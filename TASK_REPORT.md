@@ -10,7 +10,7 @@ T096
 
 ## Statut
 
-EN_COURS
+EN_CONTRÔLE
 
 ## Objectif
 
@@ -74,7 +74,7 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
 ## Pull Request
 
-- à ouvrir
+- `feat/offres-decembre-2026` vers `main`, prête à relire ; fusion = décision du propriétaire
 
 ## Preuves
 
