@@ -38,7 +38,8 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
 ## Tests réussis
 
-- npm test 289/289 ; x200:test 89/89 ; PostgreSQL 11/11 (base de test neuve)
+- x200:quality-gate T096 : 8/8 sur `5feec0a` (un premier passage avait échoué : coupure DNS vers Google Fonts pendant le build)
+- npm test 289/289 ; x200:test 88 réussis, 1 ignoré (outils client PostgreSQL absents du poste) ; PostgreSQL 11/11 (base de test neuve)
 - Playwright 89 réussis, 1 ignoré volontairement (captures faites une seule fois, projet desktop), build de production, base neuve
 - captures 375 et 1280 px : `tests/e2e/evidence/expertises-*.png` (hors Git, jointes à l'artefact CI)
 
