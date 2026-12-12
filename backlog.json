@@ -4058,17 +4058,32 @@
       "lastFailureCause": null,
       "consecutiveSameCauseFailures": 0,
       "blockedReason": null,
-      "claim": {
-        "workerId": "local:fedora",
-        "token": "7175af19c1b98e28992af3c18f1b17af",
-        "claimedAt": "2026-12-05T15:52:05.413Z",
-        "expiresAt": "2026-12-05T17:52:05.413Z",
-        "leaseSeconds": 7200
-      },
-      "evidenceRecords": [],
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 49024054760",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/49024054760",
+          "version": "be26ba568cd98af1d5b89bdd236209a79ff98063",
+          "at": "2026-12-12T20:49:33Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 49024054852",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/49024054852",
+          "version": "be26ba568cd98af1d5b89bdd236209a79ff98063",
+          "at": "2026-12-12T20:45:41Z",
+          "location": "github-actions:codeql"
+        }
+      ],
       "regressionOf": null,
-      "nextAction": "exécuter le périmètre puis quality-gate",
-      "lastTransitionReason": "réservation par local:fedora",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main be26ba5 réconcilié",
       "id": "T095",
       "title": "Variante AWS du guide d'installation du serveur (GCP conservé)",
       "objective": "Permettre d'installer le serveur de production sur AWS (EC2, SSM, S3) avec le même niveau de sécurité que la variante GCP, sans casser cette dernière, sans action sur une infrastructure réelle.",
@@ -4105,13 +4120,19 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_COURS",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T095.md",
+        "PR #24 fusionnée par le propriétaire, commit be26ba568cd98af1d5b89bdd236209a79ff98063",
+        "CI main quality mode=FULL SUCCESS run 49024054760",
+        "CodeQL main SUCCESS run 49024054852",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 4,
       "risk": "medium",
       "attempts": 1,
       "requiresHuman": false,
-      "updatedAt": "2026-12-05"
+      "updatedAt": "2026-12-12"
     },
     {
       "project": "clevones.com",
@@ -4130,11 +4151,31 @@
           "version": null,
           "at": "2026-12-12T20:35:40.791Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 49026263438",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/49026263438",
+          "version": "cda82a76211b9f20f2291cf26daceb0178e2b797",
+          "at": "2026-12-12T21:11:00Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 49026263160",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/49026263160",
+          "version": "cda82a76211b9f20f2291cf26daceb0178e2b797",
+          "at": "2026-12-12T21:07:34Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main cda82a7 réconcilié",
       "id": "T096",
       "title": "Trois expertises, une promesse de sécurité : sites web, applications web sur mesure, cybersécurité",
       "objective": "Refléter sur le site public le positionnement du 12/12/2026 : promesse de sécurité, trois expertises à égalité avec leurs pages FR/EN, menu Expertises, WhatsApp par expertise, six offres dans le formulaire et la console, sans prix, certification, référence client ni ancienneté non validée.",
@@ -4187,8 +4228,14 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T096.md",
+        "PR #25 fusionnée par le propriétaire, commit cda82a76211b9f20f2291cf26daceb0178e2b797",
+        "CI main quality mode=FULL SUCCESS run 49026263438",
+        "CodeQL main SUCCESS run 49026263160",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 3,
       "risk": "low",
       "attempts": 1,
@@ -5674,9 +5721,21 @@
       "taskId": "T096",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-12",
+      "taskId": "T095",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main be26ba5 réconcilié"
+    },
+    {
+      "at": "2026-12-12",
+      "taskId": "T096",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main cda82a7 réconcilié"
     }
   ],
-  "registryVersion": 162,
+  "registryVersion": 163,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
