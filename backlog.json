@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-12",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -3970,17 +3970,32 @@
       "lastFailureCause": null,
       "consecutiveSameCauseFailures": 0,
       "blockedReason": null,
-      "claim": {
-        "workerId": "local:fedora",
-        "token": "a84559023abd1e5f417d3d0d5d2639d4",
-        "claimedAt": "2026-12-05T08:46:54.397Z",
-        "expiresAt": "2026-12-05T10:46:54.397Z",
-        "leaseSeconds": 7200
-      },
-      "evidenceRecords": [],
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 47515488577",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/47515488577",
+          "version": "17f4f9e9ce4d99bafbb26eec607e905d156b0beb",
+          "at": "2026-12-05T15:52:03.457Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 47515488574",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/47515488574",
+          "version": "17f4f9e9ce4d99bafbb26eec607e905d156b0beb",
+          "at": "2026-12-05T15:52:03.457Z",
+          "location": "github-actions:codeql"
+        }
+      ],
       "regressionOf": null,
-      "nextAction": "exécuter le périmètre puis quality-gate",
-      "lastTransitionReason": "réservation par local:fedora",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main 17f4f9e réconcilié",
       "id": "T094",
       "title": "Nouveau serveur de production : guide et scripts d’installation sécurisée",
       "objective": "Versionner un guide pas à pas et des scripts idempotents pour installer un serveur neuf sécurisé dès le départ et remettre clevones.com en ligne, sans action sur une infrastructure réelle.",
@@ -4023,8 +4038,14 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_COURS",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T094.md",
+        "PR #23 fusionnée, commit 17f4f9e9ce4d99bafbb26eec607e905d156b0beb",
+        "CI main quality mode=FULL SUCCESS run 47515488577",
+        "CodeQL main SUCCESS run 47515488574",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 5,
       "risk": "medium",
       "attempts": 1,
@@ -4033,18 +4054,24 @@
     },
     {
       "project": "clevones.com",
-      "sourceRef": "owner-request-2026-12-10-offres-decembre-2026",
+      "sourceRef": "owner-request-2026-12-12-trois-expertises",
       "lastFailureCause": null,
       "consecutiveSameCauseFailures": 0,
       "blockedReason": null,
-      "claim": null,
+      "claim": {
+        "workerId": "local:fedora",
+        "token": "1c6a57ce675d8daf1de177ff6f12e0f2",
+        "claimedAt": "2026-12-12T19:54:17.160Z",
+        "expiresAt": "2026-12-12T21:54:17.160Z",
+        "leaseSeconds": 7200
+      },
       "evidenceRecords": [],
       "regressionOf": null,
       "nextAction": "exécuter le périmètre puis quality-gate",
-      "lastTransitionReason": "Créée sur demande du propriétaire",
+      "lastTransitionReason": "réservation par local:fedora",
       "id": "T096",
-      "title": "Offres commerciales de décembre 2026 : applications web sur mesure, sites web, cybersécurité, SchoolOps",
-      "objective": "Refléter sur le site public les seuls points essentiels du plan commercial adopté le 7/12/2026 : page Applications web sur mesure FR/EN, offre mise en avant sur l'accueil, quatre familles sur Solutions, lien WhatsApp centralisé, offre concernée dans le formulaire produit et la console, sans prix, certification, référence client ni argument réglementaire.",
+      "title": "Trois expertises, une promesse de sécurité : sites web, applications web sur mesure, cybersécurité",
+      "objective": "Refléter sur le site public le positionnement du 12/12/2026 : promesse de sécurité, trois expertises à égalité avec leurs pages FR/EN, menu Expertises, WhatsApp par expertise, six offres dans le formulaire et la console, sans prix, certification, référence client ni ancienneté non validée.",
       "priority": "P1",
       "owner": "claude",
       "dependencies": [
@@ -4069,15 +4096,19 @@
         "backlog.json",
         "BACKLOG.md",
         "TASK_REPORT.md",
-        "reports/tasks"
+        "reports/tasks",
+        "DECISIONS.md",
+        "components/layout",
+        "lib/seo"
       ],
       "acceptanceCriteria": [
-        "Page /domaines/applications-sur-mesure et /solutions/custom-web-apps : accroche, constat, exemples, démarche en 4 étapes, atouts, CTA WhatsApp et devis (offre présélectionnée), métadonnées, hreflang, sitemap, JSON-LD Service provider CLEVONE SARL",
-        "Accueil : le bloc DMS devient l'offre Applications web sur mesure avec diagnostic gratuit WhatsApp ; CLEVONE DMS reste sur Solutions et sa page",
-        "Solutions : quatre familles puis CLEVONE DMS ; SchoolOps « En préparation — diagnostic et programme pilote pour les écoles privées », jamais présenté comme disponible",
-        "Lien WhatsApp unique dans lib/constants/company.ts, message FR/EN encodé, target _blank et rel noopener noreferrer, aucun script tiers, CSP inchangée",
-        "Formulaire produit : six offres, schéma Zod, libellés FR/EN, e-mail, filtre par offre dans /admin/contacts et export ; aucune migration (details JSON)",
-        "Aucun prix, nom d'équipe, certification, référence client ni argument ANCY/ordonnance publié ; menu et définition de l'entreprise inchangés",
+        "Accueil : promesse en en-tête, trois expertises en cartes égales (page + WhatsApp), section « Nous appliquons chez nous ce que nous vendons », plus de bloc CLEVONE DMS",
+        "Trois pages d'expertise FR/EN : contenu complet, métadonnées, hreflang, sitemap, JSON-LD Service provider CLEVONE SARL, CTA WhatsApp et devis présélectionné ; page Cybersécurité avec contexte sourcé, arrêtés présentés comme projets",
+        "Solutions : trois expertises en tête, puis CLEVONE DMS, puis SchoolOps « En préparation »",
+        "Menu à cinq entrées, « Expertises » mène aux trois pages, une seule ligne à 1280 px",
+        "Lien WhatsApp centralisé dans lib/constants/company.ts, message FR/EN par expertise, aucun script tiers, CSP inchangée",
+        "Formulaire produit : six offres ; Zod, libellés, e-mail, filtre /admin/contacts et export ; aucune migration (details JSON)",
+        "TEAM_EXPERIENCE et TEAM_USES_OWN_APPS désactivés et testés ; aucun prix, certification, référence client ni mention Bit2Learn/BTLearn ajoutés",
         "Tests unitaires, intégration PostgreSQL et e2e ; captures 375 et 1280 px ; CI quality FULL verte"
       ],
       "tests": [
@@ -4086,17 +4117,17 @@
         "npm run lint",
         "npx tsc --noEmit",
         "npm run build",
-        "npx playwright test tests/e2e/offers.spec.ts tests/e2e/contacts.spec.ts tests/e2e/product-surfaces.spec.ts",
+        "npx playwright test",
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "PRÊTE",
+      "status": "EN_COURS",
       "evidence": [],
       "estimatedCost": 3,
       "risk": "low",
-      "attempts": 0,
+      "attempts": 1,
       "requiresHuman": false,
-      "updatedAt": "2026-12-10"
+      "updatedAt": "2026-12-12"
     }
   ],
   "history": [
@@ -5543,13 +5574,25 @@
       "note": "réservation par local:fedora"
     },
     {
+      "at": "2026-12-05",
+      "taskId": "T094",
+      "status": "TERMINÉE",
+      "note": "PR #23 fusionnée, quality FULL main 17f4f9e"
+    },
+    {
       "at": "2026-12-10",
       "taskId": "T096",
       "status": "PRÊTE",
       "note": "créée sur demande du propriétaire"
+    },
+    {
+      "at": "2026-12-12",
+      "taskId": "T096",
+      "status": "EN_COURS",
+      "note": "réservation par local:fedora"
     }
   ],
-  "registryVersion": 159,
+  "registryVersion": 160,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

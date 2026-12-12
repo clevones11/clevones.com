@@ -1,13 +1,14 @@
 /**
  * Public navigation (2026-11 refonte).
  *
- * Main (5): Solutions, CLEVONE DMS, About, Governance, Contact.
+ * Main (5): Solutions, Expertises (group of three pages), About, Governance, Contact.
  *
  * Secondary ("More" / mobile group): Challenge, Positioning, Methodology,
  * Ecosystem, Evidence, Why Now, FAQ, Insights. URLs are unchanged.
  */
 import type { ShellContent } from "@/lib/i18n/content/types";
 import { getContent } from "@/lib/i18n/content";
+import { expertiseKeys } from "@/lib/i18n/content/pages";
 import type { Locale } from "@/lib/i18n/locales";
 import {
   resolvePagePath,
@@ -17,6 +18,8 @@ import type { NavItem } from "@/types";
 
 export type LocalizedNavItem = NavItem & {
   pageKey?: PageKey;
+  /** Entry that opens a group of pages instead of a single one. */
+  children?: readonly LocalizedNavItem[];
 };
 
 export type LocalizedNavigation = {
@@ -28,7 +31,7 @@ export type LocalizedNavigation = {
 
 export const mainNavigationKeys = [
   "solutions",
-  "clevoneDms",
+  "expertises",
   "about",
   "governance",
   "contact",
@@ -70,8 +73,20 @@ function buildPageNavItem(
 export function getNavigation(locale: Locale): LocalizedNavigation {
   const { shell } = getContent(locale);
 
+  const expertises: LocalizedNavItem = {
+    label: shell.nav.main.expertises,
+    href: `${resolvePagePath("solutions", locale) ?? "/"}#expertises`,
+    children: expertiseKeys
+      .map((key) => buildPageNavItem(key, shell.nav.expertises[key], locale))
+      .filter((item): item is LocalizedNavItem => item !== null),
+  };
+
   const main = mainNavigationKeys
-    .map((key) => buildPageNavItem(key, shell.nav.main[key], locale))
+    .map((key) =>
+      key === "expertises"
+        ? expertises
+        : buildPageNavItem(key, shell.nav.main[key], locale),
+    )
     .filter((item): item is LocalizedNavItem => item !== null);
 
   const secondary = secondaryNavigationKeys

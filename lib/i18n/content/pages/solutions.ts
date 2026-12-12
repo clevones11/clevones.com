@@ -22,19 +22,14 @@ export type SolutionsPageContent = {
     steps: readonly TitledDescription[];
   };
   cta: CtaContent;
-  /** Commercial offers (December 2026 plan): four families, then CLEVONE DMS. */
-  offers: SectionHeadingContent & {
-    audienceLabel: string;
-    items: readonly {
-      id: "custom-web-app" | "website" | "cybersecurity" | "schoolops";
-      title: string;
-      audience: string;
-      description: string;
-      /** Shown when the offer is not available yet. */
-      status?: string;
-      href: string;
-      cta: string;
-    }[];
+  /** CLEVONE SchoolOps: in preparation, never presented as available. */
+  schoolOps: {
+    title: string;
+    audience: string;
+    status: string;
+    description: string;
+    href: string;
+    cta: string;
   };
   featuredProduct: {
     eyebrow: string;
@@ -67,7 +62,7 @@ export const solutionsPageContent = {
       eyebrow: "Solutions",
       title: "Products and services for businesses and institutions.",
       subtitle:
-        "Custom web applications, websites, cybersecurity, software such as CLEVONE DMS, trade, logistics and advisory — within the fields set by our statutes.",
+        "Websites, custom web applications, cybersecurity, software such as CLEVONE DMS, trade, logistics and advisory — within the fields set by our statutes.",
       tagline: "One company. Nine fields of activity.",
     },
     introduction: {
@@ -118,51 +113,14 @@ export const solutionsPageContent = {
         { href: "/contact", label: "Present an initiative", variant: "outline" },
       ],
     },
-    offers: {
-      eyebrow: "Our offers",
-      title: "What CLEVONE SARL offers businesses and organizations",
+    schoolOps: {
+      title: "CLEVONE SchoolOps",
+      audience: "Private schools",
+      status: "In preparation — diagnostic and pilot programme for private schools",
       description:
-        "Four families of offers, built and delivered by our team in Kisangani.",
-      audienceLabel: "For",
-      items: [
-        {
-          id: "custom-web-app",
-          title: "Custom web applications",
-          audience: "SMEs and shops in Kisangani",
-          description:
-            "Stock and shortage alerts, sales and till, invoices and receipts, customers and debts, staff: the tool that fits the way you work. Free 30-minute diagnostic.",
-          href: "/solutions/custom-web-apps",
-          cta: "Discover the offer",
-        },
-        {
-          id: "website",
-          title: "Websites",
-          audience: "SMEs, NGOs, schools and firms",
-          description:
-            "A showcase website, a bilingual professional website, or a custom website with a customer area and mobile money payment.",
-          href: "/contact?intent=product&offer=website",
-          cta: "Request a quote",
-        },
-        {
-          id: "cybersecurity",
-          title: "Cybersecurity",
-          audience: "Banks, microfinance institutions, insurers and large companies",
-          description:
-            "Staff awareness, security assessment, penetration testing, outsourced security officer and compliance support. The first step: a staff awareness workshop.",
-          href: "/contact?intent=product&offer=cybersecurity",
-          cta: "Ask about a workshop",
-        },
-        {
-          id: "schoolops",
-          title: "CLEVONE SchoolOps",
-          audience: "Private schools",
-          description:
-            "Till, expenses and approvals for private schools. The software is not available yet: we offer a paid diagnostic, then a pilot programme.",
-          status: "In preparation — diagnostic and pilot programme for private schools",
-          href: "/contact?intent=product&offer=schoolops",
-          cta: "Contact us",
-        },
-      ],
+        "Till, expenses and approvals for private schools. The software is not available yet: we offer a diagnostic, then a pilot programme.",
+      href: "/contact?intent=product&offer=schoolops",
+      cta: "Contact us",
     },
     featuredProduct: {
       eyebrow: "Business software",
@@ -189,7 +147,7 @@ export const solutionsPageContent = {
       note: "Capabilities describe the product scope and roadmap. Contact us to check availability for your organization.",
       href: "/solutions/clevone-dms",
       cta: "Explore CLEVONE DMS",
-      quoteHref: "/contact?intent=product",
+      quoteHref: "/contact?intent=product&offer=clevone-dms",
       quoteCta: "Request a quote",
     },
   },
@@ -203,7 +161,7 @@ export const solutionsPageContent = {
       eyebrow: "Solutions",
       title: "Des produits et services pour les entreprises et les institutions.",
       subtitle:
-        "Applications web sur mesure, sites web, cybersécurité, des logiciels comme CLEVONE DMS, du commerce, de la logistique et du conseil — dans les domaines fixés par nos statuts.",
+        "Sites web, applications web sur mesure, cybersécurité, des logiciels comme CLEVONE DMS, du commerce, de la logistique et du conseil — dans les domaines fixés par nos statuts.",
       tagline: "Une société. Neuf domaines d'activité.",
     },
     introduction: {
@@ -256,51 +214,14 @@ export const solutionsPageContent = {
         { href: "/collaboration", label: "Présenter une initiative", variant: "outline" },
       ],
     },
-    offers: {
-      eyebrow: "Nos offres",
-      title: "Ce que CLEVONE SARL propose aux entreprises et organisations",
+    schoolOps: {
+      title: "CLEVONE SchoolOps",
+      audience: "Écoles privées",
+      status: "En préparation — diagnostic et programme pilote pour les écoles privées",
       description:
-        "Quatre familles d'offres, conçues et livrées par notre équipe à Kisangani.",
-      audienceLabel: "Pour",
-      items: [
-        {
-          id: "custom-web-app",
-          title: "Applications web sur mesure",
-          audience: "PME et commerces de Kisangani",
-          description:
-            "Stock et alertes de rupture, ventes et caisse, factures et reçus, clients et dettes, personnel : l'outil qui s'adapte à votre façon de travailler. Diagnostic gratuit de 30 minutes.",
-          href: "/domaines/applications-sur-mesure",
-          cta: "Découvrir l'offre",
-        },
-        {
-          id: "website",
-          title: "Sites web",
-          audience: "PME, ONG, écoles et cabinets",
-          description:
-            "Site vitrine, site professionnel bilingue, ou site sur mesure avec espace client et paiement mobile money.",
-          href: "/collaboration?intent=product&offer=website",
-          cta: "Demander un devis",
-        },
-        {
-          id: "cybersecurity",
-          title: "Cybersécurité",
-          audience: "Banques, microfinances, assurances et grandes entreprises",
-          description:
-            "Sensibilisation du personnel, diagnostic de sécurité, test d'intrusion, responsable sécurité externalisé et mise en conformité. Première étape : un atelier de sensibilisation.",
-          href: "/collaboration?intent=product&offer=cybersecurity",
-          cta: "Demander un atelier",
-        },
-        {
-          id: "schoolops",
-          title: "CLEVONE SchoolOps",
-          audience: "Écoles privées",
-          description:
-            "Caisse, dépenses et validations pour les écoles privées. Le logiciel n'est pas encore disponible : nous proposons un diagnostic payant, puis un programme pilote.",
-          status: "En préparation — diagnostic et programme pilote pour les écoles privées",
-          href: "/collaboration?intent=product&offer=schoolops",
-          cta: "Nous contacter",
-        },
-      ],
+        "Caisse, dépenses et validations pour les écoles privées. Le logiciel n'est pas encore disponible : nous proposons un diagnostic, puis un programme pilote.",
+      href: "/collaboration?intent=product&offer=schoolops",
+      cta: "Nous contacter",
     },
     featuredProduct: {
       eyebrow: "Progiciel",
@@ -327,7 +248,7 @@ export const solutionsPageContent = {
       note: "Les fonctions présentées décrivent le périmètre du produit et sa feuille de route. Contactez-nous pour connaître sa disponibilité pour votre organisation.",
       href: "/domaines/clevone-dms",
       cta: "Découvrir CLEVONE DMS",
-      quoteHref: "/collaboration?intent=product",
+      quoteHref: "/collaboration?intent=product&offer=clevone-dms",
       quoteCta: "Demander un devis",
     },
   },

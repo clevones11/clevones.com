@@ -55,7 +55,8 @@ export type {
 export type {
   AboutPageContent,
   ClevoneDmsPageContent,
-  CustomWebAppsPageContent,
+  ExpertiseKey,
+  ExpertisePageContent,
   ChallengePageContent,
   ContactPageContent,
   EcosystemPageContent,

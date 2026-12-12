@@ -10,6 +10,7 @@ import {
   clevoneDmsPageContent,
   contactPageContent,
   customWebAppsPageContent,
+  cybersecurityPageContent,
   ecosystemPageContent,
   evidencePageContent,
   faqPageContent,
@@ -21,6 +22,7 @@ import {
   positioningPageContent,
   privacyPageContent,
   solutionsPageContent,
+  websitesPageContent,
   whyNowPageContent,
 } from "@/lib/i18n/content/pages";
 import type { LocaleContent } from "@/lib/i18n/content/types";
@@ -58,10 +60,15 @@ export const frContent = {
     nav: {
       main: {
         solutions: "Solutions",
-        clevoneDms: "CLEVONE DMS",
+        expertises: "Expertises",
         about: "À propos",
         governance: "Gouvernance",
         contact: "Contact",
+      },
+      expertises: {
+        websites: "Sites web",
+        customWebApps: "Applications web sur mesure",
+        cybersecurity: "Cybersécurité",
       },
       secondary: {
         challenge: "Défi",
@@ -100,6 +107,8 @@ export const frContent = {
     privacy: privacyPageContent.fr,
     about: aboutPageContent.fr,
     clevoneDms: clevoneDmsPageContent.fr,
+    websites: websitesPageContent.fr,
     customWebApps: customWebAppsPageContent.fr,
+    cybersecurity: cybersecurityPageContent.fr,
   },
 } as const satisfies LocaleContent;

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import {
   companyDefinitionEn,
   companyDefinitionFr,
+  companyPromiseFr,
 } from "@/lib/constants/company";
 import {
   buildHrefLangAlternates,
@@ -114,7 +115,7 @@ export function createHomeMetadata(): Metadata {
   return {
     ...createPageMetadata({
       title: defaultSiteTitle,
-      description: defaultSiteDescription,
+      description: companyPromiseFr,
       path: "/",
       locale: defaultLocale,
       pageKey: "home",

@@ -34,7 +34,7 @@ export async function ServiceJsonLd({
     url: new URL(path, siteConfig.url).toString(),
     inLanguage: locale === "fr" ? "fr-FR" : "en-US",
     audience: { "@type": "BusinessAudience", name: audience },
-    areaServed: { "@type": "City", name: company.address.city },
+    areaServed: { "@type": "Country", name: company.address.countryEn },
     provider: {
       "@type": "Organization",
       name: company.legalName,

@@ -106,6 +106,52 @@ export const companyAddressInlineEn = companyAddressLinesEn.join(", ");
 /** JSON-LD streetAddress: « N° 05, 5e Avenue des Musiciens, Commune de Makiso ». */
 export const companyStreetAddress = `${companyStreetLine}, ${company.address.commune}` as const;
 
+/** The single public promise: security links the three areas of expertise. */
+export const companyPromiseFr =
+  "Des sites et des applications web sécurisés dès la conception, et une équipe qui protège votre entreprise contre les cyberattaques." as const;
+export const companyPromiseEn =
+  "Websites and web applications secure by design, and a team that protects your business against cyberattacks." as const;
+
+/**
+ * Team experience. Nothing is shown while `years` (or `basis`) is null.
+ * The company itself was registered in August 2026: these sentences are about
+ * the team, never about the age of CLEVONE SARL.
+ */
+export type TeamExperience = {
+  years: number | null;
+  /** Combined experience of the team, or that of its lead expert. */
+  basis: "cumulative" | "lead" | null;
+};
+
+// À RENSEIGNER par la direction (chiffre exact et vérifiable) :
+export const TEAM_EXPERIENCE: TeamExperience = {
+  years: null,
+  basis: null,
+};
+
+export function teamExperienceStatement(
+  locale: "fr" | "en",
+  { years, basis }: TeamExperience = TEAM_EXPERIENCE,
+): string | null {
+  if (!years || !basis) {
+    return null;
+  }
+  if (basis === "cumulative") {
+    return locale === "fr"
+      ? `Une équipe qui cumule plus de ${years} ans d'expérience en sites web, applications et cybersécurité.`
+      : `A team with more than ${years} years of combined experience in websites, applications and cybersecurity.`;
+  }
+  return locale === "fr"
+    ? `Une équipe menée par un expert de ${years} ans d'expérience.`
+    : `A team led by an expert with ${years} years of experience.`;
+}
+
+/**
+ * « Notre équipe utilise ses propres applications… » — keep `false` until the
+ * Workspace reporting module is in production (master prompt 2).
+ */
+export const TEAM_USES_OWN_APPS: boolean = false;
+
 /**
  * WhatsApp — main sales channel (free 30-minute diagnostic).
  * Single source for every WhatsApp button: a plain wa.me link, no third-party
@@ -113,19 +159,32 @@ export const companyStreetAddress = `${companyStreetLine}, ${company.address.com
  */
 export const companyWhatsApp = {
   number: "243828320130",
-  diagnosticMessageFr:
-    "Bonjour CLEVONE, je souhaite un diagnostic gratuit de 30 minutes pour mon entreprise.",
-  diagnosticMessageEn:
-    "Hello CLEVONE, I would like a free 30-minute diagnostic for my business.",
+  messages: {
+    general: {
+      fr: "Bonjour CLEVONE, je souhaite un diagnostic gratuit de 30 minutes pour mon entreprise.",
+      en: "Hello CLEVONE, I would like a free 30-minute diagnostic for my business.",
+    },
+    websites: {
+      fr: "Bonjour CLEVONE, je souhaite un diagnostic gratuit de 30 minutes pour un site web.",
+      en: "Hello CLEVONE, I would like a free 30-minute diagnostic for a website.",
+    },
+    customWebApps: {
+      fr: "Bonjour CLEVONE, je souhaite un diagnostic gratuit de 30 minutes pour une application web sur mesure.",
+      en: "Hello CLEVONE, I would like a free 30-minute diagnostic for a custom web application.",
+    },
+    cybersecurity: {
+      fr: "Bonjour CLEVONE, je souhaite un diagnostic gratuit de 30 minutes sur la cybersécurité de mon organisation.",
+      en: "Hello CLEVONE, I would like a free 30-minute diagnostic on my organization's cybersecurity.",
+    },
+  },
 } as const;
 
-function whatsAppUrl(message: string): string {
+export type WhatsAppTopic = keyof typeof companyWhatsApp.messages;
+
+export function whatsAppDiagnosticUrl(
+  locale: "fr" | "en",
+  topic: WhatsAppTopic = "general",
+): string {
+  const message = companyWhatsApp.messages[topic][locale];
   return `https://wa.me/${companyWhatsApp.number}?text=${encodeURIComponent(message)}`;
-}
-
-export const whatsAppDiagnosticUrlFr = whatsAppUrl(companyWhatsApp.diagnosticMessageFr);
-export const whatsAppDiagnosticUrlEn = whatsAppUrl(companyWhatsApp.diagnosticMessageEn);
-
-export function whatsAppDiagnosticUrl(locale: "fr" | "en"): string {
-  return locale === "fr" ? whatsAppDiagnosticUrlFr : whatsAppDiagnosticUrlEn;
 }

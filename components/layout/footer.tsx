@@ -58,7 +58,7 @@ export function Footer({ reserveMobileCtaSpace = false }: FooterProps) {
               {shell.footerNavigation}
             </p>
             <ul className="mt-4 space-y-2.5">
-              {navigation.main.map((item) => (
+              {navigation.main.flatMap((item) => item.children ?? [item]).map((item) => (
                 <li key={item.pageKey ?? item.href}>
                   <Link
                     href={item.href}

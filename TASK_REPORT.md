@@ -6,7 +6,7 @@
 
 ## ID
 
-T094
+T096
 
 ## Statut
 
@@ -14,32 +14,33 @@ EN_COURS
 
 ## Objectif
 
-Guide et scripts versionnés pour installer un serveur de production neuf, sécurisé dès le départ, et remettre clevones.com en ligne (ancien projet GCP supprimé).
+Positionnement public du 12/12/2026 : une promesse de sécurité, trois expertises (sites web, applications web sur mesure, cybersécurité).
 
 ## Résultat
 
-Implémenté et testé localement. Aucune action sur une infrastructure réelle. MERGED=NO, DEPLOYED=NO.
+Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
 ## Fichiers créés
 
-- `docs/deploy/NOUVEAU-SERVEUR.md`, `docs/deploy/FICHE-SERVEUR.md`
-- `ops/bootstrap/{10-system,20-database,30-app,35-first-admin,40-service,50-nginx,60-verify,70-backups,clevones-backup}.sh`, `ops/bootstrap/lib/commun.sh`
-- `ops/systemd/clevones-web.service`, `ops/systemd/clevones-backup.{service,timer}`, `ops/nginx/*.conf`, `ops/gcs/sauvegardes-cycle-de-vie.json`
-- `scripts/ci-shellcheck.mjs`, `scripts/ops-bootstrap.test.mjs`, `reports/tasks/T094.md`
+- `app/(public)/{domaines/{sites-web,applications-sur-mesure,cybersecurite},solutions/{websites,custom-web-apps,cybersecurity}}/page.tsx`
+- `components/sections/{expertise-page,expertise-cards,applied-security}.tsx`, `components/layout/nav-dropdown.tsx`, `components/seo/service-json-ld.tsx`, `components/ui/whatsapp-diagnostic-button.tsx`
+- `lib/i18n/content/pages/expertises.ts`, `lib/contact/offers.test.ts`, `tests/e2e/offers.spec.ts`, `reports/tasks/T096.md`
 
 ## Fichiers modifiés
 
-- `DEPLOYMENT.md`, `docs/security/PRODUCTION-HARDENING.md`, `PROJECT_CONTEXT.md`, `docs/BACKUPS.md`, `docs/SECRETS.md`, `.github/workflows/ci.yml`, `scripts/ci-gate.mjs`, `backlog.json`
+- accueil, Solutions, contact, en-tête, pied de page, routes et navigation FR/EN, plan du site, métadonnées de l'accueil, FAQ
+- `lib/constants/{company,contact-form-options}.ts`, `lib/contact/admin.ts`, `lib/validation/initiative-submission.ts`, `lib/initiative-submission-email.ts`, `/admin/contacts` et son export
+- `DECISIONS.md`, `backlog.json`, `BACKLOG.md`
 
 ## Commandes
 
-- npm ci, x200:validate, x200:test, npm test, lint, tsc, x200:scan-secrets, git diff --check, ci-shellcheck (shellcheck 0.11.0)
-- conteneur ubuntu:24.04 : 10-system.sh --dry-run ; 20-database.sh réel ×3 (PostgreSQL 16 du conteneur)
+- x200:quality-gate T096, x200:test, npm test, lint, tsc, build, test:mfa:postgres, playwright test, x200:scan-secrets, git diff --check
 
 ## Tests réussis
 
-- x200:test 89/89 ; npm test 279/279 ; ops-bootstrap 12/12 ; shellcheck 10 fichiers OK
-- 20-database.sh : création, relance (mot de passe conservé), rotation ; .env 600 clevones ; accès réseau refusé ; 0 occurrence de « password » dans le journal PostgreSQL
+- npm test 289/289 ; x200:test 89/89 ; PostgreSQL 11/11 (base de test neuve)
+- Playwright 89 réussis, 1 ignoré volontairement (captures faites une seule fois, projet desktop), build de production, base neuve
+- captures 375 et 1280 px : `tests/e2e/evidence/expertises-*.png` (hors Git, jointes à l'artefact CI)
 
 ## Tests échoués
 
@@ -55,19 +56,20 @@ Implémenté et testé localement. Aucune action sur une infrastructure réelle.
 
 ## Build
 
-- non exécuté localement (aucun code applicatif modifié) ; CI FULL
+- PASS
 
 ## Sécurité
 
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=0
+- CSP inchangée, aucun script tiers
 - MERGED=NO
 - DEPLOYED=NO
 
 ## Commit
 
-- branche `ops/new-production-server`
+- branche `feat/offres-decembre-2026`
 
 ## Pull Request
 
@@ -75,11 +77,11 @@ Implémenté et testé localement. Aucune action sur une infrastructure réelle.
 
 ## Preuves
 
-- reports/tasks/T094.md
+- reports/tasks/T096.md
 
 ## Risques
 
-- 30-app.sh, 40-service.sh, 50-nginx.sh et 70-backups.sh n'ont été exécutés qu'en dry-run : premier usage réel par le propriétaire sur la VM
+- conflit de registre attendu avec la PR #24 (T095), qui modifie aussi `backlog.json`, `BACKLOG.md` et `TASK_REPORT.md`
 
 ## Blocage
 

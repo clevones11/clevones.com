@@ -1,4 +1,5 @@
-import { FeaturedOfferHomeSection } from "@/components/sections/featured-offer";
+import { AppliedSecuritySection } from "@/components/sections/applied-security";
+import { ExpertiseCardsSection } from "@/components/sections/expertise-cards";
 import { FinalCtaSection } from "@/components/sections/final-cta";
 import { HeroSection } from "@/components/sections/hero";
 import { StructuralProblemSection } from "@/components/sections/structural-problem";
@@ -25,7 +26,8 @@ export default function EnglishHomePage() {
   return (
     <>
       <HeroSection />
-      <FeaturedOfferHomeSection />
+      <ExpertiseCardsSection />
+      <AppliedSecuritySection tone="default" />
       <StructuralProblemSection />
       <FinalCtaSection />
     </>

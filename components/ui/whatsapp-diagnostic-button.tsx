@@ -1,11 +1,13 @@
 import { ButtonLink } from "@/components/ui/button";
-import { whatsAppDiagnosticUrl } from "@/lib/constants/company";
+import { whatsAppDiagnosticUrl, type WhatsAppTopic } from "@/lib/constants/company";
 import { buttonFullMobile } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 type WhatsAppDiagnosticButtonProps = {
   locale: "fr" | "en";
   label: string;
+  /** Adapts the pre-filled message to one area of expertise. */
+  topic?: WhatsAppTopic;
   variant?: "primary" | "secondary" | "ghost" | "outline";
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -18,13 +20,14 @@ type WhatsAppDiagnosticButtonProps = {
 export function WhatsAppDiagnosticButton({
   locale,
   label,
+  topic,
   variant = "primary",
   size = "md",
   className,
 }: WhatsAppDiagnosticButtonProps) {
   return (
     <ButtonLink
-      href={whatsAppDiagnosticUrl(locale)}
+      href={whatsAppDiagnosticUrl(locale, topic)}
       target="_blank"
       rel="noopener noreferrer"
       prefetch={false}

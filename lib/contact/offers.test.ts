@@ -3,40 +3,63 @@ import test from "node:test";
 
 import sitemap from "@/app/sitemap";
 import {
+  companyPromiseEn,
+  companyPromiseFr,
   companyWhatsApp,
+  TEAM_EXPERIENCE,
+  TEAM_USES_OWN_APPS,
+  teamExperienceStatement,
   whatsAppDiagnosticUrl,
-  whatsAppDiagnosticUrlEn,
-  whatsAppDiagnosticUrlFr,
+  type WhatsAppTopic,
 } from "@/lib/constants/company";
 import { productOptions, resolveProductOffer } from "@/lib/constants/contact-form-options";
 import { contactOfferLabel, contactWhere, parseContactFilters } from "@/lib/contact/admin";
 import { getContent } from "@/lib/i18n";
+import { expertiseKeys, expertiseSharedContent, expertiseStrengths } from "@/lib/i18n/content/pages";
+import { getNavigation } from "@/lib/i18n/navigation";
 import { getPathForPage } from "@/lib/i18n/routes";
 import { prepareInitiativeSubmissionEmail } from "@/lib/initiative-submission-email";
 import { initiativeSubmissionSchema } from "@/lib/validation/initiative-submission";
 
-const offerValues = ["custom-web-app", "website", "cybersecurity", "schoolops", "clevone-dms", "other-solution"];
+const offerValues = ["website", "custom-web-app", "cybersecurity", "clevone-dms", "schoolops", "other-solution"];
 
-test("WhatsApp diagnostic link: single number, pre-filled message encoded in the URL", () => {
+test("WhatsApp links: single number, encoded FR/EN message adapted to each expertise", () => {
   assert.equal(companyWhatsApp.number, "243828320130");
-  assert.equal(
-    companyWhatsApp.diagnosticMessageFr,
-    "Bonjour CLEVONE, je souhaite un diagnostic gratuit de 30 minutes pour mon entreprise.",
-  );
-  for (const [url, message] of [
-    [whatsAppDiagnosticUrlFr, companyWhatsApp.diagnosticMessageFr],
-    [whatsAppDiagnosticUrlEn, companyWhatsApp.diagnosticMessageEn],
-  ] as const) {
-    assert.ok(url.startsWith("https://wa.me/243828320130?text="), url);
-    assert.doesNotMatch(url, /\s/);
-    assert.equal(new URL(url).searchParams.get("text"), message);
+  const urls = new Set<string>();
+  for (const topic of Object.keys(companyWhatsApp.messages) as WhatsAppTopic[]) {
+    for (const locale of ["fr", "en"] as const) {
+      const url = whatsAppDiagnosticUrl(locale, topic);
+      assert.ok(url.startsWith("https://wa.me/243828320130?text="), url);
+      assert.doesNotMatch(url, /\s/);
+      assert.equal(new URL(url).searchParams.get("text"), companyWhatsApp.messages[topic][locale]);
+      urls.add(url);
+    }
+  }
+  assert.equal(urls.size, 8);
+  for (const key of expertiseKeys) assert.ok(key in companyWhatsApp.messages, key);
+  assert.equal(whatsAppDiagnosticUrl("fr"), whatsAppDiagnosticUrl("fr", "general"));
+});
+
+test("team experience stays hidden until the direction provides a figure", () => {
+  assert.equal(TEAM_EXPERIENCE.years, null);
+  for (const locale of ["fr", "en"] as const) {
+    assert.equal(teamExperienceStatement(locale), null);
+    assert.equal(teamExperienceStatement(locale, { years: null, basis: "lead" }), null);
+    assert.equal(teamExperienceStatement(locale, { years: 7, basis: null }), null);
+    // No page carries a hard-coded figure.
+    assert.doesNotMatch(JSON.stringify(getContent(locale)), /ans d'expérience|years of (combined )?experience/i);
   }
   assert.equal(
-    whatsAppDiagnosticUrlFr,
-    "https://wa.me/243828320130?text=Bonjour%20CLEVONE%2C%20je%20souhaite%20un%20diagnostic%20gratuit%20de%2030%20minutes%20pour%20mon%20entreprise.",
+    teamExperienceStatement("fr", { years: 7, basis: "cumulative" }),
+    "Une équipe qui cumule plus de 7 ans d'expérience en sites web, applications et cybersécurité.",
   );
-  assert.equal(whatsAppDiagnosticUrl("fr"), whatsAppDiagnosticUrlFr);
-  assert.equal(whatsAppDiagnosticUrl("en"), whatsAppDiagnosticUrlEn);
+  assert.equal(teamExperienceStatement("fr", { years: 7, basis: "lead" }), "Une équipe menée par un expert de 7 ans d'expérience.");
+  assert.match(teamExperienceStatement("en", { years: 7, basis: "cumulative" }) ?? "", /7 years/);
+  assert.match(teamExperienceStatement("en", { years: 7, basis: "lead" }) ?? "", /7 years/);
+});
+
+test("own-applications sentence is off until the Workspace module is live", () => {
+  assert.equal(TEAM_USES_OWN_APPS, false);
 });
 
 test("six offers, same values in the constant and in the FR/EN form labels", () => {
@@ -95,40 +118,65 @@ test("admin offer filter narrows on details.product and ignores unknown values",
   assert.equal(contactOfferLabel(undefined), null);
 });
 
-test("custom web apps page: FR/EN routes, sitemap and parity", () => {
-  assert.equal(getPathForPage("customWebApps", "fr"), "/domaines/applications-sur-mesure");
-  assert.equal(getPathForPage("customWebApps", "en"), "/solutions/custom-web-apps");
+test("three expertise pages: FR/EN routes, sitemap, parity and quote offer", () => {
+  const routes = {
+    websites: ["/domaines/sites-web", "/solutions/websites", "website"],
+    customWebApps: ["/domaines/applications-sur-mesure", "/solutions/custom-web-apps", "custom-web-app"],
+    cybersecurity: ["/domaines/cybersecurite", "/solutions/cybersecurity", "cybersecurity"],
+  } as const;
   const urls = sitemap().map((entry) => new URL(entry.url).pathname);
-  assert.ok(urls.includes("/domaines/applications-sur-mesure"));
-  assert.ok(urls.includes("/solutions/custom-web-apps"));
-
-  const fr = getContent("fr").pages.customWebApps;
-  const en = getContent("en").pages.customWebApps;
-  assert.equal(fr.hero.title, "Votre application, faite pour votre entreprise.");
-  assert.equal(fr.examples.items.length, 5);
-  assert.equal(fr.process.steps.length, 4);
-  for (const key of ["examples", "strengths"] as const) {
-    assert.equal(fr[key].items.length, en[key].items.length, key);
+  for (const key of expertiseKeys) {
+    const [frPath, enPath, offer] = routes[key];
+    assert.equal(getPathForPage(key, "fr"), frPath);
+    assert.equal(getPathForPage(key, "en"), enPath);
+    assert.ok(urls.includes(frPath) && urls.includes(enPath), key);
+    const fr = getContent("fr").pages[key];
+    const en = getContent("en").pages[key];
+    assert.equal(fr.offer, offer);
+    assert.equal(en.offer, offer);
+    for (const section of ["audience", "services", "examples"] as const) {
+      assert.equal(fr[section].items.length, en[section].items.length, `${key}.${section}`);
+    }
+    assert.equal(Boolean(fr.whyNow), key === "cybersecurity");
+    assert.deepEqual(fr.whyNow?.sources.map((s) => s.href), en.whyNow?.sources.map((s) => s.href));
   }
-  assert.equal(fr.process.steps.length, en.process.steps.length);
-  assert.equal(fr.hero.quoteHref, "/collaboration?intent=product&offer=custom-web-app");
-  assert.equal(en.hero.quoteHref, "/contact?intent=product&offer=custom-web-app");
-  assert.equal(fr.strengths.security, "Sécurité intégrée dès la conception de chaque application.");
+  assert.equal(expertiseSharedContent.fr.process.steps.length, 4);
+  assert.equal(expertiseSharedContent.en.process.steps.length, 4);
+  assert.equal(expertiseStrengths.fr.length, expertiseStrengths.en.length);
+  assert.equal(expertiseSharedContent.fr.applied.items.length, expertiseSharedContent.en.applied.items.length);
+  assert.equal(getContent("fr").pages.home.hero.title, companyPromiseFr);
+  assert.equal(getContent("en").pages.home.hero.title, companyPromiseEn);
 });
 
-test("SchoolOps is never presented as available; offer copy publishes nothing excluded", () => {
+test("menu keeps five entries; Expertises leads to the three pages", () => {
+  for (const locale of ["fr", "en"] as const) {
+    const { main } = getNavigation(locale);
+    assert.equal(main.length, 5, locale);
+    const group = main.find((item) => item.children);
+    assert.deepEqual(group?.children?.map((item) => item.href), expertiseKeys.map((key) => getPathForPage(key, locale)));
+  }
+});
+
+test("public copy publishes nothing excluded by the direction", () => {
   for (const locale of ["fr", "en"] as const) {
     const { pages } = getContent(locale);
-    const offers = pages.solutions.offers.items;
-    assert.deepEqual(offers.map((offer) => offer.id), ["custom-web-app", "website", "cybersecurity", "schoolops"]);
-    const schoolOps = offers.find((offer) => offer.id === "schoolops");
-    assert.ok(schoolOps && "status" in schoolOps && schoolOps.status, locale);
+    const { schoolOps } = pages.solutions;
     assert.match(schoolOps.status, locale === "fr" ? /^En préparation/ : /^In preparation/);
     assert.match(schoolOps.description, locale === "fr" ? /pas encore disponible/ : /not available yet/);
 
-    const published = JSON.stringify([pages.customWebApps, pages.solutions.offers, pages.home.featuredOffer, pages.home.hero]);
-    // No price, certification, regulatory claim or client reference.
-    assert.doesNotMatch(published, /\d\s?(\$|USD|FC|CDF)|\$\s?\d|certifi|ANCY|ordonnance|ordinance|référence client|client reference/i, locale);
+    const hero = { ...pages.home.hero, proofs: undefined };
+    const published = JSON.stringify([
+      pages.websites, pages.customWebApps, pages.cybersecurity, schoolOps,
+      pages.home.expertises, hero, expertiseSharedContent[locale], expertiseStrengths[locale],
+    ]);
+    // No price, certification, client reference or sister brand.
+    assert.doesNotMatch(published, /\d\s?(\$|USD|FC|CDF)|\$\s?\d|certifi|référence client|client reference|bit2learn|btlearn/i, locale);
     assert.doesNotMatch(published, /produit phare|featured product/i, locale);
+
+    // Regulatory context: drafts only, no approval or obligation claimed.
+    const whyNow = JSON.stringify(pages.cybersecurity.whyNow);
+    assert.match(whyNow, locale === "fr" ? /projets d'arrêtés/ : /draft ministerial orders/);
+    assert.doesNotMatch(published, /agréé|conforme ANCY|en vigueur|adopté|vous devez|approved by|ANCY-compliant|in force|you must comply|required by law/i, locale);
+    assert.match(JSON.stringify(pages.cybersecurity.services), locale === "fr" ? /autorisation écrite uniquement/ : /Only with your written authorization/);
   }
 });

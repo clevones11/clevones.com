@@ -61,7 +61,7 @@ const stageValues = ["concept", "documented-initiative", "institutional-discussi
 
 export const contactPageContent = {
   en: {
-    meta: { title: "Contact", description: "Contact CLEVONE SARL in Kisangani: custom web applications, websites, cybersecurity, CLEVONE DMS and other requests, or a multi-party initiative." },
+    meta: { title: "Contact", description: "Contact CLEVONE SARL in Kisangani: websites, custom web applications, cybersecurity, CLEVONE DMS and other requests, or a multi-party initiative." },
     hero: {
       eyebrow: "Contact",
       title: "Contact CLEVONE SARL",
@@ -78,7 +78,7 @@ export const contactPageContent = {
       product: {
         eyebrow: "Product inquiry / quote",
         title: "Ask about a product or request a quote",
-        subtitle: "Custom web application, website, cybersecurity, CLEVONE SchoolOps, CLEVONE DMS or another request: describe your need and we will reply by email.",
+        subtitle: "Website, custom web application, cybersecurity, CLEVONE DMS, CLEVONE SchoolOps or another request: describe your need and we will reply by email.",
         submitLabel: "Send my request",
         href: "/contact?intent=product",
         navLabel: "Product inquiry / quote",
@@ -116,16 +116,16 @@ export const contactPageContent = {
         professionalEmail: { label: "Professional email" },
         phone: { label: "Phone / WhatsApp" },
         location: { label: "City and country" },
-        product: { label: "Offer" },
+        product: { label: "Offer concerned" },
         estimatedUsers: { label: "Estimated number of users" },
         need: { label: "Your need", hint: `What you want to manage or improve (up to ${productNeedMaxLength} characters).` },
       },
       productOptions: [
-        { value: "custom-web-app", label: "Custom web application" },
         { value: "website", label: "Website" },
+        { value: "custom-web-app", label: "Custom web application" },
         { value: "cybersecurity", label: "Cybersecurity" },
-        { value: "schoolops", label: "CLEVONE SchoolOps (schools)" },
         { value: "clevone-dms", label: "CLEVONE DMS" },
+        { value: "schoolops", label: "CLEVONE SchoolOps (schools)" },
         { value: "other-solution", label: "Other" },
       ],
       selectProduct: "Select an offer",
@@ -219,7 +219,7 @@ export const contactPageContent = {
     },
   },
   fr: {
-    meta: { title: "Contact", description: "Contactez CLEVONE SARL à Kisangani : demande applications web sur mesure, sites web, cybersécurité, CLEVONE DMS et autres demandes, ou initiative multi-acteurs." },
+    meta: { title: "Contact", description: "Contactez CLEVONE SARL à Kisangani : sites web, applications web sur mesure, cybersécurité, CLEVONE DMS et autres demandes, ou initiative multi-acteurs." },
     hero: {
       eyebrow: "Contact",
       title: "Contacter CLEVONE SARL",
@@ -236,7 +236,7 @@ export const contactPageContent = {
       product: {
         eyebrow: "Demande produit / devis",
         title: "Une question produit ou un devis",
-        subtitle: "Application web sur mesure, site web, cybersécurité, CLEVONE SchoolOps, CLEVONE DMS ou autre demande : décrivez votre besoin, nous vous répondons par e-mail.",
+        subtitle: "Site web, application web sur mesure, cybersécurité, CLEVONE DMS, CLEVONE SchoolOps ou autre demande : décrivez votre besoin, nous vous répondons par e-mail.",
         submitLabel: "Envoyer ma demande",
         href: "/collaboration?intent=product",
         navLabel: "Demande produit / devis",
@@ -279,11 +279,11 @@ export const contactPageContent = {
         need: { label: "Votre besoin", hint: `Ce que vous voulez gérer ou améliorer (${productNeedMaxLength} caractères maximum).` },
       },
       productOptions: [
-        { value: "custom-web-app", label: "Application web sur mesure" },
         { value: "website", label: "Site web" },
+        { value: "custom-web-app", label: "Application web sur mesure" },
         { value: "cybersecurity", label: "Cybersécurité" },
-        { value: "schoolops", label: "CLEVONE SchoolOps (écoles)" },
         { value: "clevone-dms", label: "CLEVONE DMS" },
+        { value: "schoolops", label: "CLEVONE SchoolOps (écoles)" },
         { value: "other-solution", label: "Autre" },
       ],
       selectProduct: "Sélectionnez une offre",

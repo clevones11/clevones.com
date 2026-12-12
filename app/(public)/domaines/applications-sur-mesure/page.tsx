@@ -1,12 +1,9 @@
-import { CustomWebAppsPageContent } from "@/components/sections/custom-web-apps-page";
+import { ExpertisePageSections } from "@/components/sections/expertise-page";
 import { getContent } from "@/lib/i18n";
 import { createPageMetadata } from "@/lib/metadata";
 
-const page = getContent("fr").pages.customWebApps;
-
 export const metadata = createPageMetadata({
-  title: page.meta.title,
-  description: page.meta.description,
+  ...getContent("fr").pages.customWebApps.meta,
   path: "/domaines/applications-sur-mesure",
   locale: "fr",
   pageKey: "customWebApps",
@@ -14,5 +11,5 @@ export const metadata = createPageMetadata({
 });
 
 export default function ApplicationsSurMesurePage() {
-  return <CustomWebAppsPageContent />;
+  return <ExpertisePageSections expertise="customWebApps" />;
 }

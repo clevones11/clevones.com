@@ -30,11 +30,11 @@ export const contactIntents = ["product", ...governanceIntents] as const;
  * existing values stay valid, new ones are additive.
  */
 export const productOptions = [
-  { value: "custom-web-app", label: "Application web sur mesure" },
   { value: "website", label: "Site web" },
+  { value: "custom-web-app", label: "Application web sur mesure" },
   { value: "cybersecurity", label: "Cybersécurité" },
-  { value: "schoolops", label: "CLEVONE SchoolOps (écoles)" },
   { value: "clevone-dms", label: "CLEVONE DMS" },
+  { value: "schoolops", label: "CLEVONE SchoolOps (écoles)" },
   { value: "other-solution", label: "Autre" },
 ] as const;
 
