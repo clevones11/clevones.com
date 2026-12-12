@@ -1,6 +1,6 @@
 # clevones.com — sauvegarde quotidienne complète (base + .data), chiffrée, copiée
-# vers Cloud Storage. Installée par ops/bootstrap/70-backups.sh.
-# Guide : docs/deploy/NOUVEAU-SERVEUR.md, étape 10. Remplace, sur le nouveau
+# vers Cloud Storage (GCP) ou S3 (AWS). Installée par ops/bootstrap/70-backups.sh.
+# Guides : docs/deploy/NOUVEAU-SERVEUR.md ou NOUVEAU-SERVEUR-AWS.md, étape 10. Remplace, sur le nouveau
 # serveur, le modèle T011 clevones-postgres-backup.* (qui supposait sudo pour
 # l'utilisateur clevones).
 #
@@ -12,7 +12,7 @@
 # N'utilise jamais .env, n'affiche aucun secret.
 
 [Unit]
-Description=Sauvegarde clevones.com (PostgreSQL + .data, chiffrée, copie Cloud Storage)
+Description=Sauvegarde clevones.com (PostgreSQL + .data, chiffrée, copie Cloud Storage ou S3)
 Documentation=https://github.com/clevones11/clevones.com/blob/main/docs/deploy/NOUVEAU-SERVEUR.md
 After=network-online.target postgresql.service
 Wants=network-online.target

@@ -7,7 +7,8 @@
 # « ps »), aucun secret n'est affiché. Les valeurs secrètes circulent par
 # variables d'environnement d'un seul processus, par tube ou par fichier 600.
 
-# Chemins et noms fixés pour tout le guide docs/deploy/NOUVEAU-SERVEUR.md.
+# Chemins et noms fixés pour les guides docs/deploy/NOUVEAU-SERVEUR.md (GCP)
+# et docs/deploy/NOUVEAU-SERVEUR-AWS.md (AWS).
 readonly CLEVONES_USER="clevones"
 readonly CLEVONES_HOME="/home/clevones"
 readonly APP_DIR="/home/clevones/apps/clevones.com"
@@ -26,6 +27,18 @@ readonly BACKUP_ROOT="/var/backups/clevones.com"
 readonly CONF_DIR="/etc/clevones"
 
 DRY_RUN=0
+
+# Fournisseur d'hébergement : « gcp » (défaut, guide NOUVEAU-SERVEUR.md) ou
+# « aws » (guide NOUVEAU-SERVEUR-AWS.md). Choisi par --cloud=… ou par la
+# variable CLOUD_PROVIDER (avec sudo : sudo CLOUD_PROVIDER=aws bash …).
+CLOUD="${CLOUD_PROVIDER:-gcp}"
+
+valider_cloud() {
+  case "$CLOUD" in
+    gcp|aws) ;;
+    *) echec "fournisseur inconnu : « ${CLOUD} » (attendu : --cloud=gcp ou --cloud=aws)" ;;
+  esac
+}
 
 etape() { printf '\n==> %s\n' "$*"; }
 info() { printf '    %s\n' "$*"; }
