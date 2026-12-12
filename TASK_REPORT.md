@@ -10,7 +10,7 @@ T096
 
 ## Statut
 
-EN_CONTRÔLE
+TERMINÉE
 
 ## Objectif
 
@@ -18,7 +18,9 @@ Positionnement public du 12/12/2026 : une promesse de sécurité, trois expertis
 
 ## Résultat
 
-Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
+Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #25). MERGED=YES, DEPLOYED=NO.
+
+La même PR de clôture enregistre T095 (PR #24, commit `be26ba5`), dont la CI `main` est verte.
 
 ## Fichiers créés
 
@@ -65,24 +67,26 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=0
 - CSP inchangée, aucun script tiers
-- MERGED=NO
+- MERGED=YES
 - DEPLOYED=NO
 
 ## Commit
 
-- branche `feat/offres-decembre-2026`
+- fusion `cda82a76211b9f20f2291cf26daceb0178e2b797` sur `main`
 
 ## Pull Request
 
-- `feat/offres-decembre-2026` vers `main`, prête à relire ; fusion = décision du propriétaire
+- https://github.com/clevones11/clevones.com/pull/25, fusionnée le 2026-12-12
 
 ## Preuves
 
 - reports/tasks/T096.md
+- T096 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49026263438 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49026263160
+- T095 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49024054760 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49024054852
 
 ## Risques
 
-- aucun conflit restant : `origin/main` (PR #24, T095) fusionné dans la branche
+- aucun
 
 ## Blocage
 

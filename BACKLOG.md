@@ -3,19 +3,19 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 162
+- Registre : 163
 - Mode : single-executor
 - Mis à jour : 2026-12-12
 
 ## Compteurs
 
-- EN_COURS : 1
-- EN_CONTRÔLE : 1
+- EN_COURS : 0
+- EN_CONTRÔLE : 0
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
 - À_FAIRE : 7
-- TERMINÉE : 51
+- TERMINÉE : 53
 - ANNULÉE : 0
 
 ## Tâches
@@ -80,5 +80,5 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T092 | P2 | À_FAIRE | startup-checks : refuser ou signaler CSP_REPORT_ONLY en production | oui |
 | T093 | P0 | TERMINÉE | Contact : aucune demande perdue | non |
 | T094 | P0 | TERMINÉE | Nouveau serveur de production : guide et scripts d’installation sécurisée | non |
-| T095 | P0 | EN_COURS | Variante AWS du guide d'installation du serveur (GCP conservé) | non |
-| T096 | P1 | EN_CONTRÔLE | Trois expertises, une promesse de sécurité : sites web, applications web sur mesure, cybersécurité | non |
+| T095 | P0 | TERMINÉE | Variante AWS du guide d'installation du serveur (GCP conservé) | non |
+| T096 | P1 | TERMINÉE | Trois expertises, une promesse de sécurité : sites web, applications web sur mesure, cybersécurité | non |
