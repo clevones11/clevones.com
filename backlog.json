@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-12",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -4112,6 +4112,88 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-05"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-12-trois-expertises",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-12T20:35:40.791Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": null,
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T096",
+      "title": "Trois expertises, une promesse de sécurité : sites web, applications web sur mesure, cybersécurité",
+      "objective": "Refléter sur le site public le positionnement du 12/12/2026 : promesse de sécurité, trois expertises à égalité avec leurs pages FR/EN, menu Expertises, WhatsApp par expertise, six offres dans le formulaire et la console, sans prix, certification, référence client ni ancienneté non validée.",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T084",
+        "T093"
+      ],
+      "scope": [
+        "app/(public)",
+        "app/admin/contacts",
+        "app/api/admin/contacts",
+        "app/sitemap.ts",
+        "components/sections",
+        "components/seo",
+        "components/ui",
+        "lib/constants",
+        "lib/contact",
+        "lib/i18n",
+        "lib/validation",
+        "lib/initiative-submission-email.ts",
+        "lib/auth/integration/contact-postgres.test.ts",
+        "tests/e2e",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks",
+        "DECISIONS.md",
+        "components/layout",
+        "lib/seo"
+      ],
+      "acceptanceCriteria": [
+        "Accueil : promesse en en-tête, trois expertises en cartes égales (page + WhatsApp), section « Nous appliquons chez nous ce que nous vendons », plus de bloc CLEVONE DMS",
+        "Trois pages d'expertise FR/EN : contenu complet, métadonnées, hreflang, sitemap, JSON-LD Service provider CLEVONE SARL, CTA WhatsApp et devis présélectionné ; page Cybersécurité avec contexte sourcé, arrêtés présentés comme projets",
+        "Solutions : trois expertises en tête, puis CLEVONE DMS, puis SchoolOps « En préparation »",
+        "Menu à cinq entrées, « Expertises » mène aux trois pages, une seule ligne à 1280 px",
+        "Lien WhatsApp centralisé dans lib/constants/company.ts, message FR/EN par expertise, aucun script tiers, CSP inchangée",
+        "Formulaire produit : six offres ; Zod, libellés, e-mail, filtre /admin/contacts et export ; aucune migration (details JSON)",
+        "TEAM_EXPERIENCE et TEAM_USES_OWN_APPS désactivés et testés ; aucun prix, certification, référence client ni mention Bit2Learn/BTLearn ajoutés",
+        "Tests unitaires, intégration PostgreSQL et e2e ; captures 375 et 1280 px ; CI quality FULL verte"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npm run build",
+        "npx playwright test",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [],
+      "estimatedCost": 3,
+      "risk": "low",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-12"
     }
   ],
   "history": [
@@ -5574,9 +5656,27 @@
       "taskId": "T095",
       "status": "EN_COURS",
       "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-12-10",
+      "taskId": "T096",
+      "status": "PRÊTE",
+      "note": "créée sur demande du propriétaire"
+    },
+    {
+      "at": "2026-12-12",
+      "taskId": "T096",
+      "status": "EN_COURS",
+      "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-12-12",
+      "taskId": "T096",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 161,
+  "registryVersion": 162,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

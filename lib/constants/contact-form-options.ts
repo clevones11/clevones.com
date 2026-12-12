@@ -24,11 +24,24 @@ export const initiativeStages = [
 export const governanceIntents = ["collaboration", "initiative", "eligibility"] as const;
 export const contactIntents = ["product", ...governanceIntents] as const;
 
-/** Products offered in the product inquiry / quote path. */
+/**
+ * Offers selectable in the product inquiry / quote path ("Offre concernée").
+ * Values are stored in ContactSubmission.details.product (JSON, not an enum):
+ * existing values stay valid, new ones are additive.
+ */
 export const productOptions = [
+  { value: "website", label: "Site web" },
+  { value: "custom-web-app", label: "Application web sur mesure" },
+  { value: "cybersecurity", label: "Cybersécurité" },
   { value: "clevone-dms", label: "CLEVONE DMS" },
-  { value: "other-solution", label: "Other solution" },
+  { value: "schoolops", label: "CLEVONE SchoolOps (écoles)" },
+  { value: "other-solution", label: "Autre" },
 ] as const;
+
+/** `?offer=` on the contact page preselects an offer; unknown values are ignored. */
+export function resolveProductOffer(value: string | undefined): ProductOption | undefined {
+  return productOptions.find((option) => option.value === value)?.value;
+}
 
 export const productNeedMaxLength = 1500;
 

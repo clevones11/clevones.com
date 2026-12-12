@@ -20,17 +20,18 @@ import type {
   WhyNowPageContent,
   AboutPageContent,
   ClevoneDmsPageContent,
+  ExpertiseKey,
+  ExpertisePageContent,
 } from "@/lib/i18n/content/pages";
 
 export type ShellNavLabels = {
   /** Primary menu — 5 entries. */
   main: Record<
-    Extract<
-      PageKey,
-      "solutions" | "clevoneDms" | "about" | "governance" | "contact"
-    >,
+    Extract<PageKey, "solutions" | "about" | "governance" | "contact"> | "expertises",
     string
   >;
+  /** Pages grouped under "Expertises". */
+  expertises: Record<ExpertiseKey, string>;
   /** "More" menu. */
   secondary: Record<
     Extract<
@@ -110,5 +111,8 @@ export type LocaleContent = {
     privacy: PrivacyPageContent;
     about: AboutPageContent;
     clevoneDms: ClevoneDmsPageContent;
+    websites: ExpertisePageContent;
+    customWebApps: ExpertisePageContent;
+    cybersecurity: ExpertisePageContent;
   };
 };

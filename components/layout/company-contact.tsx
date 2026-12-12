@@ -78,7 +78,8 @@ export function CompanyContact({
 }
 
 type CompanyEntityLinkProps = {
-  href: string;
+  /** Without an address the entity is shown as plain text. */
+  href?: string;
   name: string;
   internal?: boolean;
   className?: string;
@@ -93,6 +94,10 @@ export function CompanyEntityLink({
   children,
 }: CompanyEntityLinkProps) {
   const label = children ?? name;
+
+  if (!href) {
+    return <span className={className}>{label}</span>;
+  }
 
   if (internal) {
     return (

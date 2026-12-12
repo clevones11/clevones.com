@@ -12,13 +12,17 @@ import {
   heroGridOverlay,
   heroGridOverlayStyle,
 } from "@/lib/ui-classes";
+import { WhatsAppDiagnosticButton } from "@/components/ui/whatsapp-diagnostic-button";
+import { teamExperienceStatement } from "@/lib/constants/company";
 import { PAGE_HERO_ID } from "@/lib/constants/mobile-cta";
 import { getLocaleContent } from "@/lib/i18n/get-locale-content";
 import { cn } from "@/lib/utils";
 
 export async function HeroSection() {
-  const { pages } = await getLocaleContent();
+  const { locale, pages } = await getLocaleContent();
   const homeHero = pages.home.hero;
+  const experience = teamExperienceStatement(locale);
+
   return (
     <Section
       id={PAGE_HERO_ID}
@@ -47,7 +51,7 @@ export async function HeroSection() {
 
           <Divider variant="gold" accent className="mt-5 sm:mt-6" />
 
-          <Heading as="h1" level={1} tone="inverse" className="mt-6 sm:mt-8">
+          <Heading as="h1" level={1} tone="inverse" className="mt-6 sm:mt-8 sm:text-4xl lg:text-5xl">
             {homeHero.title}
           </Heading>
 
@@ -59,15 +63,19 @@ export async function HeroSection() {
             {homeHero.valueProposition}
           </p>
 
+          {experience ? (
+            <p className="mt-3 max-w-2xl text-sm text-gray-muted sm:text-base" data-testid="team-experience">
+              {experience}
+            </p>
+          ) : null}
+
           <CtaButtonGroup className="mt-8 sm:mt-10">
-            <ButtonLink
-              href={homeHero.primaryCta.href}
+            <WhatsAppDiagnosticButton
+              locale={locale}
+              label={homeHero.whatsappCta}
               variant="secondary"
               size="lg"
-              className={buttonFullMobile}
-            >
-              {homeHero.primaryCta.label}
-            </ButtonLink>
+            />
             <ButtonLink
               href={homeHero.secondaryCta.href}
               variant="outline"

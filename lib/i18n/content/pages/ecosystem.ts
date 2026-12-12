@@ -9,8 +9,9 @@ import type {
 
 export type EcosystemEntityContent = {
   name: string;
-  domain: string;
-  href: string;
+  /** Omitted while the entity has no live site: name and description only, no link. */
+  domain?: string;
+  href?: string;
   role: string;
   description: string;
   operational: boolean;
@@ -180,7 +181,7 @@ export const ecosystemPageContent = {
       title: "Specialized entities connect through the hub",
       description: "Each entity has a defined mandate. Coordination passes through CLEVONE SARL.",
       communication:
-        "Modules extend domain capacity — technology, business software, media and economic analysis, secure digital coordination, scientific knowledge, and certified education — around CLEVONE SARL.",
+        "Modules extend domain capacity — technology, business software, media and economic analysis, secure digital coordination, scientific knowledge, and education and training — around CLEVONE SARL.",
       rosterEyebrow: "Entity roster",
       rosterTitle: "Each entity, a defined mandate",
       rosterDescription: "Specialized platforms serve distinct functions — coordinated through governance, never substituting it.",
@@ -245,11 +246,9 @@ export const ecosystemPageContent = {
         },
         {
           name: "Btlearn",
-          domain: "btlearn.org",
-          href: "https://btlearn.org",
-          role: "Certified education",
+          role: "Education and training",
           description:
-            "Certified training in languages, IT, business, leadership, cloud, and professional skills — strengthening human and institutional capacity.",
+            "Education and training in languages, IT, business, leadership, cloud, and professional skills — strengthening human and institutional capacity.",
           operational: false,
         },
         {
@@ -416,7 +415,7 @@ export const ecosystemPageContent = {
       title: "Les entités spécialisées se connectent via le hub",
       description: "Chaque entité a un mandat défini. La coordination passe par CLEVONE SARL.",
       communication:
-        "Les lignes d'activité étendent les capacités — technologies, progiciel, médias, infrastructure numérique, savoir scientifique et éducation certifiante — autour de CLEVONE SARL.",
+        "Les lignes d'activité étendent les capacités — technologies, progiciel, médias, infrastructure numérique, savoir scientifique et formation — autour de CLEVONE SARL.",
       rosterEyebrow: "Registre des entités",
       rosterTitle: "Chaque ligne, un mandat défini",
       rosterDescription: "Des surfaces spécialisées servent des fonctions distinctes — sans affirmation juridique séparée, hormis CLEVONE SARL.",
@@ -481,11 +480,9 @@ export const ecosystemPageContent = {
         },
         {
           name: "Btlearn",
-          domain: "btlearn.org",
-          href: "https://btlearn.org",
-          role: "Formation certifiante",
+          role: "Formation",
           description:
-            "Formations certifiantes en langues, informatique, gestion, leadership, cloud et compétences professionnelles — renforçant les capacités humaines et institutionnelles.",
+            "Formation en langues, informatique, gestion, leadership, cloud et compétences professionnelles — renforçant les capacités humaines et institutionnelles.",
           operational: false,
         },
         {

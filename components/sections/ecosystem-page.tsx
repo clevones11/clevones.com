@@ -205,14 +205,16 @@ export async function EcosystemPageContent() {
                 <CardDescription className="mt-3">
                   {centralEntity.description}
                 </CardDescription>
-                <CompanyEntityLink
-                  href={centralEntity.href}
-                  name={centralEntity.name}
-                  internal={centralEntity.internal}
-                  className="mt-5 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted"
-                >
-                  {centralEntity.domain}
-                </CompanyEntityLink>
+                {centralEntity.href ? (
+                  <CompanyEntityLink
+                    href={centralEntity.href}
+                    name={centralEntity.name}
+                    internal={centralEntity.internal}
+                    className="mt-5 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted"
+                  >
+                    {centralEntity.domain}
+                  </CompanyEntityLink>
+                ) : null}
               </Card>
 
               <div className="grid gap-5 sm:grid-cols-2">
@@ -230,14 +232,16 @@ export async function EcosystemPageContent() {
                     <CardDescription className="mt-3">
                       {entity.description}
                     </CardDescription>
-                    <CompanyEntityLink
-                      href={entity.href}
-                      name={entity.name}
-                      internal={entity.internal}
-                      className="mt-5 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted"
-                    >
-                      {entity.domain}
-                    </CompanyEntityLink>
+                    {entity.href ? (
+                      <CompanyEntityLink
+                        href={entity.href}
+                        name={entity.name}
+                        internal={entity.internal}
+                        className="mt-5 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted"
+                      >
+                        {entity.domain}
+                      </CompanyEntityLink>
+                    ) : null}
                   </Card>
                 ))}
               </div>
@@ -263,14 +267,16 @@ export async function EcosystemPageContent() {
                 <CardDescription className="mt-3">
                   {operationalEntity.description}
                 </CardDescription>
-                <CompanyEntityLink
-                  href={operationalEntity.href}
-                  name={operationalEntity.name}
-                  internal={operationalEntity.internal}
-                  className="mt-5 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted"
-                >
-                  {operationalEntity.domain}
-                </CompanyEntityLink>
+                {operationalEntity.href ? (
+                  <CompanyEntityLink
+                    href={operationalEntity.href}
+                    name={operationalEntity.name}
+                    internal={operationalEntity.internal}
+                    className="mt-5 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted"
+                  >
+                    {operationalEntity.domain}
+                  </CompanyEntityLink>
+                ) : null}
               </Card>
               ) : null}
             </div>

@@ -5,12 +5,12 @@ import {
   clevonesIsNotLabels,
 } from "@/lib/constants/brand-positioning";
 import {
-  companyActivitiesEn,
-  companyActivitiesFr,
-  companyDefinitionEn,
-  companyDefinitionFr,
+  companyPromiseEn,
+  companyPromiseFr,
 } from "@/lib/constants/company";
 import { interventionDomains } from "@/lib/constants/corporate-purpose";
+import { expertiseStrengths } from "@/lib/i18n/content/pages/expertises";
+import type { SectionHeadingContent } from "@/lib/i18n/content/pages/types";
 import { insightsPageContent } from "@/lib/i18n/content/pages/insights";
 import {
   positionnementIs,
@@ -24,7 +24,7 @@ export type HomePageContent = {
     title: string;
     subtitle: string;
     valueProposition: string;
-    primaryCta: { label: string; href: string };
+    whatsappCta: string;
     secondaryCta: { label: string; href: string };
     benefits: readonly { title: string; description: string }[];
     proofs: {
@@ -102,27 +102,16 @@ export type HomePageContent = {
       name: string;
       role: string;
       description: string;
-      href: string;
+      /** Omitted while the entity has no live site: name and description only, no link. */
+      href?: string;
       operational: boolean;
       hidden?: boolean;
       internal?: boolean;
     }[];
     miningDisclaimer: string;
   };
-  featuredSolution: {
-    eyebrow: string;
-    name: string;
-    type: string;
-    positioning: string;
-    description: string;
-    capabilitiesLabel: string;
-    functions: readonly string[];
-    note: string;
-    href: string;
-    cta: string;
-    quoteHref?: string;
-    quoteCta?: string;
-  };
+  /** Heading of the three equal expertise cards (content: pages/expertises.ts). */
+  expertises: SectionHeadingContent;
   filters: {
     eyebrow: string;
     title: string;
@@ -222,10 +211,9 @@ const enEcosystemEntities = [
   },
   {
     name: "Btlearn",
-    role: "Certified education",
+    role: "Education and training",
     description:
-      "Btlearn provides certified training in languages, IT, business, leadership, cloud, AI, and professional skills — strengthening human and institutional capacity.",
-    href: "https://btlearn.org",
+      "Btlearn provides education and training in languages, IT, business, leadership, cloud, AI, and professional skills — strengthening human and institutional capacity.",
     operational: false,
   },
   {
@@ -284,10 +272,9 @@ const frEcosystemEntities = [
   },
   {
     name: "Btlearn",
-    role: "Formation certifiante",
+    role: "Formation",
     description:
-      "Btlearn propose des formations certifiantes en langues, informatique, affaires, leadership, cloud, IA et compétences professionnelles, renforçant les capacités humaines et institutionnelles.",
-    href: "https://btlearn.org",
+      "Btlearn propose de la formation en langues, informatique, affaires, leadership, cloud, IA et compétences professionnelles, renforçant les capacités humaines et institutionnelles.",
     operational: false,
   },
   {
@@ -306,38 +293,16 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
     hero: {
       eyebrow: "CLEVONE SARL",
       badge: "DRC & Africa",
-      title: "Building digital, commercial and institutional infrastructure for Africa.",
+      title: companyPromiseEn,
       subtitle:
-        `A Congolese multi-sector commercial company based in Kisangani: ${companyActivitiesEn}.`,
-      valueProposition:
-        "Featured product: CLEVONE DMS — sales, stock, invoicing and reporting in one system.",
-      primaryCta: { label: "Our solutions", href: "/solutions" },
+        "CLEVONE SARL builds your website, creates the application that fits the way you work, and trains and protects your team. Based in Kisangani, present on site.",
+      valueProposition: "Start with a free 30-minute diagnostic.",
+      whatsappCta: "Free diagnostic on WhatsApp",
       secondaryCta: {
-        label: "Contact us",
-        href: "/contact",
+        label: "Request a quote",
+        href: "/contact?intent=product",
       },
-      benefits: [
-        {
-          title: "Digital platforms",
-          description:
-            "Software and digital systems that help businesses and institutions run on reliable records.",
-        },
-        {
-          title: "Commercial infrastructure",
-          description:
-            "Business software, trade, distribution and logistics.",
-        },
-        {
-          title: "Governance and reporting",
-          description:
-            "Governance and reporting frameworks that institutions and funders can review.",
-        },
-        {
-          title: "Built in Africa",
-          description:
-            "A Congolese company, based in Kisangani, serving the DRC and Africa.",
-        },
-      ],
+      benefits: expertiseStrengths.en,
       proofs: {
         label: "Across the CLEVONES ecosystem",
         items: [
@@ -345,7 +310,7 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
           { name: "CLEVONET", detail: "Digital infrastructure" },
           { name: "CLEVODIA", detail: "Economic intelligence" },
           { name: "BICUNI", detail: "Scientific knowledge" },
-          { name: "Btlearn", detail: "Certified education" },
+          { name: "Btlearn", detail: "Education and training" },
         ],
       },
       trustLine: "Kisangani · Democratic Republic of the Congo",
@@ -477,33 +442,11 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
       entities: enEcosystemEntities,
       miningDisclaimer: clevoneMiningSeparationDisclaimer,
     },
-    featuredSolution: {
-      eyebrow: "Business software",
-      name: "CLEVONE DMS",
-      type: "Commercial software / Digital Management System",
-      positioning: "Digital Management System for modern businesses",
+    expertises: {
+      eyebrow: "Our expertise",
+      title: "Three areas of expertise, one promise: security",
       description:
-        "One system to track sales, stock, invoices and finances — with dashboards, controlled user access and cloud synchronization.",
-      capabilitiesLabel: "Capabilities",
-      functions: [
-        "Sales",
-        "Customers",
-        "Inventory",
-        "Suppliers",
-        "Expenses",
-        "Revenue",
-        "Invoices",
-        "Documents",
-        "Dashboards",
-        "Reports",
-        "Users & Permissions",
-        "Cloud Synchronization",
-      ],
-      note: "The functions listed describe the product scope and roadmap. Contact us to check availability for your organization.",
-      href: "/solutions/clevone-dms",
-      cta: "Explore CLEVONE DMS",
-      quoteHref: "/contact?intent=product",
-      quoteCta: "Request a quote",
+        "Websites, custom web applications and cybersecurity, delivered by one team. Start with a free 30-minute diagnostic.",
     },
     filters: {
       eyebrow: "Engagement criteria",
@@ -592,49 +535,23 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
     },
     meta: {
       title: "CLEVONES | Technology, Business & Digital Infrastructure",
-      description: companyDefinitionEn,
+      description: companyPromiseEn,
     },
   },
   fr: {
     hero: {
       eyebrow: "CLEVONE SARL",
       badge: "RDC et Afrique",
-      title:
-        "Construire les infrastructures numériques, commerciales et institutionnelles de l'Afrique.",
+      title: companyPromiseFr,
       subtitle:
-        `Société commerciale congolaise multisectorielle basée à Kisangani : ${companyActivitiesFr}.`,
-      valueProposition:
-        "Produit phare : CLEVONE DMS — ventes, stocks, facturation et rapports dans un seul système.",
-      primaryCta: {
-        label: "Nos solutions",
-        href: "/domaines",
-      },
+        "CLEVONE SARL réalise votre site web, crée l'application qui s'adapte à votre façon de travailler, puis forme et protège votre équipe. Une équipe basée à Kisangani, présente sur place.",
+      valueProposition: "Commencez par un diagnostic gratuit de 30 minutes.",
+      whatsappCta: "Diagnostic gratuit sur WhatsApp",
       secondaryCta: {
-        label: "Nous contacter",
-        href: "/collaboration",
+        label: "Demander un devis",
+        href: "/collaboration?intent=product",
       },
-      benefits: [
-        {
-          title: "Plateformes numériques",
-          description:
-            "Logiciels et systèmes numériques qui aident entreprises et institutions à travailler sur des données fiables.",
-        },
-        {
-          title: "Infrastructure commerciale",
-          description:
-            "Logiciels de gestion, commerce, distribution et logistique.",
-        },
-        {
-          title: "Gouvernance et reporting",
-          description:
-            "Des cadres de gouvernance et de reporting que les institutions et les financeurs peuvent examiner.",
-        },
-        {
-          title: "Ancrée en Afrique",
-          description:
-            "Une société congolaise, basée à Kisangani, au service de la RDC et de l'Afrique.",
-        },
-      ],
+      benefits: expertiseStrengths.fr,
       proofs: {
         label: "Au sein de l'écosystème CLEVONES",
         items: [
@@ -642,7 +559,7 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
           { name: "CLEVONET", detail: "Infrastructure numérique" },
           { name: "CLEVODIA", detail: "Intelligence économique" },
           { name: "BICUNI", detail: "Savoir scientifique" },
-          { name: "Btlearn", detail: "Formation certifiante" },
+          { name: "Btlearn", detail: "Formation" },
         ],
       },
       trustLine: "Kisangani · République Démocratique du Congo",
@@ -775,33 +692,11 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
       entities: frEcosystemEntities,
       miningDisclaimer: clevoneMiningSeparationDisclaimerFr,
     },
-    featuredSolution: {
-      eyebrow: "Progiciel",
-      name: "CLEVONE DMS",
-      type: "Progiciel de gestion numérique",
-      positioning: "Progiciel de gestion numérique pour les entreprises modernes",
+    expertises: {
+      eyebrow: "Nos expertises",
+      title: "Trois expertises, une promesse : la sécurité",
       description:
-        "Un seul système pour suivre ventes, stocks, factures et finances — avec tableaux de bord, accès utilisateurs contrôlés et synchronisation cloud.",
-      capabilitiesLabel: "Capacités",
-      functions: [
-        "Ventes",
-        "Clients",
-        "Stocks",
-        "Fournisseurs",
-        "Dépenses",
-        "Recettes",
-        "Factures",
-        "Documents",
-        "Tableaux de bord",
-        "Rapports",
-        "Utilisateurs et permissions",
-        "Synchronisation cloud",
-      ],
-      note: "Les fonctions présentées décrivent le périmètre du produit et sa feuille de route. Contactez-nous pour connaître sa disponibilité pour votre organisation.",
-      href: "/domaines/clevone-dms",
-      cta: "Découvrir CLEVONE DMS",
-      quoteHref: "/collaboration?intent=product",
-      quoteCta: "Demander un devis",
+        "Sites web, applications web sur mesure et cybersécurité, portés par une même équipe. Commencez par un diagnostic gratuit de 30 minutes.",
     },
     filters: {
       eyebrow: "Critères d'engagement",
@@ -918,7 +813,7 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
     },
     meta: {
       title: "CLEVONES | Technologie, Business & Infrastructure Numérique",
-      description: companyDefinitionFr,
+      description: companyPromiseFr,
     },
   },
 };

@@ -22,6 +22,15 @@ export type SolutionsPageContent = {
     steps: readonly TitledDescription[];
   };
   cta: CtaContent;
+  /** CLEVONE SchoolOps: in preparation, never presented as available. */
+  schoolOps: {
+    title: string;
+    audience: string;
+    status: string;
+    description: string;
+    href: string;
+    cta: string;
+  };
   featuredProduct: {
     eyebrow: string;
     name: string;
@@ -53,7 +62,7 @@ export const solutionsPageContent = {
       eyebrow: "Solutions",
       title: "Products and services for businesses and institutions.",
       subtitle:
-        "Software such as CLEVONE DMS, trade and distribution, logistics and advisory — within the fields set by our statutes.",
+        "Websites, custom web applications, cybersecurity, software such as CLEVONE DMS, trade, logistics and advisory — within the fields set by our statutes.",
       tagline: "One company. Nine fields of activity.",
     },
     introduction: {
@@ -104,6 +113,15 @@ export const solutionsPageContent = {
         { href: "/contact", label: "Present an initiative", variant: "outline" },
       ],
     },
+    schoolOps: {
+      title: "CLEVONE SchoolOps",
+      audience: "Private schools",
+      status: "In preparation — diagnostic and pilot programme for private schools",
+      description:
+        "Till, expenses and approvals for private schools. The software is not available yet: we offer a diagnostic, then a pilot programme.",
+      href: "/contact?intent=product&offer=schoolops",
+      cta: "Contact us",
+    },
     featuredProduct: {
       eyebrow: "Business software",
       name: "CLEVONE DMS",
@@ -129,7 +147,7 @@ export const solutionsPageContent = {
       note: "Capabilities describe the product scope and roadmap. Contact us to check availability for your organization.",
       href: "/solutions/clevone-dms",
       cta: "Explore CLEVONE DMS",
-      quoteHref: "/contact?intent=product",
+      quoteHref: "/contact?intent=product&offer=clevone-dms",
       quoteCta: "Request a quote",
     },
   },
@@ -143,7 +161,7 @@ export const solutionsPageContent = {
       eyebrow: "Solutions",
       title: "Des produits et services pour les entreprises et les institutions.",
       subtitle:
-        "Des logiciels comme CLEVONE DMS, du commerce et de la distribution, de la logistique et du conseil — dans les domaines fixés par nos statuts.",
+        "Sites web, applications web sur mesure, cybersécurité, des logiciels comme CLEVONE DMS, du commerce, de la logistique et du conseil — dans les domaines fixés par nos statuts.",
       tagline: "Une société. Neuf domaines d'activité.",
     },
     introduction: {
@@ -196,6 +214,15 @@ export const solutionsPageContent = {
         { href: "/collaboration", label: "Présenter une initiative", variant: "outline" },
       ],
     },
+    schoolOps: {
+      title: "CLEVONE SchoolOps",
+      audience: "Écoles privées",
+      status: "En préparation — diagnostic et programme pilote pour les écoles privées",
+      description:
+        "Caisse, dépenses et validations pour les écoles privées. Le logiciel n'est pas encore disponible : nous proposons un diagnostic, puis un programme pilote.",
+      href: "/collaboration?intent=product&offer=schoolops",
+      cta: "Nous contacter",
+    },
     featuredProduct: {
       eyebrow: "Progiciel",
       name: "CLEVONE DMS",
@@ -221,7 +248,7 @@ export const solutionsPageContent = {
       note: "Les fonctions présentées décrivent le périmètre du produit et sa feuille de route. Contactez-nous pour connaître sa disponibilité pour votre organisation.",
       href: "/domaines/clevone-dms",
       cta: "Découvrir CLEVONE DMS",
-      quoteHref: "/collaboration?intent=product",
+      quoteHref: "/collaboration?intent=product&offer=clevone-dms",
       quoteCta: "Demander un devis",
     },
   },

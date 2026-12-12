@@ -51,14 +51,16 @@ export async function EcosystemPreviewSection() {
                 {entity.role}
               </p>
               <CardDescription className="mt-3">{entity.description}</CardDescription>
-              <CompanyEntityLink
-                href={entity.href}
-                name={entity.name}
-                internal={entity.internal}
-                className="mt-5 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted"
-              >
-                {entity.href.replace(/^https?:\/\//, "")}
-              </CompanyEntityLink>
+              {entity.href ? (
+                <CompanyEntityLink
+                  href={entity.href}
+                  name={entity.name}
+                  internal={entity.internal}
+                  className="mt-5 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted"
+                >
+                  {entity.href.replace(/^https?:\/\//, "")}
+                </CompanyEntityLink>
+              ) : null}
             </Card>
           ))}
         </div>

@@ -6,7 +6,7 @@ import { auditActions, writeAuditLog } from "@/lib/admin/audit";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminRoutes } from "@/lib/auth/routes";
-import { contactStatusLabels } from "@/lib/contact/admin";
+import { contactOfferLabel, contactStatusLabels } from "@/lib/contact/admin";
 import { prisma } from "@/lib/db/prisma";
 import { createPageMetadata } from "@/lib/metadata";
 
@@ -42,7 +42,10 @@ export default async function AdminContactPage({ params }: { params: Promise<{ i
     ["Contact", row.contactPerson],
     ["E-mail", row.professionalEmail],
     ["Téléphone", row.phone ?? "—"],
-    ...Object.entries((row.details ?? {}) as Record<string, unknown>),
+    ...Object.entries((row.details ?? {}) as Record<string, unknown>).map(
+      ([key, value]): [string, unknown] =>
+        key === "product" ? ["Offre concernée", contactOfferLabel(value)] : [key, value],
+    ),
   ];
 
   return (

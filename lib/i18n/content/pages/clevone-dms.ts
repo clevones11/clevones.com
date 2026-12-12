@@ -115,7 +115,7 @@ export const clevoneDmsPageContent = {
       description:
         "Ask about availability for your organization or request a quote.",
       actions: [
-        { href: "/contact?intent=product", label: "Request a quote" },
+        { href: "/contact?intent=product&offer=clevone-dms", label: "Request a quote" },
         { href: "/solutions", label: "All solutions", variant: "outline" },
       ],
     },
@@ -176,7 +176,7 @@ export const clevoneDmsPageContent = {
       description:
         "Demandez sa disponibilité pour votre organisation ou un devis.",
       actions: [
-        { href: "/collaboration?intent=product", label: "Demander un devis" },
+        { href: "/collaboration?intent=product&offer=clevone-dms", label: "Demander un devis" },
         { href: "/domaines", label: "Toutes les solutions", variant: "outline" },
       ],
     },

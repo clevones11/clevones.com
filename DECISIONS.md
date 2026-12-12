@@ -64,3 +64,12 @@ Décisions datées. Ne pas y coller de secrets.
 - **Champs permanents** : `owner = human` et `requiresHuman = true` restent.
 - **Hors périmètre** : activation timer/cron sur la VM production, redémarrage PostgreSQL/PM2/Nginx, restauration vers `clevones_prod`, suppression des dumps T004/T005, merge `main`, déploiement, T014/T015.
 - **Conséquences** : T011 peut passer `À_FAIRE` → `PRÊTE` → `EN_COURS` → `EN_CONTRÔLE` si les contrôles hors production passent. L’activation réelle du timer exige une **nouvelle** autorisation.
+
+## 2026-12-12 — Positionnement public : trois expertises, une promesse de sécurité
+
+- **Décision** : la direction retient une promesse unique, la sécurité. FR : « Des sites et des applications web sécurisés dès la conception, et une équipe qui protège votre entreprise contre les cyberattaques. » EN : « Websites and web applications secure by design, and a team that protects your business against cyberattacks. »
+- **Trois expertises à égalité** : sites web (sécurisés, hébergés, maintenus, support sur place) ; applications web sur mesure ; cybersécurité (porte d'entrée : atelier de sensibilisation aux arnaques et attaques par IA). CLEVONE DMS et CLEVONE SchoolOps (en préparation, jamais présenté comme disponible) passent au second rang.
+- **Démarche et canal** : diagnostic gratuit de 30 minutes, devis en dollars ou en francs congolais, réalisation avec points réguliers, formation puis suivi mensuel ; WhatsApp est le canal principal ; paiement en deux fois (50 % / 50 %).
+- **Non publié** : prix, certifications, références clients, noms de l'équipe, ancienneté antérieure à l'immatriculation du 17/08/2026. `TEAM_EXPERIENCE` et `TEAM_USES_OWN_APPS` (`lib/constants/company.ts`) restent désactivés jusqu'à validation.
+- **Cadre ANCY** : contexte cité avec ses sources ; les sept textes sont présentés comme des projets. CLEVONE n'est jamais dite agréée ou conforme, et aucune obligation n'est attribuée aux clients.
+- **Preuve** : instruction du propriétaire, « MASTER PROMPT 1 », session du 2026-12-12 ; tâche T096. Remplace la consigne des offres du 2026-12-10.

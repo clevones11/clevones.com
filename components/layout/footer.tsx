@@ -58,7 +58,7 @@ export function Footer({ reserveMobileCtaSpace = false }: FooterProps) {
               {shell.footerNavigation}
             </p>
             <ul className="mt-4 space-y-2.5">
-              {navigation.main.map((item) => (
+              {navigation.main.flatMap((item) => item.children ?? [item]).map((item) => (
                 <li key={item.pageKey ?? item.href}>
                   <Link
                     href={item.href}
@@ -79,12 +79,12 @@ export function Footer({ reserveMobileCtaSpace = false }: FooterProps) {
               {pages.ecosystem.modules.entities
                 .filter((item) => !item.central && !item.hidden)
                 .map((item) => (
-                <li key={item.href}>
+                <li key={item.name}>
                   <CompanyEntityLink
                     href={item.href}
                     name={item.name}
                     internal={item.internal}
-                    className="group inline-flex max-w-full flex-col text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
+                    className={`${item.href ? "group " : ""}inline-flex max-w-full flex-col text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40`}
                   >
                     <span className="text-gray-muted transition-colors group-hover:text-foreground">
                       {item.name}
@@ -97,11 +97,13 @@ export function Footer({ reserveMobileCtaSpace = false }: FooterProps) {
                     <span className="text-xs text-navy-muted transition-colors group-hover:text-gold-muted">
                       {item.role}
                     </span>
-                    <span
-                      className={`text-xs text-navy-muted/80 transition-colors group-hover:text-gold-muted/80 ${breakUrl}`}
-                    >
-                      {item.domain}
-                    </span>
+                    {item.domain ? (
+                      <span
+                        className={`text-xs text-navy-muted/80 transition-colors group-hover:text-gold-muted/80 ${breakUrl}`}
+                      >
+                        {item.domain}
+                      </span>
+                    ) : null}
                   </CompanyEntityLink>
                 </li>
               ))}

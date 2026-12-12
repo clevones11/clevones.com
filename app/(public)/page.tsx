@@ -1,4 +1,5 @@
-import { FeaturedDmsHomeSection } from "@/components/sections/featured-dms";
+import { AppliedSecuritySection } from "@/components/sections/applied-security";
+import { ExpertiseCardsSection } from "@/components/sections/expertise-cards";
 import { FinalCtaSection } from "@/components/sections/final-cta";
 import { HeroSection } from "@/components/sections/hero";
 import { StructuralProblemSection } from "@/components/sections/structural-problem";
@@ -8,13 +9,14 @@ export const metadata = createHomeMetadata();
 
 /**
  * CEOS Home — entry (Sprint 001).
- * Hero (CLEVONE SARL) → CLEVONE DMS → Challenge teaser → Contact CTA.
+ * Hero (security promise) → three areas of expertise → what we apply ourselves → Challenge teaser → Contact CTA.
  */
 export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <FeaturedDmsHomeSection />
+      <ExpertiseCardsSection />
+      <AppliedSecuritySection tone="default" />
       <StructuralProblemSection />
       <FinalCtaSection />
     </>

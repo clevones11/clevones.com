@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { NavDropdown } from "@/components/layout/nav-dropdown";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import {
@@ -20,8 +21,7 @@ import { cn } from "@/lib/utils";
 
 function isActiveNavItem(pathname: string, item: LocalizedNavItem) {
   if (item.pageKey) {
-    // CLEVONE DMS (/domaines/clevone-dms, /solutions/clevone-dms) has its own
-    // entry, so it highlights CLEVONE DMS rather than Solutions.
+    // Pages with their own key (expertises, CLEVONE DMS) do not highlight Solutions.
     return findPageKeyByPath(pathname) === item.pageKey;
   }
 
@@ -38,13 +38,9 @@ export function Header() {
   const { shell } = getContent(locale);
   const navigation = getNavigation(locale);
   const [isOpen, setIsOpen] = useState(false);
-  const [isMoreOpen, setIsMoreOpen] = useState(false);
   const firstMobileLinkRef = useRef<HTMLAnchorElement>(null);
-  const moreRef = useRef<HTMLDivElement>(null);
 
-  const secondaryActive = navigation.secondary.some((item) =>
-    isActiveNavItem(pathname, item),
-  );
+  const isActive = (item: LocalizedNavItem) => isActiveNavItem(pathname, item);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "";
@@ -57,36 +53,18 @@ export function Header() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsOpen(false);
-        setIsMoreOpen(false);
       }
     }
 
     if (isOpen) {
       window.addEventListener("keydown", handleKeyDown);
       firstMobileLinkRef.current?.focus();
-    } else if (isMoreOpen) {
-      window.addEventListener("keydown", handleKeyDown);
     }
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, isMoreOpen]);
-
-  useEffect(() => {
-    function handlePointerDown(event: MouseEvent) {
-      if (
-        isMoreOpen &&
-        moreRef.current &&
-        !moreRef.current.contains(event.target as Node)
-      ) {
-        setIsMoreOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handlePointerDown);
-    return () => document.removeEventListener("mousedown", handlePointerDown);
-  }, [isMoreOpen]);
+  }, [isOpen]);
 
   function closeMenu() {
     setIsOpen(false);
@@ -104,79 +82,40 @@ export function Header() {
           className="hidden items-center gap-x-2.5 text-[13px] lg:gap-x-3 xl:gap-x-4 lg:flex xl:text-sm"
           aria-label={shell.primaryNavigationLabel}
         >
-          {navigation.main.map((item) => (
-            <Link
-              key={item.pageKey ?? item.href}
-              href={item.href}
-              aria-current={isActiveNavItem(pathname, item) ? "page" : undefined}
-              className={cn(
-                "text-sm font-medium transition-colors focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40",
-                isActiveNavItem(pathname, item)
-                  ? "text-foreground"
-                  : "text-gray-muted hover:text-foreground focus-visible:text-foreground",
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
-          {navigation.secondary.length > 0 ? (
-            <div className="relative" ref={moreRef}>
-              <button
-                type="button"
+          {navigation.main.map((item) =>
+            item.children ? (
+              <NavDropdown
+                key={item.href}
+                id="desktop-expertises-menu"
+                label={item.label}
+                menuLabel={item.label}
+                items={item.children}
+                isActive={isActive}
+              />
+            ) : (
+              <Link
+                key={item.pageKey ?? item.href}
+                href={item.href}
+                aria-current={isActive(item) ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-center gap-1 text-sm font-medium transition-colors focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40",
-                  secondaryActive || isMoreOpen
+                  "text-sm font-medium transition-colors focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40",
+                  isActive(item)
                     ? "text-foreground"
-                    : "text-gray-muted hover:text-foreground",
+                    : "text-gray-muted hover:text-foreground focus-visible:text-foreground",
                 )}
-                aria-expanded={isMoreOpen}
-                aria-haspopup="true"
-                aria-controls="desktop-more-menu"
-                onClick={() => setIsMoreOpen((prev) => !prev)}
               >
-                {shell.footerSecondary}
-                <svg
-                  className="h-3.5 w-3.5 opacity-70"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-              {isMoreOpen ? (
-                <div
-                  id="desktop-more-menu"
-                  role="menu"
-                  aria-label={shell.secondaryNavigationLabel}
-                  className="absolute top-full left-0 z-50 mt-2 min-w-[12rem] rounded-sm border border-border-subtle/60 bg-surface-elevated py-2 shadow-lg"
-                >
-                  {navigation.secondary.map((item) => (
-                    <Link
-                      key={item.pageKey ?? item.href}
-                      role="menuitem"
-                      href={item.href}
-                      aria-current={
-                        isActiveNavItem(pathname, item) ? "page" : undefined
-                      }
-                      className={cn(
-                        "block px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold/40",
-                        isActiveNavItem(pathname, item)
-                          ? "bg-foreground/5 text-foreground"
-                          : "text-gray-muted hover:bg-foreground/5 hover:text-foreground",
-                      )}
-                      onClick={() => setIsMoreOpen(false)}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+                {item.label}
+              </Link>
+            ),
+          )}
+          {navigation.secondary.length > 0 ? (
+            <NavDropdown
+              id="desktop-more-menu"
+              label={shell.footerSecondary}
+              menuLabel={shell.secondaryNavigationLabel}
+              items={navigation.secondary}
+              isActive={isActive}
+            />
           ) : null}
         </nav>
 
@@ -254,23 +193,34 @@ export function Header() {
       >
         <Container className="flex flex-col gap-1 py-4 pb-6">
           <nav aria-label={shell.mobileNavigationLabel}>
-            {navigation.main.map((item, index) => (
-              <Link
-                key={item.pageKey ?? item.href}
-                ref={index === 0 ? firstMobileLinkRef : undefined}
-                href={item.href}
-                aria-current={isActiveNavItem(pathname, item) ? "page" : undefined}
-                className={cn(
-                  "touch-target flex items-center rounded-sm px-3 py-3 text-base font-medium transition-colors hover:bg-foreground/5 focus-visible:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40",
-                  isActiveNavItem(pathname, item)
-                    ? "bg-foreground/5 text-foreground"
-                    : "text-gray-muted hover:text-foreground focus-visible:text-foreground",
-                )}
-                onClick={closeMenu}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navigation.main.map((item, index) => {
+              const renderLink = (entry: LocalizedNavItem, nested = false) => (
+                <Link
+                  key={entry.pageKey ?? entry.href}
+                  ref={index === 0 ? firstMobileLinkRef : undefined}
+                  href={entry.href}
+                  aria-current={isActive(entry) ? "page" : undefined}
+                  className={cn(
+                    "touch-target flex items-center rounded-sm px-3 py-3 text-base font-medium transition-colors hover:bg-foreground/5 focus-visible:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40",
+                    nested && "pl-6",
+                    isActive(entry)
+                      ? "bg-foreground/5 text-foreground"
+                      : "text-gray-muted hover:text-foreground focus-visible:text-foreground",
+                  )}
+                  onClick={closeMenu}
+                >
+                  {entry.label}
+                </Link>
+              );
+              return item.children ? (
+                <div key={item.href} role="group" aria-label={item.label}>
+                  <p className="px-3 py-3 text-base font-medium text-foreground">{item.label}</p>
+                  {item.children.map((child) => renderLink(child, true))}
+                </div>
+              ) : (
+                renderLink(item)
+              );
+            })}
           </nav>
           {navigation.secondary.length > 0 ? (
             <nav

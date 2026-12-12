@@ -1,12 +1,13 @@
 import Link from "next/link";
 
 import {
+  contactOfferLabel,
   contactStatuses,
   contactStatusLabels,
   contactWhere,
   parseContactFilters,
 } from "@/lib/contact/admin";
-import { contactIntents } from "@/lib/constants/contact-form-options";
+import { contactIntents, productOptions } from "@/lib/constants/contact-form-options";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminRoutes } from "@/lib/auth/routes";
 import { prisma } from "@/lib/db/prisma";
@@ -39,12 +40,12 @@ export default async function AdminContactsPage({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      select: { id: true, createdAt: true, intent: true, status: true, locale: true, organizationName: true, contactPerson: true },
+      select: { id: true, createdAt: true, intent: true, status: true, locale: true, organizationName: true, contactPerson: true, details: true },
     }),
     prisma.contactSubmission.count({ where }),
   ]);
   const query = (target: number) =>
-    `${adminRoutes.contacts}?${new URLSearchParams({ ...(filters.intent ? { intent: filters.intent } : {}), ...(filters.status ? { status: filters.status } : {}), page: String(target) })}`;
+    `${adminRoutes.contacts}?${new URLSearchParams({ ...(filters.intent ? { intent: filters.intent } : {}), ...(filters.status ? { status: filters.status } : {}), ...(filters.offer ? { offer: filters.offer } : {}), page: String(target) })}`;
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-10 sm:px-6">
@@ -70,6 +71,14 @@ export default async function AdminContactsPage({
             </option>
           ))}
         </select>
+        <select name="offer" aria-label="Offre" defaultValue={filters.offer ?? ""} className={field}>
+          <option value="">Toutes les offres</option>
+          {productOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
         <button type="submit" className={button}>
           Filtrer
         </button>
@@ -78,6 +87,7 @@ export default async function AdminContactsPage({
       <form method="post" action="/api/admin/contacts/export">
         <input type="hidden" name="intent" value={filters.intent ?? ""} />
         <input type="hidden" name="status" value={filters.status ?? ""} />
+        <input type="hidden" name="offer" value={filters.offer ?? ""} />
         <button type="submit" className={button}>
           Exporter en CSV
         </button>
@@ -88,7 +98,12 @@ export default async function AdminContactsPage({
           <p className="text-sm text-gray-muted">Aucune demande.</p>
         ) : (
           <ul className="divide-y divide-border-subtle">
-            {rows.map((row) => (
+            {rows.map((row) => {
+              const offer =
+                row.details && typeof row.details === "object" && !Array.isArray(row.details)
+                  ? contactOfferLabel((row.details as Record<string, unknown>).product)
+                  : null;
+              return (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
                   <p className="text-sm text-white">
@@ -98,12 +113,14 @@ export default async function AdminContactsPage({
                     <span className="text-xs text-gray-muted">{row.contactPerson}</span>
                   </p>
                   <p className="text-xs text-gray-muted">
-                    {row.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC · {row.intent} · {row.locale}
+                    {row.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC · {row.intent}
+                    {offer ? ` · ${offer}` : ""} · {row.locale}
                   </p>
                 </div>
                 <span className="text-xs text-gold-muted">{contactStatusLabels[row.status]}</span>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>

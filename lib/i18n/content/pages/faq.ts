@@ -22,7 +22,7 @@ export const faqPageContent = {
       },
       {
         question: "Does CLEVONE sell products and services?",
-        answer: "Yes. Its corporate purpose covers developing, selling and operating software and digital services, as well as general trade, distribution and import-export. The main activity declared to the RCCM is retail trade. CLEVONE DMS is its featured software product.",
+        answer: "Yes. Its corporate purpose covers developing, selling and operating software and digital services, as well as general trade, distribution and import-export. The main activity declared to the RCCM is retail trade. On the digital side, its three areas of expertise are websites, custom web applications and cybersecurity; CLEVONE DMS is its management software.",
       },
       {
         question: "What is the corporate purpose (objet social)?",
@@ -69,7 +69,7 @@ export const faqPageContent = {
       },
       {
         question: "CLEVONE vend-elle des produits et services ?",
-        answer: "Oui. Son objet social couvre le développement, la vente et l'exploitation de logiciels et services numériques, ainsi que le commerce général, la distribution et l'import-export. L'activité principale déclarée au RCCM est le commerce de détail. CLEVONE DMS est son logiciel phare.",
+        answer: "Oui. Son objet social couvre le développement, la vente et l'exploitation de logiciels et services numériques, ainsi que le commerce général, la distribution et l'import-export. L'activité principale déclarée au RCCM est le commerce de détail. Côté numérique, ses trois expertises sont les sites web, les applications web sur mesure et la cybersécurité ; CLEVONE DMS est son logiciel de gestion.",
       },
       {
         question: "Quel est l'objet social ?",

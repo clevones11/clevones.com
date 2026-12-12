@@ -71,14 +71,16 @@ function EntityCard({
         {entity.role}
       </p>
       <CardDescription className="mt-3">{entity.description}</CardDescription>
-      <CompanyEntityLink
-        href={entity.href}
-        name={entity.name}
-        internal={entity.internal}
-        className="mt-4 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
-      >
-        {entity.domain}
-      </CompanyEntityLink>
+      {entity.href ? (
+        <CompanyEntityLink
+          href={entity.href}
+          name={entity.name}
+          internal={entity.internal}
+          className="mt-4 inline-block text-xs font-medium tracking-wide text-navy-muted transition-colors hover:text-gold-muted focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
+        >
+          {entity.domain}
+        </CompanyEntityLink>
+      ) : null}
     </Card>
   );
 }
