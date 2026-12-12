@@ -82,7 +82,7 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
 ## Risques
 
-- conflit de registre attendu avec la PR #24 (T095), qui modifie aussi `backlog.json`, `BACKLOG.md` et `TASK_REPORT.md`
+- aucun conflit restant : `origin/main` (PR #24, T095) fusionné dans la branche
 
 ## Blocage
 
