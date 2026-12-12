@@ -5,8 +5,26 @@ import { hashPassword } from "@/lib/auth/password";
 import { normalizeEmail, normalizePersonName } from "@/lib/auth/normalize";
 import { evaluatePasswordStrength } from "@/lib/validation/password-policy";
 import { prisma } from "@/lib/db/prisma";
+import { isStaffRole, type AccountType, type StaffRole } from "@/lib/workspace/roles";
 
-export type ManagedUserRole = "USER" | "ADMIN";
+/** What an administrator can create: a client, an administrator or a team account. */
+export const managedAccountKinds = ["USER", "ADMIN", "STAFF_MEMBER", "STAFF_MANAGER"] as const;
+export type ManagedAccountKind = (typeof managedAccountKinds)[number];
+
+/** Team accounts keep the lowest console role: they never enter /admin. */
+export function accountFieldsFor(kind: ManagedAccountKind) {
+  return isStaffRole(kind)
+    ? ({ role: "USER", accountType: "STAFF", staffRole: kind } as const)
+    : ({ role: kind, accountType: kind === "ADMIN" ? "STAFF" : "EXTERNAL", staffRole: null } as const);
+}
+
+/**
+ * STAFF_MANAGER opens every report: only a SUPER_ADMIN grants or removes it,
+ * so a technical administrator cannot give themself that access.
+ */
+export function canAssignStaffRole(actorRole: UserRole, current: StaffRole | null, next: StaffRole | null): boolean {
+  return actorRole === "SUPER_ADMIN" || (current !== "STAFF_MANAGER" && next !== "STAFF_MANAGER");
+}
 
 export class ManagedUserError extends Error {
   constructor(
@@ -16,6 +34,7 @@ export class ManagedUserError extends Error {
       | "EMAIL_TAKEN"
       | "NOT_FOUND"
       | "FORBIDDEN_TARGET"
+      | "FORBIDDEN_ROLE"
       | "ALREADY_DISABLED",
   ) {
     super(message);
@@ -48,7 +67,7 @@ export const createManagedUserSchema = z
     firstName: personNameSchema,
     lastName: personNameSchema,
     password: z.string({ error: "Le mot de passe est requis." }),
-    role: z.enum(["USER", "ADMIN"]),
+    role: z.enum(managedAccountKinds),
   })
   .superRefine((data, context) => {
     const issues = evaluatePasswordStrength(data.password, {
@@ -73,6 +92,8 @@ export type ManagedUserSummary = {
   firstName: string;
   lastName: string;
   role: UserRole;
+  accountType: AccountType;
+  staffRole: StaffRole | null;
   status: UserStatus;
   mfaEnabled: boolean;
   createdAt: Date;
@@ -88,6 +109,8 @@ export async function listManagedUsers(): Promise<ManagedUserSummary[]> {
       firstName: true,
       lastName: true,
       role: true,
+      accountType: true,
+      staffRole: true,
       status: true,
       mfaEnabled: true,
       createdAt: true,
@@ -97,8 +120,13 @@ export async function listManagedUsers(): Promise<ManagedUserSummary[]> {
 }
 
 export async function createManagedUser(
+  actorRole: UserRole,
   input: CreateManagedUserInput,
 ): Promise<ManagedUserSummary> {
+  // Here, not in the callers: the form and the API share the rule.
+  if (!canAssignStaffRole(actorRole, null, accountFieldsFor(input.role).staffRole)) {
+    throw new ManagedUserError("Seul un SUPER_ADMIN peut créer un compte STAFF_MANAGER.", "FORBIDDEN_ROLE");
+  }
   const passwordHash = await hashPassword(input.password);
   try {
     return await prisma.user.create({
@@ -107,7 +135,7 @@ export async function createManagedUser(
         firstName: input.firstName,
         lastName: input.lastName,
         passwordHash,
-        role: input.role,
+        ...accountFieldsFor(input.role),
         status: "ACTIVE",
         mfaEnabled: false,
       },
@@ -117,6 +145,8 @@ export async function createManagedUser(
         firstName: true,
         lastName: true,
         role: true,
+        accountType: true,
+        staffRole: true,
         status: true,
         mfaEnabled: true,
         createdAt: true,
@@ -145,6 +175,8 @@ export async function disableManagedUser(userId: string): Promise<ManagedUserSum
       firstName: true,
       lastName: true,
       role: true,
+      accountType: true,
+      staffRole: true,
       status: true,
       mfaEnabled: true,
       createdAt: true,
@@ -174,10 +206,42 @@ export async function disableManagedUser(userId: string): Promise<ManagedUserSum
       firstName: true,
       lastName: true,
       role: true,
+      accountType: true,
+      staffRole: true,
       status: true,
       mfaEnabled: true,
       createdAt: true,
       lastLoginAt: true,
     },
   });
+}
+
+/** Grants, changes or removes the workspace role of an existing team account. */
+export async function setStaffRole(
+  actorRole: UserRole,
+  userId: string,
+  next: StaffRole | null,
+): Promise<{ id: string; previous: StaffRole | null }> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, accountType: true, staffRole: true },
+  });
+  if (!user) {
+    throw new ManagedUserError("Utilisateur introuvable.", "NOT_FOUND");
+  }
+  if (user.accountType !== "STAFF") {
+    throw new ManagedUserError("Un compte client ne peut pas recevoir de rôle d'équipe.", "FORBIDDEN_TARGET");
+  }
+  if (!canAssignStaffRole(actorRole, user.staffRole, next)) {
+    throw new ManagedUserError("Seul un SUPER_ADMIN attribue ou retire le rôle STAFF_MANAGER.", "FORBIDDEN_ROLE");
+  }
+  // The previous role is part of the condition: a concurrent change is not overwritten.
+  const updated = await prisma.user.updateMany({
+    where: { id: userId, staffRole: user.staffRole },
+    data: { staffRole: next },
+  });
+  if (updated.count !== 1) {
+    throw new ManagedUserError("Le rôle vient d'être modifié. Rechargez la page.", "FORBIDDEN_TARGET");
+  }
+  return { id: user.id, previous: user.staffRole };
 }

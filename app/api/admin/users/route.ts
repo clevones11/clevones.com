@@ -28,6 +28,8 @@ export async function GET() {
       firstName: user.firstName,
       lastName: user.lastName,
       role: user.role,
+      accountType: user.accountType,
+      staffRole: user.staffRole,
       status: user.status,
       mfaEnabled: user.mfaEnabled,
       createdAt: user.createdAt.toISOString(),
@@ -64,14 +66,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const user = await createManagedUser(parsed.data);
+    const user = await createManagedUser(actor.role, parsed.data);
     const ctx = await getRequestAuditContext();
     await writeAuditLog({
       actorId: actor.id,
       action: auditActions.USER_CREATED,
       entityType: "User",
       entityId: user.id,
-      metadata: { email: user.email, role: user.role, status: user.status },
+      metadata: { email: user.email, role: user.role, staffRole: user.staffRole ?? "none", status: user.status },
       ...ctx,
     });
     return NextResponse.json({
@@ -82,7 +84,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     if (error instanceof ManagedUserError) {
-      const status = error.code === "EMAIL_TAKEN" ? 409 : 400;
+      const status = error.code === "EMAIL_TAKEN" ? 409 : error.code === "FORBIDDEN_ROLE" ? 403 : 400;
       return NextResponse.json({ error: error.message }, { status });
     }
     return NextResponse.json({ error: "Création impossible." }, { status: 500 });

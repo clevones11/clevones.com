@@ -73,3 +73,11 @@ Décisions datées. Ne pas y coller de secrets.
 - **Non publié** : prix, certifications, références clients, noms de l'équipe, ancienneté antérieure à l'immatriculation du 17/08/2026. `TEAM_EXPERIENCE` et `TEAM_USES_OWN_APPS` (`lib/constants/company.ts`) restent désactivés jusqu'à validation.
 - **Cadre ANCY** : contexte cité avec ses sources ; les sept textes sont présentés comme des projets. CLEVONE n'est jamais dite agréée ou conforme, et aucune obligation n'est attribuée aux clients.
 - **Preuve** : instruction du propriétaire, « MASTER PROMPT 1 », session du 2026-12-12 ; tâche T096. Remplace la consigne des offres du 2026-12-10.
+
+## 2026-12-12 — Workspace phase 1 : espace Équipe et rapports d'activité
+
+- **Décision** : W1 retenue par défaut, l'espace Équipe vit sur `workspace.clevones.com` (`WORKSPACE_HOST`). Les rapports d'activité y remplacent WhatsApp, le papier et la colonne « Réalisé » du plan commercial.
+- **Accès** : comptes créés par un administrateur, MFA obligatoire dès la première connexion. Un administrateur technique ne lit pas les rapports, sauf s'il est aussi `STAFF_MANAGER`.
+- **Choix d'implémentation, à confirmer par le propriétaire** : seul un `SUPER_ADMIN` attribue `STAFF_MANAGER` ; un manager ne rédige pas de rapport ; une semaine est complète avec un rapport de semaine ou cinq rapports du jour ; un chiffre du rapport de semaine remplace la somme des jours ; la direction voit aussi les brouillons.
+- **Non décidé** : durée de conservation, objectifs initiaux, premiers comptes, date d'ouverture. `TEAM_USES_OWN_APPS` reste désactivé jusqu'à l'usage réel en production.
+- **Preuve** : instruction du propriétaire, « MASTER PROMPT 2 », session du 2026-12-12 ; tâche T097.

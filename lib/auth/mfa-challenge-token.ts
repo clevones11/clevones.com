@@ -21,6 +21,18 @@ export const PORTAL_LOGIN_TOKEN = {
   ttlSeconds: MFA_CHALLENGE_TTL_SECONDS,
 } as const;
 
+/** Team workspace: second step, and forced enrollment at the first login. */
+export const WORKSPACE_LOGIN_TOKEN = {
+  purpose: "workspace_mfa_challenge",
+  audience: "clevones-workspace-mfa",
+  ttlSeconds: MFA_CHALLENGE_TTL_SECONDS,
+} as const;
+export const WORKSPACE_ENROLL_TOKEN = {
+  purpose: "workspace_mfa_enroll",
+  audience: "clevones-workspace-mfa",
+  ttlSeconds: MFA_ENROLLMENT_TTL_SECONDS,
+} as const;
+
 export type MfaChallengeTokenOptions = {
   purpose: string;
   audience: string;

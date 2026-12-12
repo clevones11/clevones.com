@@ -111,6 +111,7 @@ export async function loginPortalUser(
         passwordHash: true,
         role: true,
         status: true,
+        accountType: true,
         mfaEnabled: true,
       },
     });

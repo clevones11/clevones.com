@@ -7,6 +7,8 @@ import {
   authCookieName,
   PORTAL_MFA_CHALLENGE_COOKIE,
   readAuthCookie,
+  STAFF_MFA_CHALLENGE_COOKIE,
+  STAFF_MFA_ENROLL_COOKIE,
   secureCookieBase,
 } from "@/lib/auth/cookie-names";
 import { createMfaChallengeRecord, type MfaChallengePurpose } from "@/lib/auth/mfa-challenge-store";
@@ -15,6 +17,8 @@ import {
   createMfaChallengeToken,
   PORTAL_LOGIN_TOKEN,
   verifyMfaChallengeToken,
+  WORKSPACE_ENROLL_TOKEN,
+  WORKSPACE_LOGIN_TOKEN,
   type MfaChallengeTokenOptions,
 } from "@/lib/auth/mfa-challenge-token";
 import { findUsableMfaChallenge } from "@/lib/auth/mfa-consume";
@@ -40,6 +44,18 @@ export const PORTAL_LOGIN_FLOW: MfaFlow = {
   cookie: PORTAL_MFA_CHALLENGE_COOKIE,
   purpose: "portal-login",
   token: PORTAL_LOGIN_TOKEN,
+};
+
+export const WORKSPACE_LOGIN_FLOW: MfaFlow = {
+  cookie: STAFF_MFA_CHALLENGE_COOKIE,
+  purpose: "workspace-login",
+  token: WORKSPACE_LOGIN_TOKEN,
+};
+
+export const WORKSPACE_ENROLL_FLOW: MfaFlow = {
+  cookie: STAFF_MFA_ENROLL_COOKIE,
+  purpose: "workspace-enroll",
+  token: WORKSPACE_ENROLL_TOKEN,
 };
 
 export async function issueMfaFlow(flow: MfaFlow, userId: string, callbackUrl: string) {

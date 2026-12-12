@@ -69,6 +69,7 @@ export type ShellContent = {
   allRightsReserved: string;
   footerNavigation: string;
   footerEcosystem: string;
+  teamWorkspace: string;
   /** Footer column for Sign-in / Portal (D1: Access, not Platform). */
   footerAccess: string;
   /** Shown when no live authentication or client portal is available. */

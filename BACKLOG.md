@@ -3,14 +3,14 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 163
+- Registre : 166
 - Mode : single-executor
 - Mis à jour : 2026-12-12
 
 ## Compteurs
 
 - EN_COURS : 0
-- EN_CONTRÔLE : 0
+- EN_CONTRÔLE : 1
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
@@ -82,3 +82,4 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T094 | P0 | TERMINÉE | Nouveau serveur de production : guide et scripts d’installation sécurisée | non |
 | T095 | P0 | TERMINÉE | Variante AWS du guide d'installation du serveur (GCP conservé) | non |
 | T096 | P1 | TERMINÉE | Trois expertises, une promesse de sécurité : sites web, applications web sur mesure, cybersécurité | non |
+| T097 | P1 | EN_CONTRÔLE | Workspace phase 1 : espace Équipe et rapports d'activité | non |

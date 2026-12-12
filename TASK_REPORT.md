@@ -6,44 +6,44 @@
 
 ## ID
 
-T096
+T097
 
 ## Statut
 
-TERMINÉE
+EN_CONTRÔLE
 
 ## Objectif
 
-Positionnement public du 12/12/2026 : une promesse de sécurité, trois expertises (sites web, applications web sur mesure, cybersécurité).
+Workspace phase 1 : espace Équipe interne et rapports d'activité.
 
 ## Résultat
 
-Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #25). MERGED=YES, DEPLOYED=NO.
-
-La même PR de clôture enregistre T095 (PR #24, commit `be26ba5`), dont la CI `main` est verte.
+Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
 ## Fichiers créés
 
-- `app/(public)/{domaines/{sites-web,applications-sur-mesure,cybersecurite},solutions/{websites,custom-web-apps,cybersecurity}}/page.tsx`
-- `components/sections/{expertise-page,expertise-cards,applied-security}.tsx`, `components/layout/nav-dropdown.tsx`, `components/seo/service-json-ld.tsx`, `components/ui/whatsapp-diagnostic-button.tsx`
-- `lib/i18n/content/pages/expertises.ts`, `lib/contact/offers.test.ts`, `tests/e2e/offers.spec.ts`, `reports/tasks/T096.md`
+- `lib/workspace/*`, `app/workspace/**`, `app/api/workspace/export/route.ts`, `components/workspace/*`
+- `prisma/migrations/20261212120000_add_workspace_reports`, `scripts/data-purge-reports.ts`, `ops/nginx/workspace.clevones.com.conf`
+- `lib/auth/integration/workspace-postgres.test.ts`, `tests/e2e/workspace.spec.ts`
+- `docs/workspace/RAPPORTS.md`, `reports/tasks/T097.md`
 
 ## Fichiers modifiés
 
-- accueil, Solutions, contact, en-tête, pied de page, routes et navigation FR/EN, plan du site, métadonnées de l'accueil, FAQ
-- `lib/constants/{company,contact-form-options}.ts`, `lib/contact/admin.ts`, `lib/validation/initiative-submission.ts`, `lib/initiative-submission-email.ts`, `/admin/contacts` et son export
-- `DECISIONS.md`, `backlog.json`, `BACKLOG.md`
+- `prisma/schema.prisma`, `middleware.ts`, `next.config.ts`, `instrumentation.ts`, `.env.example`, `package.json` (scripts seulement)
+- `lib/auth/*` (flux MFA, portail réservé aux clients, comptes gérés), `/admin/users` et son API, pied de page, composants MFA
+- `DEPLOYMENT.md`, `DECISIONS.md`, blueprint, `docs/ROLES_AND_PERMISSIONS.md`, `backlog.json`, `BACKLOG.md`
 
 ## Commandes
 
-- x200:quality-gate T096, x200:test, npm test, lint, tsc, build, test:mfa:postgres, playwright test, x200:scan-secrets, git diff --check
+- x200:quality-gate T097, x200:test, npm test, test:mfa:postgres, lint, tsc, build, playwright test, prisma migrate deploy, x200:scan-secrets, git diff --check
 
 ## Tests réussis
 
-- x200:quality-gate T096 : 8/8 sur `b481a7d`, après fusion de `origin/main` (PR #24) et correction Btlearn
-- npm test 289/289 ; x200:test 94 réussis, 1 ignoré (outils client PostgreSQL absents du poste) ; PostgreSQL 11/11 sur `5feec0a` (base de test neuve)
-- Playwright complet réussi sur `b481a7d`, dont `public-claims.spec.ts` (aucun « certifi » hors Preuves, aucun lien btlearn.org), build de production
-- captures 375 et 1280 px : `tests/e2e/evidence/expertises-*.png` (hors Git, jointes à l'artefact CI)
+- x200:quality-gate T097 : 8/8, sur l'état de code de cette branche
+- npm test 316/316 ; intégration PostgreSQL 12/12 ; x200:test 94 réussis, 1 ignoré
+- Playwright complet sur build de production, dont `workspace.spec.ts` (parcours entier, 403, step-up, deux hôtes)
+- migration appliquée sur base vide et sur base au schéma de `main` avec comptes
+- captures 375 et 1280 px : `tests/e2e/evidence/workspace-*.png` (hors Git, jointes à l'artefact CI)
 
 ## Tests échoués
 
@@ -65,24 +65,22 @@ La même PR de clôture enregistre T095 (PR #24, commit `be26ba5`), dont la CI `
 
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
-- PRISMA_MIGRATION=0
-- CSP inchangée, aucun script tiers
-- MERGED=YES
+- PRISMA_MIGRATION=1 (additive, non appliquée en production)
+- aucune dépendance ajoutée
+- MERGED=NO
 - DEPLOYED=NO
 
 ## Commit
 
-- fusion `cda82a76211b9f20f2291cf26daceb0178e2b797` sur `main`
+- branche `feat/workspace-rapports`
 
 ## Pull Request
 
-- https://github.com/clevones11/clevones.com/pull/25, fusionnée le 2026-12-12
+- `feat/workspace-rapports` vers `main`, prête à relire ; fusion = décision du propriétaire
 
 ## Preuves
 
-- reports/tasks/T096.md
-- T096 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49026263438 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49026263160
-- T095 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49024054760 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49024054852
+- reports/tasks/T097.md
 
 ## Risques
 

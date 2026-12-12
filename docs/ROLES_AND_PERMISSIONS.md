@@ -22,12 +22,25 @@ Légende : **Allow** = autorisé par un contrôle serveur ; **Deny** = refusé p
 | `/admin/users` + API users/grants | Allow (créer USER/ADMIN, désactiver hors SUPER_ADMIN, grants) | Allow | Deny | Deny |
 | Changer `User.role` / promouvoir SUPER_ADMIN | N/A (pas d'API) | N/A | N/A | N/A |
 
+### Espace équipe (T097)
+
+`User.accountType` (`STAFF` ou `EXTERNAL`) et `User.staffRole` (`STAFF_MEMBER`, `STAFF_MANAGER` ou vide) sont distincts de `UserRole`, qui reste le rôle de la console. Session propre (`staff_session`, audience `clevones-workspace`), MFA toujours obligatoire, rôle relu en base à chaque requête.
+
+| Action | STAFF_MEMBER | STAFF_MANAGER | ADMIN ou SUPER_ADMIN sans rôle d'équipe |
+| --- | --- | --- | --- |
+| Créer, modifier, envoyer ses rapports | Allow | Deny | Deny |
+| Lire un rapport | les siens, sinon 403 | Allow | Deny |
+| Commenter, valider, tableau de bord, réglages | Deny (403) | Allow | Deny |
+| Export CSV | Deny (403) | Allow avec step-up | Deny |
+| Attribuer `STAFF_MEMBER` (`/admin/users`, step-up) | Deny | Deny | Allow |
+| Attribuer ou retirer `STAFF_MANAGER` | Deny | Deny | `SUPER_ADMIN` seulement |
+
 ## Contrôles d'autorisation côté serveur
 
 Défense en profondeur :
 
 1. **Login admin** (`app/admin/actions.ts`) : mot de passe, puis `getAdminAccessDenialReason` + `canAccessAdminConsole` + `isAdminRole`. Un `USER` ACTIVE reçoit la même erreur générique qu'un mot de passe faux. Aucun cookie de session n'est posé avant le second facteur ; sans MFA, enrôlement forcé.
-2. **Login portail** (`app/(auth)/actions.ts`) : mot de passe, puis `canSignInAsPortalUser` (rôle `USER` + `ACTIVE` uniquement). Pose `portal_session` (JWT audience `clevones-portal`). MFA portail facultative (`/sign-in/mfa`).
+2. **Login portail** (`app/(auth)/actions.ts`) : mot de passe, puis `canSignInAsPortalUser` (rôle `USER`, compte `EXTERNAL`, `ACTIVE` uniquement). Pose `portal_session` (JWT audience `clevones-portal`). MFA portail facultative (`/sign-in/mfa`).
 3. **JWT admin** (`lib/auth/session-token.ts`) : `role` doit être `SUPER_ADMIN` ou `ADMIN`. Un jeton `USER` / portail est rejeté.
 4. **JWT portail** (`lib/auth/portal-session-token.ts`) : `role` doit être `USER`. Un jeton admin est rejeté (audience distincte).
 5. **Middleware** (`middleware.ts`) : `/admin/*` protégé exige `admin_session` (ou challenge MFA). `/portal*` exige `portal_session` **ou** `admin_session` ; sinon redirect `/sign-in`. Ne relit pas la base.
@@ -42,7 +55,7 @@ Défense en profondeur :
 - Déconnexion `/sign-out` : efface uniquement `portal_session` (admin MFA intact).
 - Un USER authentifié qui ouvre `/admin/dashboard` est renvoyé vers `/admin/login` (pas d'élévation).
 - Un admin authentifié peut ouvrir `/portal` avec sa session admin (compatibilité e2e / ops).
-- `/admin/users` : liste/création USER|ADMIN, désactivation hors SUPER_ADMIN, create/revoke DocumentGrant.
+- `/admin/users` : liste/création USER, ADMIN, STAFF_MEMBER, STAFF_MANAGER (ce dernier par un SUPER_ADMIN), rôle d'équipe, désactivation hors SUPER_ADMIN, create/revoke DocumentGrant.
 
 ## Niveau de vérité (T033 + T034)
 

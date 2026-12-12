@@ -5,6 +5,7 @@ import {
   CreateUserForm,
   DisableUserButton,
   RevokeGrantButton,
+  StaffRoleForm,
 } from "@/app/admin/users/forms";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { listManagedUsers } from "@/lib/auth/managed-users";
@@ -12,7 +13,7 @@ import { listDocumentGrants } from "@/lib/documents/grants";
 
 export const metadata = createPageMetadata({
   title: "Utilisateurs",
-  description: "Gestion des comptes USER/ADMIN et des DocumentGrant.",
+  description: "Gestion des comptes clients, équipe et administrateurs, et des DocumentGrant.",
   path: "/admin/users",
   robots: { index: false, follow: false },
 });
@@ -60,9 +61,14 @@ export default async function AdminUsersPage() {
                   {user.firstName} {user.lastName} · {user.id}
                 </p>
               </div>
-              {user.role !== "SUPER_ADMIN" && user.status !== "DISABLED" ? (
-                <DisableUserButton userId={user.id} />
-              ) : null}
+              <div className="flex flex-wrap items-center gap-4">
+                {user.accountType === "STAFF" && user.status !== "DISABLED" ? (
+                  <StaffRoleForm userId={user.id} staffRole={user.staffRole} />
+                ) : null}
+                {user.role !== "SUPER_ADMIN" && user.status !== "DISABLED" ? (
+                  <DisableUserButton userId={user.id} />
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>

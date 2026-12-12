@@ -22,6 +22,16 @@ import {
 import { createAdminSessionToken, verifyAdminSessionToken } from "@/lib/auth/session-token";
 import { getLocaleFromPath } from "@/lib/i18n/routes";
 import { localeHeaderName } from "@/lib/i18n/request";
+import { WORKSPACE_LOCALE_COOKIE, resolveWorkspaceLocale } from "@/lib/workspace/content";
+import { getWorkspaceOrigin, isWorkspacePath, routeByHost } from "@/lib/workspace/host";
+import { isWorkspaceProtectedPath, workspaceRoutes } from "@/lib/workspace/routes";
+import {
+  STAFF_SESSION_COOKIE,
+  STAFF_SESSION_RENEW_SECONDS,
+  createStaffSessionToken,
+  getStaffSessionCookieOptions,
+  verifyStaffSessionToken,
+} from "@/lib/workspace/session-token";
 import {
   NONCE_HEADER,
   buildContentSecurityPolicy,
@@ -89,7 +99,12 @@ export async function middleware(request: NextRequest) {
   const csp = buildContentSecurityPolicy({ nonce, isProduction });
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set(localeHeaderName, getLocaleFromPath(pathname));
+  requestHeaders.set(
+    localeHeaderName,
+    isWorkspacePath(pathname)
+      ? resolveWorkspaceLocale(request.cookies.get(WORKSPACE_LOCALE_COOKIE)?.value)
+      : getLocaleFromPath(pathname),
+  );
   requestHeaders.set("x-pathname", pathname);
   // Next.js reads the nonce from the request CSP header and stamps it on its
   // own inline scripts; server components read it from `x-nonce`.
@@ -121,6 +136,23 @@ export async function middleware(request: NextRequest) {
   // Liveness probe: no auth, no APP_ORIGIN redirect dependency.
   if (pathname === "/health") {
     return next();
+  }
+
+  // Host first: a page of the wrong side is never rendered, whatever the cookies.
+  const hostDecision = routeByHost({
+    host: request.headers.get("host"),
+    pathname,
+    search: request.nextUrl.search,
+    method: request.method,
+  });
+  if (hostDecision.action === "redirect") {
+    return secure(NextResponse.redirect(hostDecision.location));
+  }
+  if (hostDecision.action === "not-found") {
+    return secure(new NextResponse("Not found", { status: 404 }));
+  }
+  if (isWorkspacePath(pathname)) {
+    return secure(await gateWorkspace(request, next));
   }
 
   const adminSession = await getAdminSessionFromRequest(request);
@@ -173,6 +205,31 @@ export async function middleware(request: NextRequest) {
       authCookieName(ADMIN_SESSION_COOKIE),
       await createAdminSessionToken({ ...adminSession, lastSeenAt: now }),
       getAdminSessionCookieOptions(),
+    );
+  }
+  return response;
+}
+
+/** Signature gate only: role and revocation are checked against the database. */
+async function gateWorkspace(request: NextRequest, next: () => NextResponse): Promise<NextResponse> {
+  const { pathname } = request.nextUrl;
+  if (!isWorkspaceProtectedPath(pathname)) {
+    return next();
+  }
+  const token = readAuthCookie(request.cookies, STAFF_SESSION_COOKIE);
+  const session = token ? await verifyStaffSessionToken(token) : null;
+  if (!session) {
+    const loginUrl = new URL(workspaceRoutes.login, getWorkspaceOrigin() ?? getTrustedAppOrigin(request));
+    loginUrl.searchParams.set("callbackUrl", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+  const response = next();
+  const now = Math.floor(Date.now() / 1000);
+  if (request.method === "GET" && now - session.lastSeenAt >= STAFF_SESSION_RENEW_SECONDS) {
+    response.cookies.set(
+      authCookieName(STAFF_SESSION_COOKIE),
+      await createStaffSessionToken({ ...session, lastSeenAt: now }),
+      getStaffSessionCookieOptions(),
     );
   }
   return response;

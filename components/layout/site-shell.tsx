@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/header";
 import { SiteBodyChrome } from "@/components/layout/mobile-cta-shell";
 import { recordPageView } from "@/lib/analytics/page-view";
 import { getContent, getLocaleFromHeaders } from "@/lib/i18n";
+import { getWorkspaceEntryHref } from "@/lib/workspace/host";
 
 type SiteShellProps = {
   children: React.ReactNode;
@@ -23,7 +24,7 @@ export async function SiteShell({ children }: SiteShellProps) {
       </a>
 
       <Header />
-      <SiteBodyChrome>{children}</SiteBodyChrome>
+      <SiteBodyChrome workspaceHref={getWorkspaceEntryHref()}>{children}</SiteBodyChrome>
     </div>
   );
 }

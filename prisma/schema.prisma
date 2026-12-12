@@ -13,6 +13,18 @@ enum UserRole {
   USER
 }
 
+/// STAFF: CLEVONE team and administrators. EXTERNAL: clients and partners.
+enum AccountType {
+  EXTERNAL
+  STAFF
+}
+
+/// Role in the Team workspace. Separate from UserRole (admin console).
+enum StaffRole {
+  STAFF_MEMBER
+  STAFF_MANAGER
+}
+
 enum UserStatus {
   ACTIVE
   DISABLED
@@ -27,6 +39,9 @@ model User {
   lastName      String
   role          UserRole       @default(USER)
   status        UserStatus     @default(PENDING)
+  accountType           AccountType      @default(EXTERNAL)
+  /// Only for STAFF accounts (database CHECK). Null: no access to the workspace.
+  staffRole             StaffRole?
   mfaEnabled    Boolean        @default(false)
   /// Incremented to revoke every session (JWT claim `sv`).
   sessionVersion Int           @default(0)
@@ -45,6 +60,10 @@ model User {
   documentsUploaded    Document[]      @relation("DocumentUploader")
   documentGrants       DocumentGrant[] @relation("DocumentGrants")
   serviceOrders        ServiceOrder[]
+  activityReports       ActivityReport[] @relation("ReportAuthor")
+  reportsReviewed       ActivityReport[] @relation("ReportReviewer")
+  reportComments        ReportComment[]
+  weeklyTargets         WeeklyTarget[]   @relation("TargetMember")
 }
 
 model UserMfaSecret {
@@ -67,7 +86,8 @@ model MfaChallenge {
   id           String    @id @default(uuid())
   userId       String
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// `admin-login`, `admin-enroll` (forced enrollment) or `portal-login`.
+  /// `admin-login`, `admin-enroll` (forced enrollment), `portal-login`,
+  /// `workspace-login` or `workspace-enroll` (forced enrollment).
   purpose      String    @default("admin-login")
   callbackUrl  String
   failureCount Int       @default(0)
@@ -525,4 +545,101 @@ model ContactSubmission {
   @@index([status, createdAt])
   @@index([intent, createdAt])
   @@index([createdAt])
+}
+
+enum ReportPeriod {
+  DAILY
+  WEEKLY
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  CHANGES_REQUESTED
+  REVIEWED
+}
+
+/// Activity report of a team member. Read only through lib/workspace/access.ts.
+model ActivityReport {
+  id           String          @id @default(cuid())
+  authorId     String
+  author       User            @relation("ReportAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  period       ReportPeriod
+  /// Calendar days (Kisangani). Weekly reports run from Monday to Sunday.
+  startDate    DateTime        @db.Date
+  endDate      DateTime        @db.Date
+  activities   String          @default("")
+  results      String          @default("")
+  blockers     String          @default("")
+  nextSteps    String          @default("")
+  status       ReportStatus    @default(DRAFT)
+  submittedAt  DateTime?
+  reviewedAt   DateTime?
+  reviewedById String?
+  reviewedBy   User?           @relation("ReportReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @default(now()) @updatedAt
+  metrics      ReportMetric[]
+  comments     ReportComment[]
+
+  @@unique([authorId, period, startDate])
+  @@index([status, startDate])
+  @@index([startDate])
+}
+
+/// Metric catalogue, managed by the direction. Never deleted, only deactivated.
+model MetricDefinition {
+  id        String         @id @default(cuid())
+  code      String         @unique
+  labelFr   String
+  labelEn   String
+  unit      String         @default("")
+  active    Boolean        @default(true)
+  sortOrder Int            @default(0)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @default(now()) @updatedAt
+  values    ReportMetric[]
+  targets   WeeklyTarget[]
+}
+
+model ReportMetric {
+  id       String           @id @default(cuid())
+  reportId String
+  report   ActivityReport   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  metricId String
+  metric   MetricDefinition @relation(fields: [metricId], references: [id], onDelete: Restrict)
+  value    Int
+
+  @@unique([reportId, metricId])
+  @@index([metricId])
+}
+
+model ReportComment {
+  id        String         @id @default(cuid())
+  reportId  String
+  report    ActivityReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User           @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  body      String
+  createdAt DateTime       @default(now())
+
+  @@index([reportId, createdAt])
+}
+
+/// Weekly objective, for one member or for the whole team.
+model WeeklyTarget {
+  id        String           @id @default(cuid())
+  metricId  String
+  metric    MetricDefinition @relation(fields: [metricId], references: [id], onDelete: Restrict)
+  weekStart DateTime         @db.Date
+  /// Member id, or `TEAM`: keeps the unique key effective without a null.
+  scopeKey  String
+  memberId  String?
+  member    User?            @relation("TargetMember", fields: [memberId], references: [id], onDelete: Cascade)
+  value     Int
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @default(now()) @updatedAt
+
+  @@unique([metricId, weekStart, scopeKey])
+  @@index([weekStart])
 }
