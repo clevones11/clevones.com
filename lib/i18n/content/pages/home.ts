@@ -102,7 +102,8 @@ export type HomePageContent = {
       name: string;
       role: string;
       description: string;
-      href: string;
+      /** Omitted while the entity has no live site: name and description only, no link. */
+      href?: string;
       operational: boolean;
       hidden?: boolean;
       internal?: boolean;
@@ -210,10 +211,9 @@ const enEcosystemEntities = [
   },
   {
     name: "Btlearn",
-    role: "Certified education",
+    role: "Education and training",
     description:
-      "Btlearn provides certified training in languages, IT, business, leadership, cloud, AI, and professional skills — strengthening human and institutional capacity.",
-    href: "https://btlearn.org",
+      "Btlearn provides education and training in languages, IT, business, leadership, cloud, AI, and professional skills — strengthening human and institutional capacity.",
     operational: false,
   },
   {
@@ -272,10 +272,9 @@ const frEcosystemEntities = [
   },
   {
     name: "Btlearn",
-    role: "Formation certifiante",
+    role: "Formation",
     description:
-      "Btlearn propose des formations certifiantes en langues, informatique, affaires, leadership, cloud, IA et compétences professionnelles, renforçant les capacités humaines et institutionnelles.",
-    href: "https://btlearn.org",
+      "Btlearn propose de la formation en langues, informatique, affaires, leadership, cloud, IA et compétences professionnelles, renforçant les capacités humaines et institutionnelles.",
     operational: false,
   },
   {
@@ -311,7 +310,7 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
           { name: "CLEVONET", detail: "Digital infrastructure" },
           { name: "CLEVODIA", detail: "Economic intelligence" },
           { name: "BICUNI", detail: "Scientific knowledge" },
-          { name: "Btlearn", detail: "Certified education" },
+          { name: "Btlearn", detail: "Education and training" },
         ],
       },
       trustLine: "Kisangani · Democratic Republic of the Congo",
@@ -560,7 +559,7 @@ export const homePageContent: { en: HomePageContent; fr: HomePageContent } = {
           { name: "CLEVONET", detail: "Infrastructure numérique" },
           { name: "CLEVODIA", detail: "Intelligence économique" },
           { name: "BICUNI", detail: "Savoir scientifique" },
-          { name: "Btlearn", detail: "Formation certifiante" },
+          { name: "Btlearn", detail: "Formation" },
         ],
       },
       trustLine: "Kisangani · République Démocratique du Congo",
