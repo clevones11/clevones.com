@@ -72,6 +72,52 @@ Après **trois** échecs consécutifs de même cause pour une tâche et une vers
 
 Moindre privilège, MFA admin, secrets hors Git, pas de production automatique, sauvegarde/restauration distinctes (document ≠ exécution ≠ test de restauration). Voir `SECURITY.md` et `DEPLOYMENT.md`.
 
+## Désactiver l'autopilot
+
+À faire dans la copie du dépôt où tourne l'autopilot (le `WorkingDirectory` du service). Chaque étape suffit à empêcher un nouveau cycle ; les cinq ensemble le désactivent complètement.
+
+1. **Interrupteur** : le superviseur s'arrête au démarrage et avant chaque cycle (sortie 0, donc systemd ne le relance pas).
+
+   ```bash
+   mkdir -p .x200 && touch .x200/AUTOPILOT_DISABLED
+   ```
+
+   Variante ponctuelle : `X200_AUTOPILOT_DISABLED=1` dans l'environnement du service.
+
+2. **Arrêter le service** : arrête aussi un agent Cursor en cours (tout le groupe de processus du service).
+
+   ```bash
+   systemctl --user stop clevones-x200-autopilot.service
+   ```
+
+3. **Empêcher tout redémarrage** :
+
+   ```bash
+   systemctl --user disable clevones-x200-autopilot.service
+   ```
+
+   ```bash
+   rm -f ~/.config/systemd/user/clevones-x200-autopilot.service && systemctl --user daemon-reload
+   ```
+
+4. **Console** : laisser `X200_CONTROL_ACTIONS_ENABLED=false` (valeur par défaut). `/admin/x200` ne peut alors ni démarrer ni relancer l'autopilot.
+
+5. **Retirer l'accès de l'agent** (facultatif) : `cursor-agent logout` (ou `agent logout`), et retirer `CURSOR_API_KEY` de l'environnement s'il y figure.
+
+Vérifier :
+
+```bash
+systemctl --user is-active clevones-x200-autopilot.service
+```
+
+```bash
+npm run x200:autopilot -- --once
+```
+
+La première commande répond `inactive` (ou `unknown` si le service est retiré), la seconde `AUTOPILOT_DISABLED`. `scripts/install-x200-autopilot.sh` refuse de réinstaller le service tant que `.x200/AUTOPILOT_DISABLED` existe.
+
+**Réactiver** : supprimer `.x200/AUTOPILOT_DISABLED`, puis relancer `scripts/install-x200-autopilot.sh`.
+
 ## Métriques X200
 
 Mesurer avec les champs déjà dans `backlog.json` et les rapports. Pas de score de rentabilité inventé.

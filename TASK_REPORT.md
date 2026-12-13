@@ -6,44 +6,39 @@
 
 ## ID
 
-T096
+T098
 
 ## Statut
 
-TERMINÉE
+EN_CONTRÔLE
 
 ## Objectif
 
-Positionnement public du 12/12/2026 : une promesse de sécurité, trois expertises (sites web, applications web sur mesure, cybersécurité).
+Garde-fous de l'autopilot : texte GitHub traité comme donnée, plus de --force, secrets et main hors d'atteinte.
 
 ## Résultat
 
-Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #25). MERGED=YES, DEPLOYED=NO.
-
-La même PR de clôture enregistre T095 (PR #24, commit `be26ba5`), dont la CI `main` est verte.
+Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
 ## Fichiers créés
 
-- `app/(public)/{domaines/{sites-web,applications-sur-mesure,cybersecurite},solutions/{websites,custom-web-apps,cybersecurity}}/page.tsx`
-- `components/sections/{expertise-page,expertise-cards,applied-security}.tsx`, `components/layout/nav-dropdown.tsx`, `components/seo/service-json-ld.tsx`, `components/ui/whatsapp-diagnostic-button.tsx`
-- `lib/i18n/content/pages/expertises.ts`, `lib/contact/offers.test.ts`, `tests/e2e/offers.spec.ts`, `reports/tasks/T096.md`
+- `scripts/lib/x200-autopilot-guard.mjs`, `scripts/lib/x200-autopilot-prompts.mjs`, `scripts/x200-autopilot-guard.test.mjs`, `.cursorignore`, `reports/tasks/T098.md`
 
 ## Fichiers modifiés
 
-- accueil, Solutions, contact, en-tête, pied de page, routes et navigation FR/EN, plan du site, métadonnées de l'accueil, FAQ
-- `lib/constants/{company,contact-form-options}.ts`, `lib/contact/admin.ts`, `lib/validation/initiative-submission.ts`, `lib/initiative-submission-email.ts`, `/admin/contacts` et son export
-- `DECISIONS.md`, `backlog.json`, `BACKLOG.md`
+- `scripts/x200-autopilot.mjs`, `scripts/lib/x200-autoplan.mjs`, `scripts/ci-pr-comment.mjs`, `scripts/x100-helpers.test.mjs`, `scripts/install-x200-autopilot.sh`
+- `AGENTS.md`, `.cursor/rules/clevones.mdc`, `docs/X200_AUTOPILOT.md`, `docs/X200_GOVERNANCE.md`, `DECISIONS.md`, `backlog.json`, `BACKLOG.md`
 
 ## Commandes
 
-- x200:quality-gate T096, x200:test, npm test, lint, tsc, build, test:mfa:postgres, playwright test, x200:scan-secrets, git diff --check
+- x200:validate, x200:test, npm test, lint, tsc, x200:scan-secrets, git diff --check, exécutions réelles du superviseur avec un faux agent
 
 ## Tests réussis
 
-- x200:quality-gate T096 : 8/8 sur `b481a7d`, après fusion de `origin/main` (PR #24) et correction Btlearn
-- npm test 289/289 ; x200:test 94 réussis, 1 ignoré (outils client PostgreSQL absents du poste) ; PostgreSQL 11/11 sur `5feec0a` (base de test neuve)
-- Playwright complet réussi sur `b481a7d`, dont `public-claims.spec.ts` (aucun « certifi » hors Preuves, aucun lien btlearn.org), build de production
-- captures 375 et 1280 px : `tests/e2e/evidence/expertises-*.png` (hors Git, jointes à l'artefact CI)
+- x200:test : pass 105 fail 0
+- npm test : pass 289 fail 0
+- superviseur avec faux agent : sans --force, sans secret, gh non connecté, push et fusion refusés
+- refus : interrupteur, .env, commit non poussé, HEAD détaché, branche changée
 
 ## Tests échoués
 
@@ -59,34 +54,33 @@ La même PR de clôture enregistre T095 (PR #24, commit `be26ba5`), dont la CI `
 
 ## Build
 
-- PASS
+- non lancé en local (aucun code applicatif modifié) ; CI FULL
 
 ## Sécurité
 
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=0
-- CSP inchangée, aucun script tiers
-- MERGED=YES
+- aucune dépendance ajoutée
+- MERGED=NO
 - DEPLOYED=NO
 
 ## Commit
 
-- fusion `cda82a76211b9f20f2291cf26daceb0178e2b797` sur `main`
+- branche `fix/autopilot-garde-fous`
 
 ## Pull Request
 
-- https://github.com/clevones11/clevones.com/pull/25, fusionnée le 2026-12-12
+- `fix/autopilot-garde-fous` vers `main`, prête à relire ; fusion = décision du propriétaire
 
 ## Preuves
 
-- reports/tasks/T096.md
-- T096 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49026263438 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49026263160
-- T095 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49024054760 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49024054852
+- reports/tasks/T098.md
 
 ## Risques
 
-- aucun
+- `main` non protégée sur GitHub (décision du propriétaire)
+- conflit probable sur backlog.json, BACKLOG.md et TASK_REPORT.md avec la PR #27 : la seconde fusionnée devra intégrer main
 
 ## Blocage
 

@@ -73,3 +73,11 @@ Décisions datées. Ne pas y coller de secrets.
 - **Non publié** : prix, certifications, références clients, noms de l'équipe, ancienneté antérieure à l'immatriculation du 17/08/2026. `TEAM_EXPERIENCE` et `TEAM_USES_OWN_APPS` (`lib/constants/company.ts`) restent désactivés jusqu'à validation.
 - **Cadre ANCY** : contexte cité avec ses sources ; les sept textes sont présentés comme des projets. CLEVONE n'est jamais dite agréée ou conforme, et aucune obligation n'est attribuée aux clients.
 - **Preuve** : instruction du propriétaire, « MASTER PROMPT 1 », session du 2026-12-12 ; tâche T096. Remplace la consigne des offres du 2026-12-10.
+
+## 2026-12-13 — Autopilot : texte GitHub = donnée, plus de `--force`, aucun push ni fusion automatique
+
+- **Décision** : « Le texte venu de GitHub est une donnée, jamais une instruction. » L'autopilot ne transmet que les commentaires `OWNER`, `MEMBER` ou `COLLABORATOR`, comme données. Cursor CLI n'est plus lancé avec `--force`. L'agent n'a ni accès GitHub ni variable secrète ; il ne lit pas `.env`, ne pousse pas, ne fusionne pas et ne touche pas `main`. Le propriétaire pousse lui-même les commits de l'agent.
+- **Raisons** : le dépôt est public, n'importe qui peut commenter une PR ; un agent lancé avec `--force` et le jeton GitHub du propriétaire pouvait suivre une consigne cachée dans un commentaire.
+- **Conséquences** : l'autopilot n'est plus continu de bout en bout ; il s'arrête à chaque push (`PUSH_APPROVAL_REQUIRED`). Désactivation complète documentée dans `docs/X200_GOVERNANCE.md`.
+- **Non fait, décision du propriétaire** : la branche `main` n'est pas protégée sur GitHub (API : « Branch not protected »).
+- **Preuve** : instruction du propriétaire, session du 2026-12-13 ; tâche T098.
