@@ -1,6 +1,15 @@
 # Blueprint — Workspace CLEVONE
 
-Tâche X200 : T086 (phase 8). **Conception uniquement** : aucun code applicatif, aucune migration n'est livrée par ce document. Les lots d'exécution sont créés au registre X200 (§ 10) avec le statut `À_FAIRE`.
+Tâche X200 : T086 (phase 8). Document de conception : le code livré est décrit dans l'encadré ci-dessous. Les lots d'exécution sont créés au registre X200 (§ 10) avec le statut `À_FAIRE`.
+
+> **État au 2026-12-12 (T097)** — Phase 1 **implémentée et testée, non déployée** : espace Équipe et rapports d'activité. Guide : [`docs/workspace/RAPPORTS.md`](../workspace/RAPPORTS.md).
+>
+> - **W1** : option A retenue pour l'équipe, `workspace.clevones.com`, activée par `WORKSPACE_HOST`.
+> - **Type de compte** (§ 4.1) : livré tel que conçu, avec une contrainte en base : un compte `EXTERNAL` ne peut porter aucun rôle d'équipe.
+> - **Rôles** (§ 4.3) : deux rôles fixes (`User.staffRole` : `STAFF_MEMBER`, `STAFF_MANAGER`) et une table de permissions dans le code (`lib/workspace/roles.ts`). Les tables RBAC attendent le premier module qui en a besoin (T091).
+> - **Secret de session** (§ 3) : `AUTH_SECRET` commun, avec une audience JWT et un cookie propres à l'espace. Le secret séparé reste à faire avant d'ouvrir l'espace externe.
+>
+> **Suite** : organisations et isolation (T087), invitations et inscription (T088, décision **W2**), espace Clients et Partenaires sur son propre hôte (T089, décision **W3**), puis CLEVONE DMS (T091, décision **W4**). Aussi : pièces jointes des rapports, réinitialisation de la MFA et du mot de passe par un administrateur.
 
 ## 1. Vision
 

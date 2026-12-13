@@ -5,6 +5,9 @@ import { join } from "node:path";
 
 import {
   E2E_PORT,
+  E2E_SPLIT_MAIN_ORIGIN,
+  E2E_SPLIT_PORT,
+  E2E_SPLIT_WORKSPACE_HOST,
   e2eAppEnv,
   generateE2eSecrets,
   resolveProvidedE2eDatabaseUrl,
@@ -113,9 +116,14 @@ async function main() {
       stdio: "inherit",
     },
   );
+  const split = spawn(NEXT_BIN, ["start", "--hostname", "localhost", "--port", String(E2E_SPLIT_PORT)], {
+    env: { ...env, APP_ORIGIN: E2E_SPLIT_MAIN_ORIGIN, WORKSPACE_HOST: E2E_SPLIT_WORKSPACE_HOST },
+    stdio: "inherit",
+  });
   process.stderr.write("e2e webServer mode=next start (X200_E2E remote skip enabled)\n");
 
   child.on("exit", (code) => {
+    split.kill();
     process.exit(code ?? 1);
   });
 }

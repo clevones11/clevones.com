@@ -26,7 +26,7 @@ export async function verifyPortalMfa(
   }
   const user = await prisma.user.findUnique({
     where: { id: challenge.userId },
-    select: { id: true, email: true, role: true, status: true },
+    select: { id: true, email: true, role: true, status: true, accountType: true },
   });
   if (!user || !canSignInAsPortalUser(user)) {
     return { error: GENERIC_ERROR };

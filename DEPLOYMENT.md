@@ -22,6 +22,45 @@
 
 Runbook local pour l’exploitation. Aucun secret, mot de passe, jeton ou contenu de `.env` n’est documenté ici. Aucune migration, aucun redémarrage et aucun déploiement ne sont autorisés par T004.
 
+## Espace équipe : `workspace.clevones.com` (T097, non déployé)
+
+À exécuter par le propriétaire, dans cet ordre. Rien n'est automatisé.
+
+1. **Sauvegarder la base** (étape 10 du guide), puis déployer le commit par la procédure habituelle (`30-app.sh`). La migration `20261212120000_add_workspace_reports` est additive.
+2. **DNS** : enregistrement `A` `workspace` vers l'adresse IP du serveur. Attendre que le nom réponde.
+3. **Nginx**, depuis la copie d'installation :
+
+   ```bash
+   sudo install -m 644 ops/nginx/workspace.clevones.com.conf /etc/nginx/sites-available/workspace.clevones.com.conf
+   ```
+
+   ```bash
+   sudo ln -s /etc/nginx/sites-available/workspace.clevones.com.conf /etc/nginx/sites-enabled/
+   ```
+
+   ```bash
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+
+4. **Certificat** (obligatoire : HSTS `includeSubDomains` est déjà actif sur `clevones.com`) :
+
+   ```bash
+   sudo certbot --nginx -d workspace.clevones.com --redirect
+   ```
+
+5. **Variable** : dans le `.env` du serveur, `WORKSPACE_HOST` reçoit le nom d'hôte seul, sans `https://` ni chemin. Puis :
+
+   ```bash
+   sudo systemctl restart clevones-web
+   ```
+
+   Une valeur mal formée, ou égale à l'hôte de `APP_ORIGIN`, empêche le démarrage.
+
+6. **Vérifier** : `https://workspace.clevones.com/contact` répond 404 ; `https://clevones.com/workspace` redirige vers l'hôte du Workspace ; la connexion demande la MFA.
+7. **Comptes** : un `SUPER_ADMIN` crée les premiers comptes dans `/admin/users`. Guide : [`docs/workspace/RAPPORTS.md`](docs/workspace/RAPPORTS.md).
+
+**Fermer l'espace** : vider `WORKSPACE_HOST` et redémarrer. `/workspace` répond alors 404 partout et l'entrée du pied de page disparaît. Les données restent en base.
+
 ## Périmètre T004 (historique, serveur supprimé)
 
 | Élément | Valeur |

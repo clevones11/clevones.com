@@ -24,6 +24,7 @@ const userSelect = {
   lastName: true,
   role: true,
   status: true,
+  accountType: true,
   mfaEnabled: true,
   sessionVersion: true,
 } as const;

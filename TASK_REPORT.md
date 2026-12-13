@@ -6,7 +6,7 @@
 
 ## ID
 
-T098
+T097
 
 ## Statut
 
@@ -14,7 +14,7 @@ EN_CONTRÔLE
 
 ## Objectif
 
-Garde-fous de l'autopilot : texte GitHub traité comme donnée, plus de --force, secrets et main hors d'atteinte.
+Workspace phase 1 : espace Équipe interne et rapports d'activité.
 
 ## Résultat
 
@@ -22,23 +22,28 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
 ## Fichiers créés
 
-- `scripts/lib/x200-autopilot-guard.mjs`, `scripts/lib/x200-autopilot-prompts.mjs`, `scripts/x200-autopilot-guard.test.mjs`, `.cursorignore`, `reports/tasks/T098.md`
+- `lib/workspace/*`, `app/workspace/**`, `app/api/workspace/export/route.ts`, `components/workspace/*`
+- `prisma/migrations/20261212120000_add_workspace_reports`, `scripts/data-purge-reports.ts`, `ops/nginx/workspace.clevones.com.conf`
+- `lib/auth/integration/workspace-postgres.test.ts`, `tests/e2e/workspace.spec.ts`
+- `docs/workspace/RAPPORTS.md`, `reports/tasks/T097.md`
 
 ## Fichiers modifiés
 
-- `scripts/x200-autopilot.mjs`, `scripts/lib/x200-autoplan.mjs`, `scripts/ci-pr-comment.mjs`, `scripts/x100-helpers.test.mjs`, `scripts/install-x200-autopilot.sh`
-- `AGENTS.md`, `.cursor/rules/clevones.mdc`, `docs/X200_AUTOPILOT.md`, `docs/X200_GOVERNANCE.md`, `DECISIONS.md`, `backlog.json`, `BACKLOG.md`
+- `prisma/schema.prisma`, `middleware.ts`, `next.config.ts`, `instrumentation.ts`, `.env.example`, `package.json` (scripts seulement)
+- `lib/auth/*` (flux MFA, portail réservé aux clients, comptes gérés), `/admin/users` et son API, pied de page, composants MFA
+- `DEPLOYMENT.md`, `DECISIONS.md`, blueprint, `docs/ROLES_AND_PERMISSIONS.md`, `backlog.json`, `BACKLOG.md`
 
 ## Commandes
 
-- x200:validate, x200:test, npm test, lint, tsc, x200:scan-secrets, git diff --check, exécutions réelles du superviseur avec un faux agent
+- x200:quality-gate T097, x200:test, npm test, test:mfa:postgres, lint, tsc, build, playwright test, prisma migrate deploy, x200:scan-secrets, git diff --check
 
 ## Tests réussis
 
-- x200:test : pass 105 fail 0
-- npm test : pass 289 fail 0
-- superviseur avec faux agent : sans --force, sans secret, gh non connecté, push et fusion refusés
-- refus : interrupteur, .env, commit non poussé, HEAD détaché, branche changée
+- x200:quality-gate T097 : 8/8, sur l'état de code de cette branche
+- npm test 316/316 ; intégration PostgreSQL 12/12 ; x200:test 94 réussis, 1 ignoré
+- Playwright complet sur build de production, dont `workspace.spec.ts` (parcours entier, 403, step-up, deux hôtes)
+- migration appliquée sur base vide et sur base au schéma de `main` avec comptes
+- captures 375 et 1280 px : `tests/e2e/evidence/workspace-*.png` (hors Git, jointes à l'artefact CI)
 
 ## Tests échoués
 
@@ -54,33 +59,32 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
 ## Build
 
-- non lancé en local (aucun code applicatif modifié) ; CI FULL
+- PASS
 
 ## Sécurité
 
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
-- PRISMA_MIGRATION=0
+- PRISMA_MIGRATION=1 (additive, non appliquée en production)
 - aucune dépendance ajoutée
 - MERGED=NO
 - DEPLOYED=NO
 
 ## Commit
 
-- branche `fix/autopilot-garde-fous`
+- branche `feat/workspace-rapports`
 
 ## Pull Request
 
-- `fix/autopilot-garde-fous` vers `main`, prête à relire ; fusion = décision du propriétaire
+- `feat/workspace-rapports` vers `main`, prête à relire ; fusion = décision du propriétaire
 
 ## Preuves
 
-- reports/tasks/T098.md
+- reports/tasks/T097.md
 
 ## Risques
 
-- `main` non protégée sur GitHub (décision du propriétaire)
-- conflit probable sur backlog.json, BACKLOG.md et TASK_REPORT.md avec la PR #27 : la seconde fusionnée devra intégrer main
+- aucun
 
 ## Blocage
 

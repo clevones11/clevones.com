@@ -7,6 +7,7 @@ import {
   createManagedUserAction,
   disableManagedUserAction,
   revokeDocumentGrantAction,
+  setStaffRoleAction,
   type AdminUsersActionState,
 } from "@/app/admin/users/actions";
 import { Button } from "@/components/ui/button";
@@ -58,8 +59,10 @@ export function CreateUserForm() {
           className="w-full rounded-sm border border-border-subtle bg-surface px-3 py-2 text-sm text-white"
           defaultValue="USER"
         >
-          <option value="USER">USER</option>
-          <option value="ADMIN">ADMIN</option>
+          <option value="USER">USER (client)</option>
+          <option value="STAFF_MEMBER">STAFF_MEMBER (équipe)</option>
+          <option value="STAFF_MANAGER">STAFF_MANAGER (direction)</option>
+          <option value="ADMIN">ADMIN (console)</option>
         </select>
       </FormField>
       <Button type="submit">Créer</Button>
@@ -81,6 +84,32 @@ export function DisableUserButton({ userId }: { userId: string }) {
       {state.error ? (
         <span className="ml-2 text-xs text-red-400">{state.error}</span>
       ) : null}
+    </form>
+  );
+}
+
+/** Workspace role of a team or administrator account. */
+export function StaffRoleForm({ userId, staffRole }: { userId: string; staffRole: string | null }) {
+  const [state, action] = useFormState(setStaffRoleAction, initial);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="userId" value={userId} />
+      <select
+        key={staffRole ?? "none"}
+        name="staffRole"
+        aria-label="Rôle dans l'espace équipe"
+        className="rounded-sm border border-border-subtle bg-surface px-2 py-1 text-xs text-white"
+        defaultValue={staffRole ?? ""}
+      >
+        <option value="">Sans accès équipe</option>
+        <option value="STAFF_MEMBER">STAFF_MEMBER</option>
+        <option value="STAFF_MANAGER">STAFF_MANAGER</option>
+      </select>
+      <button type="submit" className="text-xs text-gold-muted hover:text-white">
+        Enregistrer
+      </button>
+      {state.error ? <span className="text-xs text-red-400" role="alert">{state.error}</span> : null}
+      {state.message ? <span className="text-xs text-gold-muted">{state.message}</span> : null}
     </form>
   );
 }

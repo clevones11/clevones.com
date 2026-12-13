@@ -51,9 +51,9 @@ export type E2eAccount = { id: string; email: string; password: string };
 /** Password-only account: MFA is always enrolled through the interface. */
 export async function createE2eAccount(
   databaseUrl: string,
-  role: "SUPER_ADMIN" | "ADMIN" | "USER",
+  kind: "SUPER_ADMIN" | "ADMIN" | "USER" | "STAFF_MEMBER",
 ): Promise<E2eAccount> {
-  const email = `e2e.${role.toLowerCase().replace("_", "-")}.${randomBytes(6).toString("hex")}@example.test`;
+  const email = `e2e.${kind.toLowerCase().replace("_", "-")}.${randomBytes(6).toString("hex")}@example.test`;
   const password = E2E_ADMIN_PASSWORD;
   const passwordHash = await hashPassword(password);
   const user = await withDb(databaseUrl, (prisma) =>
@@ -63,7 +63,9 @@ export async function createE2eAccount(
         passwordHash,
         firstName: E2E_ADMIN_FIRST_NAME,
         lastName: E2E_ADMIN_LAST_NAME,
-        role,
+        role: kind === "STAFF_MEMBER" ? "USER" : kind,
+        accountType: kind === "USER" ? "EXTERNAL" : "STAFF",
+        staffRole: kind === "STAFF_MEMBER" ? kind : null,
         status: "ACTIVE",
       },
     }),

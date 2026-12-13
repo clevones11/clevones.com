@@ -4244,6 +4244,86 @@
     },
     {
       "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-12-workspace-rapports",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-12T22:01:31.574Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": null,
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T097",
+      "title": "Workspace phase 1 : espace Équipe et rapports d'activité",
+      "objective": "Permettre aux travailleurs de rédiger et d'envoyer leurs rapports d'activité depuis un espace Équipe interne, et à la direction de les suivre, valider et exporter. Première tranche de T087 et T090, décision W1 retenue (workspace.clevones.com).",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T086",
+        "T096"
+      ],
+      "scope": [
+        "prisma",
+        "lib",
+        "app",
+        "components",
+        "middleware.ts",
+        "instrumentation.ts",
+        ".env.example",
+        "scripts",
+        "package.json",
+        "tests/e2e",
+        "docs",
+        "ops",
+        "DEPLOYMENT.md",
+        "DECISIONS.md",
+        "PROJECT_CONTEXT.md",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "Migration Prisma additive : comptes STAFF, rôles STAFF_MEMBER et STAFF_MANAGER, rapports, indicateurs, commentaires, objectifs ; appliquée sur base vide et sur base au schéma de main",
+        "WORKSPACE_HOST active l'espace sur son hôte ; pages publiques absentes de cet hôte ; /workspace redirigé depuis clevones.com ; cookies host-only",
+        "Comptes créés par un admin, MFA forcée à la première connexion ; un admin sans STAFF_MANAGER ne lit aucun rapport",
+        "Rapport : brouillon, soumission, correction demandée, validation, commentaires ; modifications journalisées sans contenu",
+        "Isolation par un helper serveur unique et testé ; 403 sur le rapport d'un autre membre",
+        "Tableau de bord hebdomadaire, catalogue d'indicateurs, objectifs, export CSV soumis au step-up et journalisé, purge en --dry-run",
+        "Interface FR par défaut et EN, d'abord téléphone ; seul lien public : « Espace équipe » en pied de page ; TEAM_USES_OWN_APPS désactivé",
+        "Tests unitaires, PostgreSQL et e2e ; captures 375 et 1280 px ; CI quality FULL verte ; PR prête, sans fusion ni déploiement"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npm run build",
+        "npx playwright test",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [],
+      "estimatedCost": 8,
+      "risk": "high",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-12"
+    },
+    {
+      "project": "clevones.com",
       "sourceRef": "owner-request-2026-12-13-autopilot-garde-fous",
       "lastFailureCause": null,
       "consecutiveSameCauseFailures": 0,
@@ -5807,6 +5887,24 @@
       "note": "quality FULL SUCCESS sur main cda82a7 réconcilié"
     },
     {
+      "at": "2026-12-12",
+      "taskId": "T097",
+      "status": "PRÊTE",
+      "note": "créée sur demande du propriétaire"
+    },
+    {
+      "at": "2026-12-12",
+      "taskId": "T097",
+      "status": "EN_COURS",
+      "note": "réservation par local:fedora"
+    },
+    {
+      "at": "2026-12-12",
+      "taskId": "T097",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
       "at": "2026-12-13",
       "taskId": "T098",
       "status": "PRÊTE",
@@ -5825,7 +5923,7 @@
       "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 165,
+  "registryVersion": 167,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

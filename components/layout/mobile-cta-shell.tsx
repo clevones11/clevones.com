@@ -14,26 +14,30 @@ import { mobileCtaPadding } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 type SiteBodyChromeProps = {
+  workspaceHref: string | null;
   children: ReactNode;
 };
 
-export function SiteBodyChrome({ children }: SiteBodyChromeProps) {
+export function SiteBodyChrome({ workspaceHref, children }: SiteBodyChromeProps) {
   const pathname = usePathname();
   const showCta = !MOBILE_CTA_HIDDEN_PATHS.has(pathname);
 
   return (
     <MobileCtaProvider key={pathname} enabled={showCta}>
-      <SiteBodyChromeInner showCta={showCta}>{children}</SiteBodyChromeInner>
+      <SiteBodyChromeInner showCta={showCta} workspaceHref={workspaceHref}>
+        {children}
+      </SiteBodyChromeInner>
     </MobileCtaProvider>
   );
 }
 
 type SiteBodyChromeInnerProps = {
+  workspaceHref: string | null;
   children: ReactNode;
   showCta: boolean;
 };
 
-function SiteBodyChromeInner({ children, showCta }: SiteBodyChromeInnerProps) {
+function SiteBodyChromeInner({ children, showCta, workspaceHref }: SiteBodyChromeInnerProps) {
   const { isVisible } = useMobileCta();
   const reserveSpace = showCta && isVisible;
 
@@ -45,7 +49,7 @@ function SiteBodyChromeInner({ children, showCta }: SiteBodyChromeInnerProps) {
       >
         {children}
       </main>
-      <Footer reserveMobileCtaSpace={reserveSpace} />
+      <Footer workspaceHref={workspaceHref} reserveMobileCtaSpace={reserveSpace} />
       {showCta ? <MobileStickyCta /> : null}
     </>
   );

@@ -222,6 +222,7 @@ async function main() {
         firstName,
         lastName,
         role: "SUPER_ADMIN",
+        accountType: "STAFF",
         status: "ACTIVE",
         mfaEnabled: false,
         lastLoginAt: null,

@@ -1,4 +1,7 @@
 import type { UserRole, UserStatus } from "@/lib/auth/admin-access";
+import type { AccountType } from "@/lib/workspace/roles";
+
+type PortalAccount = { role: UserRole; status: UserStatus; accountType: AccountType };
 
 export type PortalActor = {
   id: string;
@@ -15,10 +18,9 @@ export function canAccessPortal(
   return user.status === "ACTIVE";
 }
 
-export function canSignInAsPortalUser(
-  user: Pick<{ role: UserRole; status: UserStatus }, "role" | "status">,
-): boolean {
-  return user.role === "USER" && user.status === "ACTIVE";
+/** Clients only: team accounts have their own workspace. */
+export function canSignInAsPortalUser(user: PortalAccount): boolean {
+  return user.role === "USER" && user.accountType === "EXTERNAL" && user.status === "ACTIVE";
 }
 
 export function getPortalAccessDenialReason(
@@ -36,11 +38,12 @@ export function getPortalAccessDenialReason(
   return null;
 }
 
-export function getPortalSignInDenialReason(
-  user: Pick<{ role: UserRole; status: UserStatus }, "role" | "status">,
-): string | null {
+export function getPortalSignInDenialReason(user: PortalAccount): string | null {
   if (user.role !== "USER") {
     return "insufficient_role";
+  }
+  if (user.accountType !== "EXTERNAL") {
+    return "staff_account";
   }
   return getPortalAccessDenialReason(user);
 }

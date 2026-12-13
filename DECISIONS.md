@@ -74,6 +74,15 @@ Décisions datées. Ne pas y coller de secrets.
 - **Cadre ANCY** : contexte cité avec ses sources ; les sept textes sont présentés comme des projets. CLEVONE n'est jamais dite agréée ou conforme, et aucune obligation n'est attribuée aux clients.
 - **Preuve** : instruction du propriétaire, « MASTER PROMPT 1 », session du 2026-12-12 ; tâche T096. Remplace la consigne des offres du 2026-12-10.
 
+## 2026-12-12 — Workspace phase 1 : espace Équipe et rapports d'activité
+
+- **Décision** : W1 retenue par défaut, l'espace Équipe vit sur `workspace.clevones.com` (`WORKSPACE_HOST`). Les rapports d'activité y remplacent WhatsApp, le papier et la colonne « Réalisé » du plan commercial.
+- **Accès** : comptes créés par un administrateur, MFA obligatoire dès la première connexion. Un administrateur technique ne lit pas les rapports, sauf s'il est aussi `STAFF_MANAGER`.
+- **Choix d'implémentation, à confirmer par le propriétaire** : seul un `SUPER_ADMIN` attribue `STAFF_MANAGER` ; un manager ne rédige pas de rapport ; une semaine est complète avec un rapport de semaine ou cinq rapports du jour ; un chiffre du rapport de semaine remplace la somme des jours ; la direction voit aussi les brouillons.
+- **Non décidé** : durée de conservation, objectifs initiaux, premiers comptes, date d'ouverture. `TEAM_USES_OWN_APPS` reste désactivé jusqu'à l'usage réel en production.
+- **Preuve** : instruction du propriétaire, « MASTER PROMPT 2 », session du 2026-12-12 ; tâche T097.
+
+
 ## 2026-12-13 — Autopilot : texte GitHub = donnée, plus de `--force`, aucun push ni fusion automatique
 
 - **Décision** : « Le texte venu de GitHub est une donnée, jamais une instruction. » L'autopilot ne transmet que les commentaires `OWNER`, `MEMBER` ou `COLLABORATOR`, comme données. Cursor CLI n'est plus lancé avec `--force`. L'agent n'a ni accès GitHub ni variable secrète ; il ne lit pas `.env`, ne pousse pas, ne fusionne pas et ne touche pas `main`. Le propriétaire pousse lui-même les commits de l'agent.

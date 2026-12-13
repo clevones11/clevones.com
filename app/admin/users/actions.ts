@@ -14,11 +14,13 @@ import {
   createManagedUserSchema,
   disableManagedUser,
   ManagedUserError,
+  setStaffRole,
 } from "@/lib/auth/managed-users";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { isStepUpFresh, STEP_UP_MESSAGE } from "@/lib/auth/step-up";
 import { formatZodFieldErrors } from "@/lib/validation/admin-auth";
+import { isStaffRole } from "@/lib/workspace/roles";
 
 export type AdminUsersActionState = {
   error?: string;
@@ -55,14 +57,14 @@ export async function createManagedUserAction(
   }
 
   try {
-    const user = await createManagedUser(parsed.data);
+    const user = await createManagedUser(actor.role, parsed.data);
     const ctx = await getRequestAuditContext();
     await writeAuditLog({
       actorId: actor.id,
       action: auditActions.USER_CREATED,
       entityType: "User",
       entityId: user.id,
-      metadata: { email: user.email, role: user.role, status: user.status },
+      metadata: { email: user.email, role: user.role, staffRole: user.staffRole ?? "none", status: user.status },
       ...ctx,
     });
     revalidatePath(adminRoutes.users);
@@ -106,6 +108,36 @@ export async function disableManagedUserAction(
       return { error: error.message };
     }
     return { error: "Désactivation impossible pour le moment." };
+  }
+}
+
+export async function setStaffRoleAction(
+  _prev: AdminUsersActionState,
+  formData: FormData,
+): Promise<AdminUsersActionState> {
+  const actor = await requireAdmin();
+  if (!isStepUpFresh(actor.mfaVerifiedAt)) {
+    return { error: STEP_UP_MESSAGE };
+  }
+  const requested = formString(formData, "staffRole");
+  if (requested !== "" && !isStaffRole(requested)) {
+    return { error: "Rôle inconnu." };
+  }
+  const next = isStaffRole(requested) ? requested : null;
+  try {
+    const { id, previous } = await setStaffRole(actor.role, formString(formData, "userId"), next);
+    await writeAuditLog({
+      actorId: actor.id,
+      action: auditActions.STAFF_ROLE_CHANGED,
+      entityType: "User",
+      entityId: id,
+      metadata: { from: previous ?? "none", to: next ?? "none" },
+      ...(await getRequestAuditContext()),
+    });
+    revalidatePath(adminRoutes.users);
+    return { ok: true, message: "Rôle enregistré." };
+  } catch (error) {
+    return { error: error instanceof ManagedUserError ? error.message : "Modification impossible pour le moment." };
   }
 }
 

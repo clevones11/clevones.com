@@ -36,6 +36,7 @@ export const enContent = {
     allRightsReserved: "All rights reserved.",
     footerNavigation: "Navigation",
     footerEcosystem: "Ecosystem",
+    teamWorkspace: "Team workspace",
     footerAccess: "Access",
     accessComingSoon: "Coming soon",
     footerSecondary: "More",

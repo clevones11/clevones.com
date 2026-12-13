@@ -77,6 +77,14 @@ export const E2E_PORT = 3100;
 export const E2E_ORIGIN = `http://localhost:${E2E_PORT}`;
 
 /**
+ * Second server on the same build and database, with WORKSPACE_HOST set as in
+ * production. Browsers resolve *.localhost to the loopback interface.
+ */
+export const E2E_SPLIT_PORT = 3101;
+export const E2E_SPLIT_MAIN_ORIGIN = `http://localhost:${E2E_SPLIT_PORT}`;
+export const E2E_SPLIT_WORKSPACE_HOST = `workspace.localhost:${E2E_SPLIT_PORT}`;
+
+/**
  * Random secrets for each run: the server runs in production mode, which
  * refuses default values. They only exist in the git-ignored runtime state.
  */

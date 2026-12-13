@@ -123,7 +123,7 @@ export function buildStaticSecurityHeaders({
 
 /** Private surfaces: never stored by browsers or shared caches. */
 export function isNoStorePath(pathname: string): boolean {
-  return ["/admin", "/portal", "/api", "/sign-in", "/sign-out"].some(
+  return ["/admin", "/portal", "/workspace", "/api", "/sign-in", "/sign-out"].some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }

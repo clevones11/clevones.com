@@ -20,10 +20,12 @@ import { breakUrl, mobileCtaPadding } from "@/lib/ui-classes";
 import { cn } from "@/lib/utils";
 
 type FooterProps = {
+  /** Team workspace address; null while it is not active. */
+  workspaceHref: string | null;
   reserveMobileCtaSpace?: boolean;
 };
 
-export function Footer({ reserveMobileCtaSpace = false }: FooterProps) {
+export function Footer({ workspaceHref, reserveMobileCtaSpace = false }: FooterProps) {
   const pathname = usePathname();
   const locale = getLocaleFromPath(pathname);
   const { shell, pages } = getContent(locale);
@@ -192,6 +194,16 @@ export function Footer({ reserveMobileCtaSpace = false }: FooterProps) {
                 {item.label}
               </Link>
             ))}
+            {workspaceHref ? (
+              // Plain link: the workspace may live on another host.
+              <a
+                href={workspaceHref}
+                rel="nofollow"
+                className="inline-flex min-h-9 items-center transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
+              >
+                {shell.teamWorkspace}
+              </a>
+            ) : null}
           </div>
         </div>
       </Container>

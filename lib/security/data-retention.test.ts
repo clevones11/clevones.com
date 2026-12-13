@@ -22,3 +22,8 @@ describe("contact submission retention", () => {
     assert.equal(retentionCutoff(new Date("2026-03-31T00:00:00Z"), 1).toISOString(), "2026-02-28T00:00:00.000Z");
   });
 });
+
+it("without a decided retention period, --older-than is mandatory", () => {
+  assert.throws(() => parsePurgeArgs(["--apply"], null), PurgeArgsError);
+  assert.deepEqual(parsePurgeArgs(["--older-than=36"], null), { olderThanMonths: 36, apply: false });
+});

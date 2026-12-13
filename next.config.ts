@@ -16,6 +16,8 @@ const e2eDevEntries: NextConfig["onDemandEntries"] =
     : undefined;
 
 const nextConfig: NextConfig = {
+  // `forbidden()`: a real HTTP 403 in the Team workspace.
+  experimental: { authInterrupts: true },
   reactStrictMode: true,
   poweredByHeader: false,
   ...(e2eDevEntries ? { onDemandEntries: e2eDevEntries } : {}),

@@ -12,8 +12,12 @@ export type PurgeArgs = { olderThanMonths: number; apply: boolean };
 
 export class PurgeArgsError extends Error {}
 
-export function parsePurgeArgs(argv: readonly string[]): PurgeArgs {
-  let olderThanMonths = DEFAULT_RETENTION_MONTHS;
+/** `defaultMonths: null` makes --older-than mandatory (no retention decided yet). */
+export function parsePurgeArgs(
+  argv: readonly string[],
+  defaultMonths: number | null = DEFAULT_RETENTION_MONTHS,
+): PurgeArgs {
+  let olderThanMonths = defaultMonths;
   let apply = false;
   let dryRun = false;
   for (const arg of argv) {
@@ -27,6 +31,9 @@ export function parsePurgeArgs(argv: readonly string[]): PurgeArgs {
     } else {
       throw new PurgeArgsError(`Argument inconnu : ${arg}`);
     }
+  }
+  if (olderThanMonths === null) {
+    throw new PurgeArgsError("--older-than=<mois> est obligatoire.");
   }
   if (olderThanMonths < 1 || olderThanMonths > 120) {
     throw new PurgeArgsError("--older-than doit être compris entre 1 et 120 mois.");

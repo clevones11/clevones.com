@@ -36,6 +36,7 @@ export const frContent = {
     allRightsReserved: "Tous droits réservés.",
     footerNavigation: "Navigation",
     footerEcosystem: "Écosystème",
+    teamWorkspace: "Espace équipe",
     footerAccess: "Accès",
     accessComingSoon: "Bientôt disponible",
     footerSecondary: "Plus",

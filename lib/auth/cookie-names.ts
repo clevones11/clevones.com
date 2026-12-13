@@ -4,6 +4,8 @@
  * neither read nor plant them).
  */
 export const ADMIN_MFA_ENROLL_COOKIE = "admin_mfa_enroll";
+export const STAFF_MFA_CHALLENGE_COOKIE = "staff_mfa_challenge";
+export const STAFF_MFA_ENROLL_COOKIE = "staff_mfa_enroll";
 export const PORTAL_MFA_CHALLENGE_COOKIE = "portal_mfa_challenge";
 
 export function authCookieName(base: string, nodeEnv = process.env.NODE_ENV): string {
