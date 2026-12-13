@@ -81,4 +81,3 @@ Décisions datées. Ne pas y coller de secrets.
 - **Conséquences** : l'autopilot n'est plus continu de bout en bout ; il s'arrête à chaque push (`PUSH_APPROVAL_REQUIRED`). Désactivation complète documentée dans `docs/X200_GOVERNANCE.md`.
 - **Non fait, décision du propriétaire** : la branche `main` n'est pas protégée sur GitHub (API : « Branch not protected »).
 - **Preuve** : instruction du propriétaire, session du 2026-12-13 ; tâche T098.
-

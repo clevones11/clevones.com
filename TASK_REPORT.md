@@ -35,7 +35,7 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
 ## Tests réussis
 
-- x200:test : pass 104 fail 1 
+- x200:test : pass 105 fail 0
 - npm test : pass 289 fail 0
 - superviseur avec faux agent : sans --force, sans secret, gh non connecté, push et fusion refusés
 - refus : interrupteur, .env, commit non poussé, HEAD détaché, branche changée
