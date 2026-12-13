@@ -1,11 +1,22 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { hostname } from "node:os";
-import { resolve } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { hostname, tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { buildAutoplanPrompt, hashFileIfExists } from "./lib/x200-autoplan.mjs";
 import { decideAfterAutoplan, decideSupervisorAction } from "./lib/x200-autopilot-cycle.mjs";
+import {
+  autopilotDisabledReason,
+  buildAgentArgs,
+  buildAgentEnv,
+  filterTrustedComments,
+  findSecretFiles,
+  isSecretFileName,
+  ownerPushCommand,
+  workBranchProblem,
+} from "./lib/x200-autopilot-guard.mjs";
+import { buildFastLanePrompt } from "./lib/x200-autopilot-prompts.mjs";
 import {
   acquireLock,
   releaseLock,
@@ -52,7 +63,7 @@ function run(command, args = [], options = {}) {
   return spawnSync(command, args, {
     cwd: ROOT,
     encoding: "utf8",
-    env: process.env,
+    env: options.env || process.env,
     stdio: options.inherit ? "inherit" : "pipe",
     timeout: options.timeout,
   });
@@ -125,7 +136,7 @@ function selectedReadyTask(backlog) {
   return backlog.tasks.find((task) => task.status === "PRÊTE" && !task.requiresHuman) || null;
 }
 
-function writeGate(reason, tasks = []) {
+function writeGate(reason, tasks = [], details = null) {
   mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
   const payload = {
     version: 1,
@@ -140,6 +151,7 @@ function writeGate(reason, tasks = []) {
       requiresHuman: task.requiresHuman,
       nextAction: task.nextAction || null,
     })),
+    ...(details ? { details } : {}),
   };
   writeFileSync(GATE, `${JSON.stringify(payload, null, 2)}\n`, { mode: 0o600 });
   process.stdout.write(`HUMAN_GATE ${reason}: ${tasks.map((task) => task.id).join(", ") || "none"}\n`);
@@ -149,47 +161,132 @@ function clearGate() {
   if (existsSync(GATE)) rmSync(GATE, { force: true });
 }
 
-function taskSummary(task) {
-  return JSON.stringify({
-    id: task.id,
-    title: task.title,
-    objective: task.objective,
-    priority: task.priority,
-    status: task.status,
-    scope: task.scope,
-    acceptanceCriteria: task.acceptanceCriteria,
-    tests: task.tests,
-    risk: task.risk,
-    requiresHuman: task.requiresHuman,
-    nextAction: task.nextAction,
-  }, null, 2);
+function promptFor(backlog) {
+  const busy = backlog.tasks.some((task) => task.status === "EN_COURS" || task.status === "EN_CONTRÔLE");
+  const inControl = backlog.tasks.some((task) => task.status === "EN_CONTRÔLE");
+  return buildFastLanePrompt(backlog, {
+    selectedTask: busy ? null : selectedReadyTask(backlog),
+    githubContext: inControl ? collectGithubContext() : null,
+  });
 }
 
-function promptFor(backlog) {
-  const active = backlog.tasks.filter((task) => task.status === "EN_COURS");
-  if (active.length) {
-    return `MODE X200 FAST-LANE — FEDORA LOCAL AUTOPILOT.\n\nUn agent précédent s'est arrêté ou cette session reprend du travail actif. Lis AGENTS.md, .cursor/rules/clevones.mdc, backlog.json et TASK_REPORT.md. Inspecte HEAD, git status, claims et preuves. Reprends sans rejouer un effet externe incertain. Continue les tâches EN_COURS suivantes jusqu'à quality-gate, rapport, commit/push autorisé et état correct. Si un bail doit être renouvelé, fais-le avec x200:claim. Si un effet externe est incertain, bloque seulement cette tâche et poursuis une tâche indépendante admissible. Ne touche jamais .env, secrets, production, migration réelle, merge main ou paiement réel sans gate propriétaire explicite.\n\nTâches actives:\n${active.map(taskSummary).join("\n\n")}`;
+/**
+ * CI state and trusted comments of the current branch's PR, read by the
+ * supervisor (the agent has no GitHub access). Comments from anyone but the
+ * owner or a collaborator are dropped before the agent sees anything.
+ */
+function collectGithubContext() {
+  const branch = statusSnapshot().branch;
+  const pr = run("gh", ["pr", "view", branch, "--json", "number,state,headRefOid,statusCheckRollup"], { timeout: 30000 });
+  if (pr.status !== 0) return null;
+  let view;
+  try {
+    view = JSON.parse(pr.stdout);
+  } catch {
+    return null;
   }
-
-  const inControl = backlog.tasks.filter((task) => task.status === "EN_CONTRÔLE");
-  if (inControl.length) {
-    return `MODE X200 FAST-LANE — FEDORA LOCAL AUTOPILOT.\n\nRéconcilie les tâches EN_CONTRÔLE ci-dessous. Utilise GitHub/gh et les SHA réels, pas des captures. Vérifie le job quality correspondant à la lane exigée. Si SUCCESS sur le bon SHA et critères satisfaits, finalise la tâche, mets à jour les preuves/rapports de façon compacte, commit/push sur la branche de travail autorisée, puis enchaîne immédiatement la prochaine tâche PRÊTE non sensible dans la même session. Un commentaire [X100-CI] n'est pas bloquant. Ne merge pas main et ne déploie pas.\n\nTâches en contrôle:\n${inControl.map(taskSummary).join("\n\n")}`;
+  const repo = run("gh", ["repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"], { timeout: 30000 });
+  let comments = { kept: [], ignored: 0 };
+  if (repo.status === 0 && /^[\w.-]+\/[\w.-]+$/.test(repo.stdout.trim()) && Number.isInteger(view.number)) {
+    const raw = run("gh", ["api", `repos/${repo.stdout.trim()}/issues/${view.number}/comments?per_page=100`], { timeout: 30000 });
+    if (raw.status === 0) {
+      try {
+        comments = filterTrustedComments(JSON.parse(raw.stdout));
+      } catch {
+        comments = { kept: [], ignored: 0 };
+      }
+    }
   }
+  return {
+    branch,
+    pullRequest: { number: view.number, state: view.state, headSha: view.headRefOid },
+    checks: (view.statusCheckRollup || []).map((check) => ({
+      name: check.name || check.context || null,
+      status: check.status || check.state || null,
+      conclusion: check.conclusion || null,
+    })),
+    trustedComments: comments.kept,
+    ignoredComments: comments.ignored,
+  };
+}
 
-  const selected = selectedReadyTask(backlog);
-  if (selected && !selected.requiresHuman) {
-    return `MODE X200 FAST-LANE — FEDORA LOCAL AUTOPILOT.\n\nExécute TOUTE la tâche ci-dessous de bout en bout sans demander de confirmation de routine. Commence par lire AGENTS.md, PROJECT_CONTEXT.md, PRODUCT_GOAL.md, backlog.json, TASK_REPORT.md et .cursor/rules/clevones.mdc, puis valide x200. Réserve la tâche avec x200:claim, travaille uniquement dans son scope, satisfais les critères, lance les contrôles adaptés, mets à jour TASK_REPORT.md + reports/tasks/<ID>.md + backlog.json de façon compacte, commit et push sur la branche de travail autorisée. Si CI est nécessaire, utilise gh/GitHub pour vérifier le job quality réel et finalise quand la preuve correspond au bon SHA. Continue ensuite automatiquement vers une autre tâche PRÊTE admissible tant que la session le permet. Zéro doublon. Après 3 échecs identiques, change de stratégie ou bloque la tâche avec diagnostic. Ne modifie jamais .env/secrets. Aucun merge main, déploiement, migration production, auth/MFA production, suppression de données ou paiement réel sans gate propriétaire explicite.\n\nTâche cible:\n${taskSummary(selected)}`;
+/** Secret files in the work tree or at the root of the main checkout. Names only. */
+function secretFilesPresent() {
+  const listing = run("git", [
+    "ls-files", "-z", "--others",
+    "-x", "node_modules", "-x", ".next", "-x", ".next-e2e",
+    "-x", "tests/e2e/report", "-x", "tests/e2e/test-results",
+  ]);
+  const found = findSecretFiles(listing.stdout || "");
+  const common = run("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+  if (common.status === 0) {
+    const mainRoot = dirname(common.stdout.trim());
+    if (mainRoot !== ROOT) {
+      for (const name of readdirSync(mainRoot)) {
+        if (isSecretFileName(name)) found.push(join(mainRoot, name));
+      }
+    }
   }
+  return found;
+}
 
+function localMainRef() {
+  const result = run("git", ["rev-parse", "--verify", "--quiet", "refs/heads/main"]);
+  return result.status === 0 ? result.stdout.trim() : null;
+}
+
+/** Local commits that origin does not have yet (after a read-only fetch). */
+function unpushedCommitCount() {
+  run("git", ["fetch", "--quiet", "origin"], { timeout: 60000 });
+  const result = run("git", ["rev-list", "--count", "HEAD", "--not", "--remotes=origin"]);
+  return result.status === 0 ? Number(result.stdout.trim()) : null;
+}
+
+let emptyGhConfigDir = null;
+function agentEnv() {
+  if (!emptyGhConfigDir) {
+    // Empty gh configuration: no token, so gh and git credential lookups fail.
+    emptyGhConfigDir = mkdtempSync(join(tmpdir(), "x200-agent-gh-"));
+  }
+  return buildAgentEnv(process.env, { emptyGhConfigDir });
+}
+
+/**
+ * Hard checks before every agent run. Returns a gate reason or null.
+ */
+function preflight() {
+  const disabled = autopilotDisabledReason({ env: process.env, root: ROOT });
+  if (disabled) return { reason: "AUTOPILOT_DISABLED", details: { by: disabled }, code: 0 };
+  const branchProblem = workBranchProblem(statusSnapshot().branch);
+  if (branchProblem) return { reason: branchProblem, details: null, code: 7 };
+  const secrets = secretFilesPresent();
+  if (secrets.length) return { reason: "SECRET_FILES_PRESENT", details: { files: secrets }, code: 8 };
+  const unpushed = unpushedCommitCount();
+  if (unpushed === null) return { reason: "GIT_STATE_UNKNOWN", details: null, code: 3 };
+  if (unpushed > 0) {
+    return {
+      reason: "PUSH_APPROVAL_REQUIRED",
+      details: { commits: unpushed, command: ownerPushCommand(statusSnapshot().branch) },
+      code: 11,
+      wait: true,
+    };
+  }
+  return null;
+}
+
+/** After an agent run: main must be untouched and the branch unchanged. */
+function postflight(before) {
+  const branch = statusSnapshot().branch;
+  if (workBranchProblem(branch) || branch !== before.branch || localMainRef() !== before.main) {
+    return { reason: "MAIN_OR_BRANCH_CHANGED_BY_AGENT", details: { before: before.branch, after: branch }, code: 9 };
+  }
   return null;
 }
 
 function launchAgent(agentBin, prompt, options, label = "AUTOPILOT") {
-  const args = ["-p", "--force", "--output-format", "text"];
-  if (options.model) args.push("--model", options.model);
-  args.push(prompt);
+  const args = buildAgentArgs({ model: options.model, prompt });
   process.stdout.write(`${label}_AGENT_START bin=${agentBin}\n`);
-  const result = run(agentBin, args, { inherit: true, timeout: options.agentTimeoutMs });
+  const result = run(agentBin, args, { inherit: true, timeout: options.agentTimeoutMs, env: agentEnv() });
   if (result.error?.code === "ETIMEDOUT") {
     process.stderr.write(`${label}_AGENT_TIMEOUT — un nouvel agent reprendra au cycle suivant.\n`);
     return 124;
@@ -258,6 +355,11 @@ function sleep(ms) {
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
+  const disabled = autopilotDisabledReason({ env: process.env, root: ROOT });
+  if (disabled) {
+    process.stdout.write(`AUTOPILOT_DISABLED by=${disabled}\n`);
+    return 0;
+  }
   const agentBin = detectAgent();
   if (!agentBin && !options.dryRun) {
     process.stderr.write("Cursor CLI introuvable. Installer Cursor CLI puis lancer `cursor-agent login` (ou `agent login`).\n");
@@ -296,6 +398,23 @@ async function main() {
         writeGate("X200_VALIDATE_FAILED", []);
         return 4;
       }
+      if (!options.dryRun) {
+        const blocked = preflight();
+        if (blocked) {
+          if (blocked.reason === "AUTOPILOT_DISABLED") {
+            process.stdout.write(`AUTOPILOT_DISABLED by=${blocked.details.by}\n`);
+            return 0;
+          }
+          writeGate(blocked.reason, [], blocked.details);
+          if (blocked.wait && options.daemon && !options.once) {
+            process.stdout.write(`AUTOPILOT_WAIT reason=${blocked.reason} ms=${options.sleepMs}\n`);
+            await sleep(options.sleepMs);
+            cycles -= 1;
+            continue;
+          }
+          return blocked.code;
+        }
+      }
 
       const backlog = readBacklog();
       const humanReady = backlog.tasks.filter((task) => task.status === "PRÊTE" && task.requiresHuman);
@@ -333,7 +452,13 @@ async function main() {
           return 0;
         }
 
+        const guard = { branch: before.branch, main: localMainRef() };
         const exitCode = launchAgent(agentBin, prompt, options, "AUTOPILOT");
+        const changed = postflight(guard);
+        if (changed) {
+          writeGate(changed.reason, [], changed.details);
+          return changed.code;
+        }
         const after = statusSnapshot();
         const progressed = before.head !== after.head || before.backlogHash !== after.backlogHash;
         stalls = progressed ? 0 : stalls + 1;
@@ -404,7 +529,13 @@ async function main() {
       }
 
       const beforePlan = statusSnapshot();
+      const planGuard = { branch: beforePlan.branch, main: localMainRef() };
       const planExit = launchAgent(agentBin, autoplanPrompt, options, "AUTOPLAN");
+      const planChanged = postflight(planGuard);
+      if (planChanged) {
+        writeGate(planChanged.reason, [], planChanged.details);
+        return planChanged.code;
+      }
       const afterPlan = statusSnapshot();
       const backlogAfterPlan = readBacklog();
       const planProgressed = beforePlan.head !== afterPlan.head || beforePlan.backlogHash !== afterPlan.backlogHash;
@@ -491,6 +622,7 @@ async function main() {
       // best-effort heartbeat on exit
     }
     releaseOwnedLock();
+    if (emptyGhConfigDir) rmSync(emptyGhConfigDir, { recursive: true, force: true });
   }
 }
 

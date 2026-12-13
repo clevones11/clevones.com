@@ -66,7 +66,9 @@ export function findX100Comment(comments) {
       typeof comment.body === "string" &&
       comment.body.startsWith(MARKER) &&
       comment.user &&
-      comment.user.type === "Bot",
+      comment.user.type === "Bot" &&
+      // Only the comment this workflow wrote, never one posted by another app.
+      comment.user.login === "github-actions[bot]",
   );
 }
 

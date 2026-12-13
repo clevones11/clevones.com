@@ -1,0 +1,15 @@
+# Cursor must never read these (T098). Defence in depth: the autopilot
+# supervisor also refuses to start when such a file exists in the work tree.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+.npmrc
+.netrc
+.pgpass
