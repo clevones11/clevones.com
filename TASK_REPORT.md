@@ -10,7 +10,7 @@ T097
 
 ## Statut
 
-EN_CONTRÔLE
+TERMINÉE
 
 ## Objectif
 
@@ -18,7 +18,9 @@ Workspace phase 1 : espace Équipe interne et rapports d'activité.
 
 ## Résultat
 
-Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
+Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #27). MERGED=YES, DEPLOYED=NO : la mise en production suit `DEPLOYMENT.md`, section « Espace équipe ».
+
+La même PR de clôture enregistre T098 (PR #28, commit `3fd947f`), dont la CI `main` est verte. Son rapport complet est archivé dans `reports/tasks/T098.md`.
 
 ## Fichiers créés
 
@@ -67,20 +69,22 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=1 (additive, non appliquée en production)
 - aucune dépendance ajoutée
-- MERGED=NO
+- MERGED=YES
 - DEPLOYED=NO
 
 ## Commit
 
-- branche `feat/workspace-rapports`
+- fusion `516d0593de8f9e9ff4c23da028fc64d9550a7bcf` sur `main`
 
 ## Pull Request
 
-- `feat/workspace-rapports` vers `main`, prête à relire ; fusion = décision du propriétaire
+- https://github.com/clevones11/clevones.com/pull/27, fusionnée le 2026-12-13
 
 ## Preuves
 
 - reports/tasks/T097.md
+- T097 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49106123365 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49106123388
+- T098 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49100298999 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49100298972
 
 ## Risques
 

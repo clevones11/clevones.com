@@ -4259,11 +4259,31 @@
           "version": null,
           "at": "2026-12-12T22:01:31.574Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 49106123365",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/49106123365",
+          "version": "516d0593de8f9e9ff4c23da028fc64d9550a7bcf",
+          "at": "2026-12-13T11:57:22Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 49106123388",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/49106123388",
+          "version": "516d0593de8f9e9ff4c23da028fc64d9550a7bcf",
+          "at": "2026-12-13T11:53:23Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main 516d059 réconcilié",
       "id": "T097",
       "title": "Workspace phase 1 : espace Équipe et rapports d'activité",
       "objective": "Permettre aux travailleurs de rédiger et d'envoyer leurs rapports d'activité depuis un espace Équipe interne, et à la direction de les suivre, valider et exporter. Première tranche de T087 et T090, décision W1 retenue (workspace.clevones.com).",
@@ -4314,13 +4334,19 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T097.md",
+        "PR #27 fusionnée par le propriétaire, commit 516d0593de8f9e9ff4c23da028fc64d9550a7bcf",
+        "CI main quality mode=FULL SUCCESS run 49106123365",
+        "CodeQL main SUCCESS run 49106123388",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 8,
       "risk": "high",
       "attempts": 1,
       "requiresHuman": false,
-      "updatedAt": "2026-12-12"
+      "updatedAt": "2026-12-13"
     },
     {
       "project": "clevones.com",
@@ -4339,11 +4365,31 @@
           "version": null,
           "at": "2026-12-13T10:28:05.190Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 49100298999",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/49100298999",
+          "version": "3fd947f66f4915ad9e05aa610de49a36aa70a1b3",
+          "at": "2026-12-13T10:54:45Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 49100298972",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/49100298972",
+          "version": "3fd947f66f4915ad9e05aa610de49a36aa70a1b3",
+          "at": "2026-12-13T10:50:36Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main 3fd947f réconcilié",
       "id": "T098",
       "title": "Autopilot : texte GitHub traité comme donnée, plus de --force, secrets et main hors d'atteinte",
       "objective": "Empêcher l'autopilot local (Cursor CLI) d'obéir à du texte venu de GitHub, de lire des secrets, de pousser, de fusionner ou de toucher main, et documenter sa désactivation complète.",
@@ -4386,8 +4432,14 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T098.md",
+        "PR #28 fusionnée par le propriétaire, commit 3fd947f66f4915ad9e05aa610de49a36aa70a1b3",
+        "CI main quality mode=FULL SUCCESS run 49100298999",
+        "CodeQL main SUCCESS run 49100298972",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 2,
       "risk": "medium",
       "attempts": 1,
@@ -5921,9 +5973,21 @@
       "taskId": "T098",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-13",
+      "taskId": "T097",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main 516d059 réconcilié"
+    },
+    {
+      "at": "2026-12-13",
+      "taskId": "T098",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main 3fd947f réconcilié"
     }
   ],
-  "registryVersion": 167,
+  "registryVersion": 168,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
