@@ -8,6 +8,11 @@ UNIT_PATH="$UNIT_DIR/$UNIT_NAME"
 LOG_DIR="$ROOT/.x200/logs"
 LOCK_PATH="$ROOT/.x200/autopilot.lock"
 
+if [[ -f "$ROOT/.x200/AUTOPILOT_DISABLED" ]]; then
+  echo "Autopilot désactivé (.x200/AUTOPILOT_DISABLED) : installation refusée. Voir docs/X200_GOVERNANCE.md." >&2
+  exit 3
+fi
+
 mkdir -p "$UNIT_DIR" "$LOG_DIR"
 
 resolve_agent() {

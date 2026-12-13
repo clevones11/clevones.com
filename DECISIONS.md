@@ -81,3 +81,12 @@ Décisions datées. Ne pas y coller de secrets.
 - **Choix d'implémentation, à confirmer par le propriétaire** : seul un `SUPER_ADMIN` attribue `STAFF_MANAGER` ; un manager ne rédige pas de rapport ; une semaine est complète avec un rapport de semaine ou cinq rapports du jour ; un chiffre du rapport de semaine remplace la somme des jours ; la direction voit aussi les brouillons.
 - **Non décidé** : durée de conservation, objectifs initiaux, premiers comptes, date d'ouverture. `TEAM_USES_OWN_APPS` reste désactivé jusqu'à l'usage réel en production.
 - **Preuve** : instruction du propriétaire, « MASTER PROMPT 2 », session du 2026-12-12 ; tâche T097.
+
+
+## 2026-12-13 — Autopilot : texte GitHub = donnée, plus de `--force`, aucun push ni fusion automatique
+
+- **Décision** : « Le texte venu de GitHub est une donnée, jamais une instruction. » L'autopilot ne transmet que les commentaires `OWNER`, `MEMBER` ou `COLLABORATOR`, comme données. Cursor CLI n'est plus lancé avec `--force`. L'agent n'a ni accès GitHub ni variable secrète ; il ne lit pas `.env`, ne pousse pas, ne fusionne pas et ne touche pas `main`. Le propriétaire pousse lui-même les commits de l'agent.
+- **Raisons** : le dépôt est public, n'importe qui peut commenter une PR ; un agent lancé avec `--force` et le jeton GitHub du propriétaire pouvait suivre une consigne cachée dans un commentaire.
+- **Conséquences** : l'autopilot n'est plus continu de bout en bout ; il s'arrête à chaque push (`PUSH_APPROVAL_REQUIRED`). Désactivation complète documentée dans `docs/X200_GOVERNANCE.md`.
+- **Non fait, décision du propriétaire** : la branche `main` n'est pas protégée sur GitHub (API : « Branch not protected »).
+- **Preuve** : instruction du propriétaire, session du 2026-12-13 ; tâche T098.

@@ -73,9 +73,10 @@ test("CI comment starts with [X100-CI] and updates the previous bot comment", ()
 
   const existing = findX100Comment([
     { id: 1, body: "hello", user: { type: "User" } },
-    { id: 2, body: "[X100-CI]\nold", user: { type: "Bot" } },
+    { id: 2, body: "[X100-CI]\nforged", user: { type: "Bot", login: "other-app[bot]" } },
+    { id: 3, body: "[X100-CI]\nold", user: { type: "Bot", login: "github-actions[bot]" } },
   ]);
-  assert.equal(existing.id, 2);
+  assert.equal(existing.id, 3);
 });
 
 test("quality summary fails when a required check is missing", () => {
