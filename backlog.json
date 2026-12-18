@@ -4463,11 +4463,31 @@
           "version": null,
           "at": "2026-12-18T19:28:32.485Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 50376499108",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50376499108",
+          "version": "ac2e5ac36cbd767ad7918002521f9003b21037f3",
+          "at": "2026-12-18T20:03:23Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 50376498911",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50376498911",
+          "version": "ac2e5ac36cbd767ad7918002521f9003b21037f3",
+          "at": "2026-12-18T19:57:13Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": "T095",
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main ac2e5ac réconcilié",
       "id": "T099",
       "title": "Scripts ops/bootstrap : trois défauts constatés à l'installation AWS (Ubuntu 24.04)",
       "objective": "Corriger trois défauts constatés par le propriétaire à l'installation du serveur AWS (Ubuntu 24.04.5, SHA afa5fe3) : sshd -t sans /run/sshd (ssh activé par socket) et message d'échec trompeur dans 10-system.sh, invitation à tester SSH affichée avec Session Manager, journal du démarrage d'essai de 30-app.sh refusé par fs.protected_regular.",
@@ -4499,8 +4519,14 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T099.md",
+        "PR #31 fusionnée par le propriétaire, commit ac2e5ac36cbd767ad7918002521f9003b21037f3",
+        "CI main quality mode=FULL SUCCESS run 50376499108 (2e tentative : la 1re a échoué au checkout, github.com injoignable depuis le runner)",
+        "CodeQL main SUCCESS run 50376498911",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 1,
       "risk": "medium",
       "attempts": 1,
@@ -6070,9 +6096,15 @@
       "taskId": "T099",
       "status": "EN_CONTRÔLE",
       "note": "périmètre élargi sur instruction du propriétaire : message SSH avec Session Manager, journal d'essai de 30-app.sh"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T099",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main ac2e5ac réconcilié"
     }
   ],
-  "registryVersion": 172,
+  "registryVersion": 173,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
