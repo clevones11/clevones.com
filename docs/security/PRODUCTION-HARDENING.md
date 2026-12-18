@@ -24,7 +24,7 @@ Règles générales :
 
 - Garder une **seconde session SSH ouverte** pendant toute modification SSH ou pare-feu.
 - Avant toute modification d'un fichier de configuration : `sudo cp -a <fichier> <fichier>.bak-$(date -u +%Y%m%dT%H%M%SZ)`.
-- Tester avant de recharger : `sudo sshd -t`, `sudo nginx -t`.
+- Tester avant de recharger : `sudo sshd -t`, `sudo nginx -t`. Sur Ubuntu 24.04, ssh est activé par socket : tant qu'aucune connexion SSH n'est arrivée, `/run/sshd` n'existe pas et `sshd -t` échoue (« Missing privilege separation directory »). Créez-le d'abord : `sudo install -d -m 0755 /run/sshd`.
 - Ne jamais coller de secret dans un ticket, une PR ou un terminal partagé.
 
 ## 0. Ordre recommandé
@@ -75,8 +75,11 @@ MaxAuthTries 3
 LoginGraceTime 30
 X11Forwarding no
 EOF
-sudo sshd -t && sudo systemctl reload ssh
+sudo install -d -m 0755 /run/sshd
+sudo sshd -t && sudo systemctl try-reload-or-restart ssh
 ```
+
+`try-reload-or-restart` recharge ssh s'il tourne et ne fait rien sinon (activation par socket : sshd lira la configuration à la prochaine connexion). `ops/bootstrap/10-system.sh` fait la même chose.
 
 Puis, **depuis la seconde session**, ouvrir une nouvelle connexion SSH pour confirmer l'accès avant de fermer la première.
 

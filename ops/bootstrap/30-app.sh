@@ -205,8 +205,12 @@ else
   if grep -q . <<<"$(ss -Hltn "( sport = :${APP_PORT} )")"; then
     echec "le port ${APP_PORT} est déjà utilisé : un autre processus tourne (sudo ss -ltnp)."
   fi
-  journal="$(mktemp)"
-  chown "$CLEVONES_USER" "$journal"
+  # Journal dans un dossier privé de root (mktemp -d, 0700), sans chown : root
+  # ouvre le fichier et le processus d'essai hérite du descripteur. Un fichier
+  # appartenant à clevones dans /tmp (partagé, sticky) ne peut pas être ouvert
+  # par root en écriture quand fs.protected_regular est actif (défaut Ubuntu).
+  dossier_essai="$(mktemp -d)"
+  journal="${dossier_essai}/essai.log"
   # shellcheck disable=SC2024  # voulu : root écrit le journal temporaire
   sudo -u "$CLEVONES_USER" -H -- bash -c "cd '${APP_DIR}' && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${APP_PORT}" >"$journal" 2>&1 &
   pid_essai=$!
@@ -214,7 +218,7 @@ else
     kill "$pid_essai" 2>/dev/null || true
     wait "$pid_essai" 2>/dev/null || true
   }
-  trap 'arreter_essai; rm -f "$journal"' EXIT
+  trap 'arreter_essai; rm -f "$journal"; rmdir "$dossier_essai" 2>/dev/null || true' EXIT
   if ! attendre_health; then
     printf '\nDernières lignes du démarrage :\n' >&2
     tail -n 30 "$journal" >&2

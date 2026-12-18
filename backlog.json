@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-18",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -4445,6 +4445,67 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-13"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-18-bootstrap-sshd-run-dir",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-18T19:28:32.485Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": "T095",
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T099",
+      "title": "Scripts ops/bootstrap : trois défauts constatés à l'installation AWS (Ubuntu 24.04)",
+      "objective": "Corriger trois défauts constatés par le propriétaire à l'installation du serveur AWS (Ubuntu 24.04.5, SHA afa5fe3) : sshd -t sans /run/sshd (ssh activé par socket) et message d'échec trompeur dans 10-system.sh, invitation à tester SSH affichée avec Session Manager, journal du démarrage d'essai de 30-app.sh refusé par fs.protected_regular.",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T095"
+      ],
+      "scope": [
+        "ops/bootstrap",
+        "scripts/ops-bootstrap.test.mjs",
+        "docs/security/PRODUCTION-HARDENING.md",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "/run/sshd est créé (0755) avant sshd -t et sshd -T",
+        "ssh.service est rechargé s'il tourne ; s'il est inactif (activation par socket), rien n'échoue et la configuration sera lue à la prochaine connexion",
+        "En cas de refus de sshd -t, le message de sshd est affiché et l'échec n'impose plus de supprimer le fichier de durcissement",
+        "Tests avec faux sshd et systemctl couvrant service actif, socket seul, aucun des deux et configuration refusée",
+        "Avec --acces ssm (défaut AWS), 10-system.sh n'invite plus à tester une nouvelle connexion SSH",
+        "30-app.sh crée le journal d'essai dans un dossier privé de root (mktemp -d), sans chown : root l'ouvre et l'essai hérite du descripteur, compatible avec fs.protected_regular"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [],
+      "estimatedCost": 1,
+      "risk": "medium",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-18"
     }
   ],
   "history": [
@@ -5985,9 +6046,33 @@
       "taskId": "T098",
       "status": "TERMINÉE",
       "note": "quality FULL SUCCESS sur main 3fd947f réconcilié"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T099",
+      "status": "PRÊTE",
+      "note": "créée sur instruction du propriétaire (bug /run/sshd constaté à l'installation AWS, SHA afa5fe3)"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T099",
+      "status": "EN_COURS",
+      "note": "réservation par local:clevone"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T099",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T099",
+      "status": "EN_CONTRÔLE",
+      "note": "périmètre élargi sur instruction du propriétaire : message SSH avec Session Manager, journal d'essai de 30-app.sh"
     }
   ],
-  "registryVersion": 168,
+  "registryVersion": 172,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

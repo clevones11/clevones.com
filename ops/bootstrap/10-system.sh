@@ -225,14 +225,18 @@ MaxAuthTries 3
 LoginGraceTime 30
 X11Forwarding no
 EOF
-if [[ "$DRY_RUN" -eq 0 ]]; then
-  sshd -t || echec "la configuration SSH est invalide (sshd -t). Rien n'a été rechargé. Supprimez /etc/ssh/sshd_config.d/10-clevones-hardening.conf puis relancez."
-  systemctl try-reload-or-restart ssh
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  info "[dry-run] créer /run/sshd, vérifier la configuration (sshd -t), puis recharger ssh.service s'il tourne"
+else
+  # /run/sshd est créé ici avant « sshd -t » et « sshd -T » (activation par socket).
+  appliquer_config_ssh /run/sshd
   effectif="$(sshd -T 2>/dev/null | grep -Ei '^(permitrootlogin|passwordauthentication) ' | tr '\n' ' ')"
   [[ "$effectif" == *"permitrootlogin no"* && "$effectif" == *"passwordauthentication no"* ]] \
     || echec "réglages SSH effectifs inattendus : ${effectif}"
   ok "SSH : ${effectif}"
-  info "Vérifiez MAINTENANT depuis votre ordinateur qu'une NOUVELLE connexion SSH fonctionne, avant de fermer quoi que ce soit."
+  if [[ "$acces" == "ssh" ]]; then
+    info "Vérifiez MAINTENANT depuis votre ordinateur qu'une NOUVELLE connexion SSH fonctionne, avant de fermer quoi que ce soit."
+  fi
 fi
 
 # --- 8. Pare-feu ufw ----------------------------------------------------------
