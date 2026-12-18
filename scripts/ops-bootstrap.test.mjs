@@ -445,3 +445,24 @@ test("10-system.sh : /run/sshd créé avant sshd -t et sshd -T, plus de try-relo
   const fonction = commun.slice(commun.indexOf("appliquer_config_ssh() {"));
   assert.ok(fonction.indexOf('install -d -m 0755 "$privsep"') < fonction.indexOf("sshd -t"), "dossier avant le test");
 });
+
+test("10-system.sh : avec Session Manager, pas d'invitation à tester une connexion SSH", () => {
+  const text = readFileSync(SCRIPTS[0], "utf8");
+  const message = text.indexOf("Vérifiez MAINTENANT depuis votre ordinateur qu'une NOUVELLE connexion SSH fonctionne");
+  assert.ok(message > 0);
+  const avant = text.slice(0, message).split("\n").slice(-2)[0];
+  assert.match(avant, /^\s*if \[\[ "\$acces" == "ssh" \]\]; then$/, "message réservé à l'accès SSH");
+});
+
+// fs.protected_regular (actif sur Ubuntu) interdit à root d'ouvrir en écriture,
+// dans /tmp (partagé, sticky), un fichier appartenant à un autre utilisateur.
+test("30-app.sh : journal d'essai dans un dossier privé de root, sans chown", () => {
+  const text = readFileSync(SCRIPTS[2], "utf8");
+  const bloc = text.slice(text.indexOf('dossier_essai="$(mktemp -d)"'), text.indexOf("pid_essai=$!"));
+  assert.ok(bloc.length > 0, "dossier privé créé par mktemp -d");
+  assert.match(bloc, /^\s*journal="\$\{dossier_essai\}\/essai\.log"$/m);
+  assert.match(bloc, /sudo -u "\$CLEVONES_USER"[^\n]*>"\$journal" 2>&1 &$/m, "root ouvre le journal, l'essai hérite du descripteur");
+  assert.doesNotMatch(text, /chown[^\n]*\$journal/, "aucun chown du journal");
+  assert.doesNotMatch(text, /journal="\$\(mktemp\)"/, "plus de fichier directement dans /tmp");
+  assert.match(text, /trap '[^']*rm -f "\$journal"; rmdir "\$dossier_essai"/, "nettoyage du dossier");
+});

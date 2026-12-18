@@ -4469,8 +4469,8 @@
       "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
       "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
       "id": "T099",
-      "title": "Socle système : /run/sshd créé avant sshd -t, ssh activé par socket (Ubuntu 24.04)",
-      "objective": "Corriger l'étape 7/9 de ops/bootstrap/10-system.sh, qui échoue sur Ubuntu 24.04 (« Missing privilege separation directory: /run/sshd ») quand ssh n'a encore reçu aucune connexion, et rendre le message d'échec exact.",
+      "title": "Scripts ops/bootstrap : trois défauts constatés à l'installation AWS (Ubuntu 24.04)",
+      "objective": "Corriger trois défauts constatés par le propriétaire à l'installation du serveur AWS (Ubuntu 24.04.5, SHA afa5fe3) : sshd -t sans /run/sshd (ssh activé par socket) et message d'échec trompeur dans 10-system.sh, invitation à tester SSH affichée avec Session Manager, journal du démarrage d'essai de 30-app.sh refusé par fs.protected_regular.",
       "priority": "P1",
       "owner": "claude",
       "dependencies": [
@@ -4489,7 +4489,9 @@
         "/run/sshd est créé (0755) avant sshd -t et sshd -T",
         "ssh.service est rechargé s'il tourne ; s'il est inactif (activation par socket), rien n'échoue et la configuration sera lue à la prochaine connexion",
         "En cas de refus de sshd -t, le message de sshd est affiché et l'échec n'impose plus de supprimer le fichier de durcissement",
-        "Tests avec faux sshd et systemctl couvrant service actif, socket seul, aucun des deux et configuration refusée"
+        "Tests avec faux sshd et systemctl couvrant service actif, socket seul, aucun des deux et configuration refusée",
+        "Avec --acces ssm (défaut AWS), 10-system.sh n'invite plus à tester une nouvelle connexion SSH",
+        "30-app.sh crée le journal d'essai dans un dossier privé de root (mktemp -d), sans chown : root l'ouvre et l'essai hérite du descripteur, compatible avec fs.protected_regular"
       ],
       "tests": [
         "npm run x200:validate",
@@ -6062,9 +6064,15 @@
       "taskId": "T099",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T099",
+      "status": "EN_CONTRÔLE",
+      "note": "périmètre élargi sur instruction du propriétaire : message SSH avec Session Manager, journal d'essai de 30-app.sh"
     }
   ],
-  "registryVersion": 171,
+  "registryVersion": 172,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

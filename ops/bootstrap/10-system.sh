@@ -234,7 +234,9 @@ else
   [[ "$effectif" == *"permitrootlogin no"* && "$effectif" == *"passwordauthentication no"* ]] \
     || echec "réglages SSH effectifs inattendus : ${effectif}"
   ok "SSH : ${effectif}"
-  info "Vérifiez MAINTENANT depuis votre ordinateur qu'une NOUVELLE connexion SSH fonctionne, avant de fermer quoi que ce soit."
+  if [[ "$acces" == "ssh" ]]; then
+    info "Vérifiez MAINTENANT depuis votre ordinateur qu'une NOUVELLE connexion SSH fonctionne, avant de fermer quoi que ce soit."
+  fi
 fi
 
 # --- 8. Pare-feu ufw ----------------------------------------------------------
