@@ -3,7 +3,7 @@
 // ops/bootstrap/lib/commun.sh, configuration Nginx et systemd, guide.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -338,4 +338,110 @@ test("guide AWS : Paid plan, références existantes, --cloud=aws aux étapes 2 
   }
   assert.doesNotMatch(guide, /postgres(?:ql)?:\/\/[^\s`]*:[^\s`]*@/);
   assert.match(read("docs/deploy/NOUVEAU-SERVEUR.md"), /NOUVEAU-SERVEUR-AWS\.md/);
+});
+
+// --- Étape 7/9 : /run/sshd et activation par socket (Ubuntu 24.04) -------------
+
+// Faux sshd et systemctl : sshd -t échoue comme le vrai si le dossier de
+// séparation de privilèges manque ; systemctl note ses appels dans un journal.
+function fauxSsh(dir) {
+  const bin = join(dir, "bin");
+  mkdirSync(bin);
+  writeFileSync(
+    join(bin, "sshd"),
+    `#!/usr/bin/env bash
+[[ "$1" == "-t" ]] || exit 2
+if [[ ! -d "$FAUX_PRIVSEP" ]]; then echo "Missing privilege separation directory: $FAUX_PRIVSEP" >&2; exit 255; fi
+if [[ -n "\${FAUX_SSHD_ERREUR:-}" ]]; then echo "$FAUX_SSHD_ERREUR" >&2; exit 255; fi
+exit 0
+`,
+    { mode: 0o755 },
+  );
+  writeFileSync(
+    join(bin, "systemctl"),
+    `#!/usr/bin/env bash
+printf '%s\\n' "$*" >> "$FAUX_JOURNAL"
+case "$*" in
+  "is-active --quiet ssh.service") [[ "$FAUX_SERVICE" == active ]] ;;
+  "is-active --quiet ssh.socket") [[ "$FAUX_SOCKET" == active ]] ;;
+  "reload ssh.service") [[ "$FAUX_SERVICE" == active ]] || { echo "ssh.service is not active, cannot reload." >&2; exit 1; } ;;
+  *) exit 1 ;;
+esac
+`,
+    { mode: 0o755 },
+  );
+  return bin;
+}
+
+function appliquerSsh({ service, socket, erreur = "" }) {
+  const dir = mkdtempSync(join(tmpdir(), "sshd-"));
+  const privsep = join(dir, "run", "sshd");
+  const journal = join(dir, "systemctl.log");
+  writeFileSync(journal, "");
+  const bin = fauxSsh(dir);
+  const run = withCommun(`appliquer_config_ssh "${privsep}"`, {
+    PATH: `${bin}:${process.env.PATH}`,
+    FAUX_PRIVSEP: privsep,
+    FAUX_JOURNAL: journal,
+    FAUX_SERVICE: service,
+    FAUX_SOCKET: socket,
+    FAUX_SSHD_ERREUR: erreur,
+  });
+  const result = {
+    run,
+    appels: readFileSync(journal, "utf8").trim().split("\n").filter(Boolean),
+    privsepMode: existsSync(privsep) ? statSync(privsep).mode & 0o777 : null,
+  };
+  rmSync(dir, { recursive: true, force: true });
+  return result;
+}
+
+test("appliquer_config_ssh : crée /run/sshd avant sshd -t, sans recharger un ssh.service inactif", () => {
+  const { run, appels, privsepMode } = appliquerSsh({ service: "inactive", socket: "active" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(privsepMode, 0o755);
+  assert.match(run.stdout, /sshd -t : configuration SSH valide/);
+  assert.match(run.stdout, /activation par socket/);
+  assert.deepEqual(appels, ["is-active --quiet ssh.service", "is-active --quiet ssh.socket"]);
+});
+
+test("appliquer_config_ssh : recharge ssh.service quand il tourne", () => {
+  const { run, appels } = appliquerSsh({ service: "active", socket: "active" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(appels.includes("reload ssh.service"), appels.join(" | "));
+  assert.match(run.stdout, /ssh\.service rechargé/);
+});
+
+test("appliquer_config_ssh : ni service ni socket actifs, avertit sans échouer", () => {
+  const { run, appels } = appliquerSsh({ service: "inactive", socket: "inactive" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(!appels.includes("reload ssh.service"));
+  assert.match(run.stderr, /ni ssh\.service ni ssh\.socket ne sont actifs/);
+});
+
+test("appliquer_config_ssh : configuration refusée, message de sshd affiché, rien rechargé", () => {
+  const { run, appels } = appliquerSsh({
+    service: "active",
+    socket: "active",
+    erreur: "/etc/ssh/sshd_config.d/50-autre.conf line 3: Bad configuration option: Foo",
+  });
+  assert.notEqual(run.status, 0);
+  assert.deepEqual(appels, [], "aucun appel à systemctl");
+  assert.match(run.stderr, /sshd -t : \/etc\/ssh\/sshd_config\.d\/50-autre\.conf line 3: Bad configuration option: Foo/);
+  assert.match(run.stderr, /Rien n'a été rechargé/);
+  assert.match(run.stderr, /d'un autre fichier de \/etc\/ssh\/sshd_config/);
+  assert.doesNotMatch(run.stderr, /Supprimez/, "ne conseille plus de supprimer le durcissement");
+});
+
+test("10-system.sh : /run/sshd créé avant sshd -t et sshd -T, plus de try-reload-or-restart", () => {
+  const text = readFileSync(SCRIPTS[0], "utf8");
+  const appel = text.indexOf("appliquer_config_ssh /run/sshd");
+  assert.ok(appel > 0, "étape 7 passe par appliquer_config_ssh");
+  assert.ok(appel < text.indexOf("$(sshd -T 2>/dev/null"), "avant sshd -T");
+  assert.doesNotMatch(text, /^\s*sshd -t\b/m, "pas de sshd -t direct");
+  assert.doesNotMatch(text, /try-reload-or-restart ssh/);
+  assert.doesNotMatch(text, /Supprimez \/etc\/ssh\/sshd_config\.d\/10-clevones-hardening\.conf puis relancez/);
+  const commun = readFileSync(COMMUN, "utf8");
+  const fonction = commun.slice(commun.indexOf("appliquer_config_ssh() {"));
+  assert.ok(fonction.indexOf('install -d -m 0755 "$privsep"') < fonction.indexOf("sshd -t"), "dossier avant le test");
 });

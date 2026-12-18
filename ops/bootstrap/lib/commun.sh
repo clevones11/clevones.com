@@ -151,6 +151,34 @@ exiger_seconde_session() {
   echec "ouvrez d'abord une SECONDE session SSH vers ce serveur et laissez-la ouverte (guide, étape 2). Elle sert de secours si SSH ou le pare-feu se ferment par erreur."
 }
 
+# Vérifie la configuration sshd puis la fait prendre en compte.
+# Ubuntu 24.04 active ssh par socket : tant qu'aucune connexion SSH n'est
+# arrivée (accès par Session Manager, par exemple), ssh.service est inactif et
+# le dossier de séparation de privilèges /run/sshd n'existe pas. « sshd -t »
+# échoue alors avec « Missing privilege separation directory: /run/sshd ».
+# On crée donc ce dossier avant de tester (mêmes droits que ssh.service), et
+# on ne recharge ssh.service que s'il tourne : sinon, sshd lira la nouvelle
+# configuration à son prochain démarrage.
+# Argument facultatif : dossier de séparation de privilèges (tests).
+appliquer_config_ssh() {
+  local privsep="${1:-/run/sshd}" sortie
+  install -d -m 0755 "$privsep"
+  if ! sortie="$(sshd -t 2>&1)"; then
+    printf '%s\n' "${sortie:-(aucun message)}" | sed 's/^/    sshd -t : /' >&2
+    echec "sshd -t refuse la configuration SSH (message ci-dessus). Rien n'a été rechargé : le service ssh et les sessions ouvertes sont inchangés. La cause peut venir du fichier de durcissement /etc/ssh/sshd_config.d/10-clevones-hardening.conf, d'un autre fichier de /etc/ssh/sshd_config ou /etc/ssh/sshd_config.d/, ou du système (dossier, clé d'hôte, droits). Corrigez ce que sshd signale, puis relancez."
+  fi
+  ok "sshd -t : configuration SSH valide"
+  if systemctl is-active --quiet ssh.service; then
+    systemctl reload ssh.service \
+      || echec "le rechargement de ssh.service a échoué. Les sessions ouvertes restent actives. Consultez : sudo systemctl status ssh.service ; sudo journalctl -u ssh.service -n 50"
+    ok "ssh.service rechargé"
+  elif systemctl is-active --quiet ssh.socket; then
+    ok "ssh.service inactif, ssh.socket actif (activation par socket) : sshd lira la nouvelle configuration à la prochaine connexion SSH"
+  else
+    avert "ni ssh.service ni ssh.socket ne sont actifs : sshd lira la nouvelle configuration à son prochain démarrage."
+  fi
+}
+
 # --- Fichier .env (jamais affiché) -----------------------------------------
 
 # Affiche sur la sortie standard la valeur d'une clé (ligne non commentée),

@@ -6,46 +6,47 @@
 
 ## ID
 
-T097
+T099
 
 ## Statut
 
-TERMINÉE
+EN_CONTRÔLE
 
 ## Objectif
 
-Workspace phase 1 : espace Équipe interne et rapports d'activité.
+Corriger l'étape 7/9 de `ops/bootstrap/10-system.sh` : sur Ubuntu 24.04, `sshd -t` échoue (« Missing privilege separation directory: /run/sshd ») tant que ssh, activé par socket, n'a reçu aucune connexion. Constaté par le propriétaire à l'installation du serveur AWS (Ubuntu 24.04.5, SHA `afa5fe3`), contourné à la main par `install -d -m 0755 /run/sshd`.
 
 ## Résultat
 
-Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #27). MERGED=YES, DEPLOYED=NO : la mise en production suit `DEPLOYMENT.md`, section « Espace équipe ».
+Implémenté et testé localement. Nouvelle fonction `appliquer_config_ssh` dans `ops/bootstrap/lib/commun.sh`, appelée par l'étape 7 :
 
-La même PR de clôture enregistre T098 (PR #28, commit `3fd947f`), dont la CI `main` est verte. Son rapport complet est archivé dans `reports/tasks/T098.md`.
+- crée `/run/sshd` (0755) avant `sshd -t`, donc aussi avant `sshd -T` ;
+- recharge `ssh.service` seulement s'il tourne ; s'il est inactif et que `ssh.socket` est actif, rien n'échoue : sshd lira la configuration à la prochaine connexion ; si aucun des deux n'est actif, simple avertissement ;
+- en cas de refus, affiche le message de `sshd -t` et indique les causes possibles (fichier de durcissement, autre fichier de configuration, système) au lieu de conseiller de supprimer le durcissement.
+
+`docs/security/PRODUCTION-HARDENING.md` : même correction pour la procédure manuelle (`reload` remplacé par `try-reload-or-restart`, création de `/run/sshd`).
 
 ## Fichiers créés
 
-- `lib/workspace/*`, `app/workspace/**`, `app/api/workspace/export/route.ts`, `components/workspace/*`
-- `prisma/migrations/20261212120000_add_workspace_reports`, `scripts/data-purge-reports.ts`, `ops/nginx/workspace.clevones.com.conf`
-- `lib/auth/integration/workspace-postgres.test.ts`, `tests/e2e/workspace.spec.ts`
-- `docs/workspace/RAPPORTS.md`, `reports/tasks/T097.md`
+- `reports/tasks/T099.md`
 
 ## Fichiers modifiés
 
-- `prisma/schema.prisma`, `middleware.ts`, `next.config.ts`, `instrumentation.ts`, `.env.example`, `package.json` (scripts seulement)
-- `lib/auth/*` (flux MFA, portail réservé aux clients, comptes gérés), `/admin/users` et son API, pied de page, composants MFA
-- `DEPLOYMENT.md`, `DECISIONS.md`, blueprint, `docs/ROLES_AND_PERMISSIONS.md`, `backlog.json`, `BACKLOG.md`
+- `ops/bootstrap/lib/commun.sh`, `ops/bootstrap/10-system.sh`
+- `scripts/ops-bootstrap.test.mjs`
+- `docs/security/PRODUCTION-HARDENING.md`
+- `backlog.json`, `BACKLOG.md`, `reports/tasks/T097.md` (archive du rapport T097)
 
 ## Commandes
 
-- x200:quality-gate T097, x200:test, npm test, test:mfa:postgres, lint, tsc, build, playwright test, prisma migrate deploy, x200:scan-secrets, git diff --check
+- x200:quality-gate T099, x200:test, x200:scan-secrets, git diff --check
 
 ## Tests réussis
 
-- x200:quality-gate T097 : 8/8, sur l'état de code de cette branche
-- npm test 316/316 ; intégration PostgreSQL 12/12 ; x200:test 94 réussis, 1 ignoré
-- Playwright complet sur build de production, dont `workspace.spec.ts` (parcours entier, 403, step-up, deux hôtes)
-- migration appliquée sur base vide et sur base au schéma de `main` avec comptes
-- captures 375 et 1280 px : `tests/e2e/evidence/workspace-*.png` (hors Git, jointes à l'artefact CI)
+- x200:quality-gate T099 : 4/4
+- x200:test : 110 réussis, 1 ignoré, 0 échec
+- `scripts/ops-bootstrap.test.mjs` : 23/23, dont 5 nouveaux (faux `sshd` et `systemctl`) : socket seul, service actif, aucun des deux, configuration refusée, ordre dans `10-system.sh`
+- les mêmes tests sur l'ancien code : 5 échecs, dont « Missing privilege separation directory »
 
 ## Tests échoués
 
@@ -53,42 +54,41 @@ La même PR de clôture enregistre T098 (PR #28, commit `3fd947f`), dont la CI `
 
 ## Lint
 
-- PASS
+- non concerné (aucun fichier TypeScript)
 
 ## Type-check
 
-- PASS
+- non concerné
 
 ## Build
 
-- PASS
+- non concerné
 
 ## Sécurité
 
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
-- PRISMA_MIGRATION=1 (additive, non appliquée en production)
+- PRISMA_MIGRATION=0
 - aucune dépendance ajoutée
-- MERGED=YES
-- DEPLOYED=NO
+- shellcheck : exécuté par la CI (absent du poste local)
+- MERGED=NO
+- DEPLOYED=NO : le serveur AWS reprendra l'étape 2 avec le SHA fusionné, à l'initiative du propriétaire
 
 ## Commit
 
-- fusion `516d0593de8f9e9ff4c23da028fc64d9550a7bcf` sur `main`
+- à venir
 
 ## Pull Request
 
-- https://github.com/clevones11/clevones.com/pull/27, fusionnée le 2026-12-13
+- à venir
 
 ## Preuves
 
-- reports/tasks/T097.md
-- T097 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49106123365 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49106123388
-- T098 : CI `main` https://github.com/clevones11/clevones.com/actions/runs/49100298999 (`quality` FULL) ; CodeQL https://github.com/clevones11/clevones.com/actions/runs/49100298972
+- reports/tasks/T099.md
 
 ## Risques
 
-- aucun
+- testé avec de faux `sshd` et `systemctl`, pas sur un vrai Ubuntu 24.04 : à confirmer en relançant `10-system.sh --cloud=aws` sur le serveur
 
 ## Blocage
 

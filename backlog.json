@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-18",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -4445,6 +4445,65 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-13"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-18-bootstrap-sshd-run-dir",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-18T19:28:32.485Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": "T095",
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T099",
+      "title": "Socle système : /run/sshd créé avant sshd -t, ssh activé par socket (Ubuntu 24.04)",
+      "objective": "Corriger l'étape 7/9 de ops/bootstrap/10-system.sh, qui échoue sur Ubuntu 24.04 (« Missing privilege separation directory: /run/sshd ») quand ssh n'a encore reçu aucune connexion, et rendre le message d'échec exact.",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T095"
+      ],
+      "scope": [
+        "ops/bootstrap",
+        "scripts/ops-bootstrap.test.mjs",
+        "docs/security/PRODUCTION-HARDENING.md",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "/run/sshd est créé (0755) avant sshd -t et sshd -T",
+        "ssh.service est rechargé s'il tourne ; s'il est inactif (activation par socket), rien n'échoue et la configuration sera lue à la prochaine connexion",
+        "En cas de refus de sshd -t, le message de sshd est affiché et l'échec n'impose plus de supprimer le fichier de durcissement",
+        "Tests avec faux sshd et systemctl couvrant service actif, socket seul, aucun des deux et configuration refusée"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [],
+      "estimatedCost": 1,
+      "risk": "medium",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-18"
     }
   ],
   "history": [
@@ -5985,9 +6044,27 @@
       "taskId": "T098",
       "status": "TERMINÉE",
       "note": "quality FULL SUCCESS sur main 3fd947f réconcilié"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T099",
+      "status": "PRÊTE",
+      "note": "créée sur instruction du propriétaire (bug /run/sshd constaté à l'installation AWS, SHA afa5fe3)"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T099",
+      "status": "EN_COURS",
+      "note": "réservation par local:clevone"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T099",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 168,
+  "registryVersion": 171,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

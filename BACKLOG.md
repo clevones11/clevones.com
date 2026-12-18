@@ -3,14 +3,14 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 168
+- Registre : 171
 - Mode : single-executor
-- Mis à jour : 2026-12-13
+- Mis à jour : 2026-12-18
 
 ## Compteurs
 
 - EN_COURS : 0
-- EN_CONTRÔLE : 0
+- EN_CONTRÔLE : 1
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
@@ -84,3 +84,4 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T096 | P1 | TERMINÉE | Trois expertises, une promesse de sécurité : sites web, applications web sur mesure, cybersécurité | non |
 | T097 | P1 | TERMINÉE | Workspace phase 1 : espace Équipe et rapports d'activité | non |
 | T098 | P1 | TERMINÉE | Autopilot : texte GitHub traité comme donnée, plus de --force, secrets et main hors d'atteinte | non |
+| T099 | P1 | EN_CONTRÔLE | Socle système : /run/sshd créé avant sshd -t, ssh activé par socket (Ubuntu 24.04) | non |
