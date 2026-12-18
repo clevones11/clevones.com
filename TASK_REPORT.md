@@ -6,59 +6,54 @@
 
 ## ID
 
-T099
+T100
 
 ## Statut
 
-TERMINÉE
+EN_CONTRÔLE
 
 ## Objectif
 
-Corriger trois défauts des scripts `ops/bootstrap`, constatés par le propriétaire à l'installation du serveur AWS (Ubuntu 24.04.5, SHA `afa5fe3`) et contournés à la main :
-
-1. `10-system.sh`, étape 7/9 : `sshd -t` échoue (« Missing privilege separation directory: /run/sshd ») tant que ssh, activé par socket, n'a reçu aucune connexion ; le message d'échec conseille à tort de supprimer le durcissement.
-2. `10-system.sh --cloud=aws` : invitation à tester une nouvelle connexion SSH, alors que l'accès se fait par Session Manager.
-3. `30-app.sh` : journal du démarrage d'essai créé dans `/tmp`, donné à `clevones` puis ouvert par root ; `fs.protected_regular` refuse (« Permission denied »), l'essai ne démarre pas et `/health` échoue.
+Défaut 4 constaté par le propriétaire à l'installation du serveur AWS : l'étape 4/4 de `ops/bootstrap/50-nginx.sh` a échoué avant la bascule DNS (`clevones.com` résolvait encore vers l'ancienne IP GCP), alors que le Nginx local répondait 200 à `curl --resolve clevones.com:80:127.0.0.1 http://clevones.com/health`. Demande complémentaire : vérifier qu'une relance de `50-nginx.sh` après Certbot n'écrase pas les blocs HTTPS.
 
 ## Résultat
 
-Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #31, commit `ac2e5ac`). MERGED=YES, DEPLOYED=NO : à vérifier sur le serveur AWS en relançant les scripts avec ce SHA.
+Implémenté et testé localement.
 
-Nouvelle fonction `appliquer_config_ssh` dans `ops/bootstrap/lib/commun.sh`, appelée par l'étape 7 :
-
-- crée `/run/sshd` (0755) avant `sshd -t`, donc aussi avant `sshd -T` ;
-- recharge `ssh.service` seulement s'il tourne ; s'il est inactif et que `ssh.socket` est actif, rien n'échoue : sshd lira la configuration à la prochaine connexion ; si aucun des deux n'est actif, simple avertissement ;
-- en cas de refus, affiche le message de `sshd -t` et indique les causes possibles (fichier de durcissement, autre fichier de configuration, système) au lieu de conseiller de supprimer le durcissement.
-
-Défaut 2 : le message « Vérifiez MAINTENANT… NOUVELLE connexion SSH » n'apparaît plus qu'avec `--acces ssh`.
-
-Défaut 3 : le journal d'essai est créé dans un dossier privé de root (`mktemp -d`, 0700), sans `chown`. Root ouvre le fichier et le processus d'essai hérite du descripteur. Le dossier est supprimé à la sortie.
-
-`docs/security/PRODUCTION-HARDENING.md` : même correction pour la procédure manuelle (`reload` remplacé par `try-reload-or-restart`, création de `/run/sshd`).
+- **Contrôles 4/4** (`controles_nginx_locaux`, `ops/bootstrap/lib/commun.sh`) : toutes les requêtes nommées passent par `curl --resolve <nom>:80:127.0.0.1` (ou `:443`), donc par le Nginx local et jamais par le DNS public. `/health` est réessayé jusqu'à 10 s.
+- **Relance après Certbot** : le code existant laissait déjà intact un fichier contenant « managed by Certbot ». Mais les contrôles attendaient alors 200 en HTTP et auraient échoué (Certbot répond 301 vers HTTPS), avec un message trompeur. Maintenant :
+  - HTTPS reconnu par la marque de Certbot, `ssl_certificate` ou `listen … 443` (`site_nginx_en_https`) ;
+  - fichier conservé octet pour octet, sauf `--forcer` (sauvegarde `*.bak-<date>`) ;
+  - refus si `sites-enabled/clevones.com.conf` est un fichier ordinaire au lieu d'un lien ;
+  - contrôles en HTTPS (certificat vérifié par curl), redirection HTTP → HTTPS, www → domaine nu ; sortie `NGINX_HTTPS_OK`.
+- Constat : à `afa5fe3`, le contrôle `/health` visait déjà `http://127.0.0.1/health` avec l'en-tête `Host: clevones.com`, sans résolution DNS. Je n'ai pas pu reproduire le passage par le DNS. `--resolve` produit la même requête en HTTP et reste indispensable en HTTPS (SNI et vérification du certificat).
 
 ## Fichiers créés
 
-- `reports/tasks/T099.md`
+- aucun
 
 ## Fichiers modifiés
 
-- `ops/bootstrap/lib/commun.sh`, `ops/bootstrap/10-system.sh`, `ops/bootstrap/30-app.sh`
+- `ops/bootstrap/50-nginx.sh`, `ops/bootstrap/lib/commun.sh`
 - `scripts/ops-bootstrap.test.mjs`
-- `docs/security/PRODUCTION-HARDENING.md`
-- `backlog.json`, `BACKLOG.md`, `reports/tasks/T097.md` (archive du rapport T097)
+- `docs/deploy/NOUVEAU-SERVEUR.md`
+- `backlog.json`, `BACKLOG.md`, `reports/tasks/T099.md` (archive du rapport T099), `reports/tasks/T100.md`
 
 ## Commandes
 
-- x200:quality-gate T099, x200:test, x200:scan-secrets, git diff --check
+- x200:quality-gate T100, x200:test, x200:scan-secrets, git diff --check, shellcheck
 
 ## Tests réussis
 
-- x200:quality-gate T099 : 4/4
-- x200:test : 112 réussis, 1 ignoré, 0 échec
-- `scripts/ops-bootstrap.test.mjs` : 25/25, dont 7 nouveaux. Défaut 1 : 5 tests avec faux `sshd` et `systemctl` (socket seul, service actif, aucun des deux, configuration refusée, ordre dans `10-system.sh`). Défauts 2 et 3 : un test chacun
-- les nouveaux tests sur l'ancien code : 7 échecs
-- défaut 3 reproduit dans un conteneur `ubuntu:24.04` (`fs.protected_regular=1`, root et un utilisateur `clevones`) : ancien code « Permission denied », nouveau code écrit par `clevones` dans un dossier `700 root`
-- shellcheck 0.12.0 (image `koalaman/shellcheck:stable`), options de la CI, 10 scripts : aucun avertissement
+- x200:quality-gate T100 : 4/4 ; x200:test : 120 réussis, 1 ignoré
+- `scripts/ops-bootstrap.test.mjs` : 33/33, dont 8 nouveaux :
+  - relance après Certbot : fichier au format Certbot inchangé, sans sauvegarde ;
+  - HTTPS reconnu sans la marque ; version du dépôt reconnue comme HTTP ;
+  - site HTTP mis à jour ; `--forcer` remplace avec sauvegarde ;
+  - refus d'un fichier ordinaire dans `sites-enabled` ;
+  - faux curl qui envoie vers « l'ancien serveur » (404) toute requête sans `--resolve` : contrôles HTTP avant Certbot, HTTPS après Certbot, échec des contrôles HTTP sur un site HTTPS ;
+  - appels de `50-nginx.sh`
+- shellcheck 0.12.0, options de la CI : aucun avertissement
 
 ## Tests échoués
 
@@ -82,26 +77,24 @@ Défaut 3 : le journal d'essai est créé dans un dossier privé de root (`mktem
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=0
 - aucune dépendance ajoutée
-- MERGED=YES
-- DEPLOYED=NO : le serveur AWS reprendra l'étape 2 avec le SHA fusionné, à l'initiative du propriétaire
+- MERGED=NO
+- DEPLOYED=NO
 
 ## Commit
 
-- `cca550c` (défaut 1) et `7b02721` (défauts 2 et 3) ; fusion `ac2e5ac36cbd767ad7918002521f9003b21037f3` sur `main`
+- à venir
 
 ## Pull Request
 
-- https://github.com/clevones11/clevones.com/pull/31, fusionnée le 2026-12-18
+- à venir
 
 ## Preuves
 
-- reports/tasks/T099.md
-- CI `main` https://github.com/clevones11/clevones.com/actions/runs/50376499108 (`quality` FULL, 2e tentative : la 1re a échoué au checkout, github.com injoignable depuis le runner)
-- CodeQL https://github.com/clevones11/clevones.com/actions/runs/50376498911
+- reports/tasks/T100.md
 
 ## Risques
 
-- défaut 1 testé avec de faux `sshd` et `systemctl`, pas avec le vrai sshd d'Ubuntu 24.04 : à confirmer en relançant `10-system.sh --cloud=aws` puis `30-app.sh` sur le serveur
+- testé avec un fichier au format Certbot et un faux curl, pas avec le vrai Nginx : à confirmer sur le serveur par `sudo bash ops/bootstrap/50-nginx.sh --dry-run`, puis sans `--dry-run`
 
 ## Blocage
 

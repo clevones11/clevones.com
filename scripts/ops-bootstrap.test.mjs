@@ -466,3 +466,201 @@ test("30-app.sh : journal d'essai dans un dossier privé de root, sans chown", (
   assert.doesNotMatch(text, /journal="\$\(mktemp\)"/, "plus de fichier directement dans /tmp");
   assert.match(text, /trap '[^']*rm -f "\$journal"; rmdir "\$dossier_essai"/, "nettoyage du dossier");
 });
+
+// --- 50-nginx.sh : contrôles sur le Nginx local et relance après Certbot ------
+
+// Fichier de site tel que « certbot --nginx … --redirect » le laisse
+// (forme habituelle de Certbot, abrégée).
+const SITE_CERTBOT = `server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 444;
+}
+
+server {
+    server_name www.clevones.com;
+    return 301 $scheme://clevones.com$request_uri;
+
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/clevones.com/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/clevones.com/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+}
+
+server {
+    server_name clevones.com;
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+    }
+
+    listen [::]:443 ssl ipv6only=on; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/clevones.com/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/clevones.com/privkey.pem; # managed by Certbot
+}
+
+server {
+    if ($host = clevones.com) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+    listen 80;
+    listen [::]:80;
+    server_name clevones.com;
+    return 404; # managed by Certbot
+}
+`;
+
+function siteNginx(prepare, forcer = 0) {
+  const dir = mkdtempSync(join(tmpdir(), "nginx-"));
+  const dest = join(dir, "sites-available.conf");
+  const lien = join(dir, "sites-enabled.conf");
+  const src = join(ROOT, "ops/nginx/clevones.com.conf");
+  prepare({ dest, lien });
+  const run = withCommun(`installer_site_nginx "${src}" "${dest}" "${lien}" ${forcer}`);
+  const result = {
+    run,
+    contenu: existsSync(dest) ? readFileSync(dest, "utf8") : null,
+    sauvegardes: spawnSync("bash", ["-c", `ls "${dir}" | grep -c '\\.bak-' || true`], { encoding: "utf8" }).stdout.trim(),
+    depot: readFileSync(src, "utf8"),
+  };
+  rmSync(dir, { recursive: true, force: true });
+  return result;
+}
+
+test("installer_site_nginx : relancé après Certbot, garde les blocs HTTPS intacts", () => {
+  const { run, contenu, sauvegardes } = siteNginx(({ dest, lien }) => {
+    writeFileSync(dest, SITE_CERTBOT);
+    spawnSync("ln", ["-s", dest, lien]);
+  });
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(contenu, SITE_CERTBOT, "fichier inchangé, octet pour octet");
+  assert.equal(sauvegardes, "0");
+  assert.match(run.stdout, /sert déjà HTTPS \(Certbot\) : laissé tel quel/);
+});
+
+test("installer_site_nginx : HTTPS reconnu même sans la marque de Certbot", () => {
+  const sansMarque = SITE_CERTBOT.replaceAll(/ # managed by Certbot/g, "").replace(/ +\} # managed by Certbot/, "    }");
+  assert.doesNotMatch(sansMarque, /managed by Certbot/);
+  const { run, contenu } = siteNginx(({ dest }) => writeFileSync(dest, sansMarque));
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(contenu, sansMarque);
+  const repo = withCommun(`site_nginx_en_https "${join(ROOT, "ops/nginx/clevones.com.conf")}" && echo HTTPS || echo HTTP`);
+  assert.equal(repo.stdout.trim(), "HTTP", "la version du dépôt (commentaires compris) reste HTTP");
+});
+
+test("installer_site_nginx : site HTTP mis à jour ; --forcer remplace HTTPS avec sauvegarde", () => {
+  const http = siteNginx(({ dest }) => writeFileSync(dest, "# ancienne version HTTP\nserver { listen 80; }\n"));
+  assert.equal(http.run.status, 0, http.run.stderr);
+  assert.equal(http.contenu, http.depot);
+  assert.equal(http.sauvegardes, "1");
+  const force = siteNginx(({ dest }) => writeFileSync(dest, SITE_CERTBOT), 1);
+  assert.equal(force.run.status, 0, force.run.stderr);
+  assert.equal(force.contenu, force.depot);
+  assert.equal(force.sauvegardes, "1", "HTTPS sauvegardé avant remplacement");
+  assert.match(force.run.stderr, /relancez certbot ensuite/);
+});
+
+test("installer_site_nginx : refuse si sites-enabled contient un fichier ordinaire", () => {
+  const { run, contenu } = siteNginx(({ dest, lien }) => {
+    writeFileSync(dest, "server { listen 80; }\n");
+    writeFileSync(lien, SITE_CERTBOT);
+  });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /est un fichier ordinaire, pas un lien/);
+  assert.equal(contenu, "server { listen 80; }\n", "rien d'écrit");
+});
+
+// Faux curl : un nom sans --resolve part vers « l'ancien serveur » (404),
+// comme avant la bascule DNS ; 127.0.0.1 répond selon le mode du site.
+function controlesNginx(modeSite, modeControles) {
+  const dir = mkdtempSync(join(tmpdir(), "curl-"));
+  const bin = join(dir, "bin");
+  mkdirSync(bin);
+  const journal = join(dir, "curl.log");
+  writeFileSync(journal, "");
+  writeFileSync(
+    join(bin, "curl"),
+    `#!/usr/bin/env bash
+printf '%s\\n' "$*" >> "$FAUX_JOURNAL"
+url="" format="" entetes=0 host="" resolus=" "
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -w) format="$2"; shift 2 ;;
+    -H) host="\${2#Host: }"; shift 2 ;;
+    --resolve) resolus+="\${2%:127.0.0.1} "; shift 2 ;;
+    --max-time|-o) shift 2 ;;
+    -sI) entetes=1; shift ;;
+    -s) shift ;;
+    http*) url="$1"; shift ;;
+    *) shift ;;
+  esac
+done
+schema="\${url%%://*}"; reste="\${url#*://}"; nom="\${reste%%/*}"; chemin="/\${reste#*/}"
+port=80; [[ "$schema" == https ]] && port=443
+code=000 redir="" sortie=0
+if [[ "$nom" != 127.0.0.1 && "$resolus" != *" \${nom}:\${port} "* ]]; then
+  code=404
+elif [[ "$nom" == 127.0.0.1 ]]; then
+  sortie=52  # hôte inconnu : Nginx ferme la connexion (444)
+elif [[ "$FAUX_SITE" == http && "$schema" == https ]]; then
+  sortie=7   # pas de HTTPS avant Certbot
+elif [[ "$nom" == www.clevones.com ]]; then
+  code=301; redir="\${schema}://clevones.com\${chemin}"
+elif [[ "$FAUX_SITE" == https && "$schema" == http ]]; then
+  code=301; redir="https://clevones.com\${chemin}"
+else
+  code=200
+fi
+if [[ "$entetes" -eq 1 ]]; then [[ "$sortie" -eq 0 ]] && printf 'HTTP/1.1 %s X\\r\\nServer: nginx\\r\\n\\r\\n' "$code"; exit "$sortie"; fi
+# Comme le vrai curl, -w s'affiche même quand la connexion échoue (000).
+out="\${format//%\\{http_code\\}/$code}"; printf '%s' "\${out//%\\{redirect_url\\}/$redir}"
+exit "$sortie"
+`,
+    { mode: 0o755 },
+  );
+  const run = withCommun(`controles_nginx_locaux ${modeControles}`, {
+    PATH: `${bin}:${process.env.PATH}`,
+    FAUX_JOURNAL: journal,
+    FAUX_SITE: modeSite,
+    NGINX_ESSAIS: "1",
+  });
+  const appels = readFileSync(journal, "utf8");
+  rmSync(dir, { recursive: true, force: true });
+  return { run, appels };
+}
+
+test("controles_nginx_locaux : avant Certbot, HTTP sur 127.0.0.1 par --resolve, jamais par le DNS", () => {
+  const { run, appels } = controlesNginx("http", "http");
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  assert.match(run.stdout, /http:\/\/clevones\.com\/health 200/);
+  assert.match(run.stdout, /www → domaine nu : 301 http:\/\/clevones\.com\/a-propos\?x=1/);
+  assert.match(appels, /--resolve clevones\.com:80:127\.0\.0\.1 .*http:\/\/clevones\.com\/health/);
+  assert.doesNotMatch(appels, /https:/, "aucune requête HTTPS avant Certbot");
+});
+
+test("controles_nginx_locaux : après Certbot, HTTPS vérifié et redirection HTTP → HTTPS", () => {
+  const { run, appels } = controlesNginx("https", "https");
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  assert.match(run.stdout, /https:\/\/clevones\.com\/health 200/);
+  assert.match(run.stdout, /HTTP → HTTPS : 301 https:\/\/clevones\.com\/health/);
+  assert.match(run.stdout, /www → domaine nu : 301 https:\/\/clevones\.com\/a-propos\?x=1/);
+  assert.match(appels, /--resolve clevones\.com:443:127\.0\.0\.1 .*https:\/\/clevones\.com\/health/);
+});
+
+test("controles_nginx_locaux : les contrôles HTTP échouent sur un site passé en HTTPS", () => {
+  const { run } = controlesNginx("https", "http");
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /servi par le Nginx local \(127\.0\.0\.1, sans DNS\), répond 301 au lieu de 200/);
+});
+
+test("50-nginx.sh : site installé par installer_site_nginx, contrôles selon le mode du site", () => {
+  const text = readFileSync(SCRIPTS[5], "utf8");
+  assert.match(text, /^installer_site_nginx "\$\{NGINX_SRC\}\/clevones\.com\.conf" "\$SITE_DEST" "\$SITE_LIEN" "\$forcer"$/m);
+  assert.match(text, /if site_nginx_en_https "\$SITE_DEST"; then mode_site="https"; else mode_site="http"; fi/);
+  assert.match(text, /^controles_nginx_locaux "\$mode_site"$/m);
+  assert.doesNotMatch(text, /curl[^\n]*-H 'Host: clevones\.com'/, "plus de contrôle par en-tête Host seul");
+});

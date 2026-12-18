@@ -3,14 +3,14 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 173
+- Registre : 176
 - Mode : single-executor
 - Mis à jour : 2026-12-18
 
 ## Compteurs
 
 - EN_COURS : 0
-- EN_CONTRÔLE : 0
+- EN_CONTRÔLE : 1
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
@@ -85,3 +85,4 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T097 | P1 | TERMINÉE | Workspace phase 1 : espace Équipe et rapports d'activité | non |
 | T098 | P1 | TERMINÉE | Autopilot : texte GitHub traité comme donnée, plus de --force, secrets et main hors d'atteinte | non |
 | T099 | P1 | TERMINÉE | Scripts ops/bootstrap : trois défauts constatés à l'installation AWS (Ubuntu 24.04) | non |
+| T100 | P1 | EN_CONTRÔLE | 50-nginx.sh : contrôles sur le Nginx local par --resolve, relançable après Certbot | non |

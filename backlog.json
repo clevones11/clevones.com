@@ -4532,6 +4532,66 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-18"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-18-nginx-controles-https",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-18T20:28:17.504Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": "T094",
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T100",
+      "title": "50-nginx.sh : contrôles sur le Nginx local par --resolve, relançable après Certbot",
+      "objective": "Faire porter les contrôles 4/4 de ops/bootstrap/50-nginx.sh sur le Nginx local sans dépendre du DNS public (--resolve), et garantir qu'une relance après Certbot conserve les blocs HTTPS et contrôle en HTTPS.",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T099"
+      ],
+      "scope": [
+        "ops/bootstrap",
+        "scripts/ops-bootstrap.test.mjs",
+        "docs/deploy/NOUVEAU-SERVEUR.md",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "Les contrôles 4/4 utilisent curl --resolve clevones.com:80:127.0.0.1 (ou :443 après Certbot), jamais le DNS public",
+        "Relancé après Certbot, 50-nginx.sh laisse sites-available/clevones.com.conf intact (marque Certbot, ssl_certificate ou listen 443), sauf --forcer avec sauvegarde",
+        "Refus si sites-enabled/clevones.com.conf est un fichier ordinaire",
+        "Après Certbot, contrôles en HTTPS (certificat vérifié) et redirection HTTP → HTTPS ; sortie NGINX_HTTPS_OK",
+        "Tests avec un fichier de site au format Certbot et un faux curl qui simule l'ancien DNS"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [],
+      "estimatedCost": 1,
+      "risk": "medium",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-18"
     }
   ],
   "history": [
@@ -6102,9 +6162,27 @@
       "taskId": "T099",
       "status": "TERMINÉE",
       "note": "quality FULL SUCCESS sur main ac2e5ac réconcilié"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T100",
+      "status": "PRÊTE",
+      "note": "créée sur instruction du propriétaire (défaut 4 : contrôle 50-nginx.sh avant bascule DNS, relance après Certbot)"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T100",
+      "status": "EN_COURS",
+      "note": "réservation par local:clevone"
+    },
+    {
+      "at": "2026-12-18",
+      "taskId": "T100",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 173,
+  "registryVersion": 176,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
