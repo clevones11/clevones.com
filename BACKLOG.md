@@ -3,19 +3,19 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 172
+- Registre : 173
 - Mode : single-executor
 - Mis à jour : 2026-12-18
 
 ## Compteurs
 
 - EN_COURS : 0
-- EN_CONTRÔLE : 1
+- EN_CONTRÔLE : 0
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
 - À_FAIRE : 7
-- TERMINÉE : 55
+- TERMINÉE : 56
 - ANNULÉE : 0
 
 ## Tâches
@@ -84,4 +84,4 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T096 | P1 | TERMINÉE | Trois expertises, une promesse de sécurité : sites web, applications web sur mesure, cybersécurité | non |
 | T097 | P1 | TERMINÉE | Workspace phase 1 : espace Équipe et rapports d'activité | non |
 | T098 | P1 | TERMINÉE | Autopilot : texte GitHub traité comme donnée, plus de --force, secrets et main hors d'atteinte | non |
-| T099 | P1 | EN_CONTRÔLE | Scripts ops/bootstrap : trois défauts constatés à l'installation AWS (Ubuntu 24.04) | non |
+| T099 | P1 | TERMINÉE | Scripts ops/bootstrap : trois défauts constatés à l'installation AWS (Ubuntu 24.04) | non |

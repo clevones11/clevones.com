@@ -10,7 +10,7 @@ T099
 
 ## Statut
 
-EN_CONTRÔLE
+TERMINÉE
 
 ## Objectif
 
@@ -22,7 +22,9 @@ Corriger trois défauts des scripts `ops/bootstrap`, constatés par le propriét
 
 ## Résultat
 
-Implémenté et testé localement. Nouvelle fonction `appliquer_config_ssh` dans `ops/bootstrap/lib/commun.sh`, appelée par l'étape 7 :
+Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #31, commit `ac2e5ac`). MERGED=YES, DEPLOYED=NO : à vérifier sur le serveur AWS en relançant les scripts avec ce SHA.
+
+Nouvelle fonction `appliquer_config_ssh` dans `ops/bootstrap/lib/commun.sh`, appelée par l'étape 7 :
 
 - crée `/run/sshd` (0755) avant `sshd -t`, donc aussi avant `sshd -T` ;
 - recharge `ssh.service` seulement s'il tourne ; s'il est inactif et que `ssh.socket` est actif, rien n'échoue : sshd lira la configuration à la prochaine connexion ; si aucun des deux n'est actif, simple avertissement ;
@@ -80,20 +82,22 @@ Défaut 3 : le journal d'essai est créé dans un dossier privé de root (`mktem
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=0
 - aucune dépendance ajoutée
-- MERGED=NO
+- MERGED=YES
 - DEPLOYED=NO : le serveur AWS reprendra l'étape 2 avec le SHA fusionné, à l'initiative du propriétaire
 
 ## Commit
 
-- `cca550c` (défaut 1), puis défauts 2 et 3 sur la même branche
+- `cca550c` (défaut 1) et `7b02721` (défauts 2 et 3) ; fusion `ac2e5ac36cbd767ad7918002521f9003b21037f3` sur `main`
 
 ## Pull Request
 
-- https://github.com/clevones11/clevones.com/pull/31
+- https://github.com/clevones11/clevones.com/pull/31, fusionnée le 2026-12-18
 
 ## Preuves
 
 - reports/tasks/T099.md
+- CI `main` https://github.com/clevones11/clevones.com/actions/runs/50376499108 (`quality` FULL, 2e tentative : la 1re a échoué au checkout, github.com injoignable depuis le runner)
+- CodeQL https://github.com/clevones11/clevones.com/actions/runs/50376498911
 
 ## Risques
 
