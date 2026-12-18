@@ -2,7 +2,8 @@
 # Étape 6 du guide docs/deploy/NOUVEAU-SERVEUR.md — Nginx, phase 1 (HTTP seul).
 # Installe ops/nginx/*, désactive le site par défaut, teste (nginx -t) avant
 # chaque rechargement. Ne touche jamais une configuration déjà passée en HTTPS
-# par Certbot (sauf --forcer, qui la sauvegarde d'abord).
+# par Certbot (sauf --forcer, qui la sauvegarde d'abord) : relançable après
+# Certbot, les contrôles passent alors en HTTPS.
 set -euo pipefail
 umask 022
 
@@ -51,16 +52,8 @@ recharger_si_valide() {
 }
 
 etape "1/4 Fichiers de configuration"
-if [[ -f "$SITE_DEST" ]] && grep -q 'managed by Certbot' "$SITE_DEST"; then
-  if [[ "$forcer" -eq 0 ]]; then
-    ok "${SITE_DEST} est déjà en HTTPS (Certbot) : laissé tel quel. --forcer pour le remplacer."
-  else
-    avert "remplacement de la configuration HTTPS par la version HTTP (sauvegarde *.bak-<date>)"
-    installer_fichier "${NGINX_SRC}/clevones.com.conf" "$SITE_DEST" 644
-  fi
-else
-  installer_fichier "${NGINX_SRC}/clevones.com.conf" "$SITE_DEST" 644
-fi
+# Relançable après Certbot : un site déjà en HTTPS n'est jamais écrasé.
+installer_site_nginx "${NGINX_SRC}/clevones.com.conf" "$SITE_DEST" "$SITE_LIEN" "$forcer"
 installer_fichier "${NGINX_SRC}/clevones-limits.conf" /etc/nginx/conf.d/clevones-limits.conf 644
 installer_fichier "${NGINX_SRC}/clevones-proxy.conf" /etc/nginx/snippets/clevones-proxy.conf 644
 
@@ -84,25 +77,20 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   info "dry-run terminé : rien n'a été modifié."
   exit 0
 fi
-code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: clevones.com' http://127.0.0.1/health || true)"
-[[ "$code" == "200" ]] || echec "http://clevones.com/health (via Nginx local) répond ${code:-rien} au lieu de 200. Le service tourne-t-il ? sudo systemctl status clevones-web"
-ok "Nginx → Next.js : /health 200"
-
-cible="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: www.clevones.com' http://127.0.0.1/a-propos?x=1 || true)"
-[[ "$cible" == "301 http"*"://clevones.com/a-propos?x=1" ]] || echec "www.clevones.com ne redirige pas vers le domaine nu (obtenu : ${cible})"
-ok "www → domaine nu : ${cible}"
-
-code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: inconnu.example' http://127.0.0.1/ || true)"
-[[ "$code" == "000" ]] || echec "un hôte inconnu reçoit ${code} au lieu d'une connexion fermée (444)"
-ok "hôte inconnu : connexion fermée"
-
-serveur="$(curl -sI -H 'Host: clevones.com' http://127.0.0.1/health | awk -F': ' 'tolower($1)=="server" {print $2}' | tr -d '\r')"
-[[ "$serveur" == "nginx" ]] || echec "en-tête Server inattendu « ${serveur} » (server_tokens off attendu)"
-ok "en-tête Server sans version"
+# Avant Certbot : contrôles en HTTP. Après Certbot : en HTTPS, plus la
+# redirection HTTP → HTTPS. Toujours sur 127.0.0.1 (--resolve), jamais par le DNS.
+if site_nginx_en_https "$SITE_DEST"; then mode_site="https"; else mode_site="http"; fi
+info "site servi en ${mode_site^^}"
+controles_nginx_locaux "$mode_site"
 
 config_complete="$(nginx -T 2>/dev/null || true)"
 grep -q 'proxy_add_x_forwarded_for' <<<"$config_complete" && echec "\$proxy_add_x_forwarded_for est utilisé quelque part : il conserve la valeur du client (runbook § 6.1)"
 ok "X-Forwarded-For écrasé, jamais complété"
 
-printf '\nNGINX_HTTP_OK\n'
-printf 'Étape suivante : DNS chez Squarespace (guide, étape 7), puis HTTPS (étape 8).\n'
+if [[ "$mode_site" == "https" ]]; then
+  printf '\nNGINX_HTTPS_OK\n'
+  printf 'HTTPS déjà en place (Certbot), configuration conservée. Contrôle public : bash ops/bootstrap/60-verify.sh\n'
+else
+  printf '\nNGINX_HTTP_OK\n'
+  printf 'Étape suivante : DNS chez Squarespace (guide, étape 7), puis HTTPS (étape 8).\n'
+fi

@@ -310,3 +310,81 @@ generer_mfa_cle() {
 en_tant_que_app() {
   lancer sudo -u "$CLEVONES_USER" -H -- bash -c "cd '${APP_DIR}' && export NEXT_TELEMETRY_DISABLED=1 && $*"
 }
+
+# --- Nginx (50-nginx.sh) -----------------------------------------------------
+
+# Vrai si le fichier de site Nginx sert déjà HTTPS : marque de Certbot, ou
+# directive ssl_certificate / listen … 443 hors commentaire.
+site_nginx_en_https() {
+  local fichier="$1"
+  [[ -f "$fichier" ]] || return 1
+  grep -q 'managed by Certbot' "$fichier" && return 0
+  grep -Eq '^[[:space:]]*(ssl_certificate[[:space:]]|listen[[:space:]][^;#]*443)' "$fichier"
+}
+
+# Installe le site HTTP du dépôt (SRC) vers DEST, sans jamais écraser une
+# configuration déjà passée en HTTPS (Certbot l'écrit dans DEST, à travers le
+# lien LIEN de sites-enabled), sauf si FORCER vaut 1 (sauvegarde *.bak-<date>).
+# Refuse si LIEN est un fichier ordinaire : la configuration active ne serait
+# alors pas celle que le script installe.
+installer_site_nginx() {
+  local src="$1" dest="$2" lien="$3" forcer="$4"
+  if [[ -e "$lien" && ! -L "$lien" ]]; then
+    echec "${lien} est un fichier ordinaire, pas un lien vers ${dest}. Nginx sert ce fichier, que ce script ne gère pas : comparez-le avec ${dest} (diff), gardez la bonne version dans ${dest}, puis remplacez-le par un lien : sudo ln -sf ${dest} ${lien}"
+  fi
+  if site_nginx_en_https "$dest"; then
+    if [[ "$forcer" -eq 0 ]]; then
+      ok "${dest} sert déjà HTTPS (Certbot) : laissé tel quel. --forcer pour le remplacer par la version HTTP du dépôt."
+      return 0
+    fi
+    avert "remplacement de la configuration HTTPS par la version HTTP (sauvegarde *.bak-<date>) : relancez certbot ensuite (étape 8)"
+  fi
+  installer_fichier "$src" "$dest" 644
+}
+
+# Contrôles de l'étape 4/4 de 50-nginx.sh sur le Nginx local, jamais par le DNS
+# public : avant la bascule, clevones.com pointe encore vers l'ancien serveur.
+# --resolve envoie la requête à 127.0.0.1 en gardant le vrai nom (Host, et en
+# HTTPS : SNI et vérification du certificat).
+# MODE : « http » (avant Certbot) ou « https » (après Certbot).
+controles_nginx_locaux() {
+  local mode="$1" domaine="clevones.com" essais="${NGINX_ESSAIS:-10}" base code cible serveur i
+  local resolve=(--resolve "${domaine}:80:127.0.0.1" --resolve "www.${domaine}:80:127.0.0.1"
+    --resolve "${domaine}:443:127.0.0.1" --resolve "www.${domaine}:443:127.0.0.1")
+  case "$mode" in
+    http) base="http://${domaine}" ;;
+    https) base="https://${domaine}" ;;
+    *) echec "controles_nginx_locaux : mode « ${mode} » inconnu (http ou https)" ;;
+  esac
+
+  code=""
+  for ((i = 1; i <= essais; i++)); do
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${resolve[@]}" "${base}/health" || true)"
+    [[ "$code" == "200" ]] && break
+    [[ "$i" -lt "$essais" ]] && sleep 1
+  done
+  if [[ "$code" != "200" ]]; then
+    local conseil="Le service tourne-t-il ? sudo systemctl status clevones-web"
+    [[ "$mode" == "https" && "$code" == "000" ]] && conseil="000 en HTTPS : certificat refusé ou port 443 fermé. sudo certbot certificates ; sudo nginx -T | grep -n 'listen.*443'"
+    echec "${base}/health, servi par le Nginx local (127.0.0.1, sans DNS), répond ${code:-rien} au lieu de 200. ${conseil}"
+  fi
+  ok "Nginx local → Next.js : ${base}/health 200"
+
+  if [[ "$mode" == "https" ]]; then
+    cible="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 10 "${resolve[@]}" "http://${domaine}/health" || true)"
+    [[ "$cible" == "301 https://${domaine}/health" ]] || echec "http://${domaine} ne redirige pas vers HTTPS (obtenu : ${cible})"
+    ok "HTTP → HTTPS : ${cible}"
+  fi
+
+  cible="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 10 "${resolve[@]}" "${base/:\/\//://www.}/a-propos?x=1" || true)"
+  [[ "$cible" == "301 ${base}/a-propos?x=1" ]] || echec "www.${domaine} ne redirige pas vers le domaine nu (obtenu : ${cible})"
+  ok "www → domaine nu : ${cible}"
+
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H 'Host: inconnu.example' http://127.0.0.1/ || true)"
+  [[ "$code" == "000" ]] || echec "un hôte inconnu reçoit ${code} au lieu d'une connexion fermée (444)"
+  ok "hôte inconnu : connexion fermée"
+
+  serveur="$(curl -sI --max-time 10 "${resolve[@]}" "${base}/health" | awk -F': ' 'tolower($1)=="server" {print $2}' | tr -d '\r')"
+  [[ "$serveur" == "nginx" ]] || echec "en-tête Server inattendu « ${serveur} » (server_tokens off attendu)"
+  ok "en-tête Server sans version"
+}

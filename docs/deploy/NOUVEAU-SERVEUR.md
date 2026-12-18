@@ -290,7 +290,7 @@ Fichiers installés :
 - [`ops/nginx/clevones-proxy.conf`](../../ops/nginx/clevones-proxy.conf) → `/etc/nginx/snippets/` : `X-Forwarded-For $remote_addr` (**écrase** la valeur du client, cohérent avec `TRUSTED_PROXY_HOPS=1`), `X-Real-IP`, `Host`, `X-Forwarded-Proto`.
 - [`ops/nginx/clevones.com.conf`](../../ops/nginx/clevones.com.conf) → `/etc/nginx/sites-available/` : HTTP seul (pour obtenir le certificat), limitation sur `/api/`, `/sign-in`, `/admin/login`, `client_max_body_size` 2 Mo par défaut, 11 Mo pour `/api/portal/documents` (plafond 10 Mo) et 6 Mo pour `/api/portal/payments/proof` (plafond 5 Mo), redirection `www` → domaine nu, connexion fermée pour tout autre nom d'hôte (accès par l'IP brute).
 
-`nginx -t` est exécuté avant chaque rechargement ; en cas d'erreur, rien n'est rechargé. Une configuration déjà passée en HTTPS par Certbot n'est jamais écrasée (option `--forcer` documentée dans `--help`).
+`nginx -t` est exécuté avant chaque rechargement ; en cas d'erreur, rien n'est rechargé. Une configuration déjà passée en HTTPS par Certbot n'est jamais écrasée (option `--forcer` documentée dans `--help`) : le script peut être relancé après l'étape 8, il conserve les blocs HTTPS, contrôle alors en HTTPS et affiche `NGINX_HTTPS_OK`. Les contrôles visent toujours le Nginx local (`curl --resolve clevones.com:80:127.0.0.1`, ou `:443` en HTTPS), jamais le DNS public : ils réussissent avant la bascule DNS.
 
 **Contrôle** : `NGINX_HTTP_OK`. Depuis 💻 votre ordinateur, `curl -s -H 'Host: clevones.com' http://<IP_STATIQUE>/health` renvoie `{"status":"ok",…}`.
 
