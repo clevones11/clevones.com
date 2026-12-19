@@ -138,6 +138,8 @@ export async function createManagedUser(
         ...accountFieldsFor(input.role),
         status: "ACTIVE",
         mfaEnabled: false,
+        // The administrator knows this password: the holder replaces it first (T105).
+        passwordChangeRequired: true,
       },
       select: {
         id: true,

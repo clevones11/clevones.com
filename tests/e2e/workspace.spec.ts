@@ -10,6 +10,8 @@ import { captureSafeEvidence } from "./safe-screenshot";
 import { createE2eAccount, totpCode, waitMsUntilSafeTotpWindow } from "./seed";
 import { expect, test, type Page } from "./test";
 
+const CHOSEN_PASSWORD = "Equipe-Choisi-2026!qR";
+
 type Person = { page: Page; context: BrowserContext; secret: string; email: string };
 
 async function createAccount(admin: Page, email: string, firstName: string, role: string) {
@@ -45,6 +47,14 @@ async function firstLogin(browser: Browser, email: string): Promise<Person> {
   await page.getByRole("button", { name: "Configurer la MFA" }).click();
   const secret = await completeEnrollment(page);
   await page.getByRole("link", { name: /enregistré mes codes/ }).click();
+  // Account created by the console: own password first, nothing else before (T105).
+  await expect(page).toHaveURL(/\/workspace\/password$/);
+  await page.goto("/workspace/reports");
+  await expect(page).toHaveURL(/\/workspace\/password$/);
+  await page.locator("#currentPassword").fill(E2E_ADMIN_PASSWORD);
+  await page.locator("#newPassword").fill(CHOSEN_PASSWORD);
+  await page.locator("#confirmPassword").fill(CHOSEN_PASSWORD);
+  await page.getByRole("button", { name: "Enregistrer mon mot de passe" }).click();
   await expect(page.getByRole("heading", { name: /^Bonjour/ })).toBeVisible();
   return { page, context, secret, email };
 }

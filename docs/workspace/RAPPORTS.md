@@ -15,6 +15,7 @@ Page 1 : travailleurs. Page 2 : direction. Page 3 : administration technique.
 3. Ouvrez l'espace équipe, connectez-vous, puis touchez **Configurer la MFA**.
 4. Scannez le QR code, ou copiez la clé dans l'application. Saisissez le code à 6 chiffres.
 5. **Notez les codes de récupération** sur papier. Ils ne s'affichent qu'une fois et vous dépannent si vous perdez votre téléphone.
+6. **Choisissez votre mot de passe.** L'administrateur connaît celui qu'il vous a donné : l'espace n'est accessible qu'après ce changement. Au moins 12 caractères, avec une minuscule, une majuscule, un chiffre et un caractère spécial, sans votre nom ni votre adresse.
 
 Ensuite, chaque connexion demande votre mot de passe et un code.
 
@@ -82,6 +83,12 @@ Console `/admin/users` sur le site principal, avec un code MFA récent. Aucune i
 
 - Un `STAFF_MANAGER` ne rédige pas de rapport : personne ne valide le sien.
 - Seul un `SUPER_ADMIN` attribue ou retire `STAFF_MANAGER`. Chaque changement est journalisé (`STAFF_ROLE_CHANGED`).
+- Tout compte créé dans la console (ou par l'API `/api/admin/users`) doit **changer son mot de passe** à la première connexion, après la MFA (T105). D'ici là, la console, l'espace équipe et le portail refusent tout autre accès. Le changement révoque les autres sessions et est journalisé (`PASSWORD_CHANGED`, `PASSWORD_CHANGE_FAILED`). Les comptes créés avant T105, et le premier `SUPER_ADMIN` créé par `35-first-admin.sh`, ne sont pas concernés.
+- **Téléphone perdu ou mot de passe oublié** (T106) : dans `/admin/users`, le `SUPER_ADMIN` ouvre « Réinitialiser l'accès » sur la ligne du compte d'équipe. Il faut d'abord confirmer son identité (step-up MFA, valable 10 minutes).
+  - *MFA* : supprime l'authentificateur et les codes de récupération ; la personne configure une nouvelle MFA à sa prochaine connexion.
+  - *Mot de passe* : en fixe un provisoire, à transmettre de vive voix ou par un autre canal que l'e-mail. La personne le remplace par le sien juste après la MFA.
+  - Toutes ses sessions sont fermées, ses connexions en cours annulées, et l'opération est journalisée (`STAFF_ACCESS_RESET`, sans mot de passe).
+  - Réservé au `SUPER_ADMIN` ; impossible sur un `SUPER_ADMIN`, sur soi-même ou sur un compte désactivé.
 - Retirer un rôle ou désactiver un compte ferme l'accès à la requête suivante.
 - Un compte d'équipe n'entre ni dans le portail client ni dans la console.
 

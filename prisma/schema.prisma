@@ -45,6 +45,9 @@ model User {
   mfaEnabled    Boolean        @default(false)
   /// Incremented to revoke every session (JWT claim `sv`).
   sessionVersion Int           @default(0)
+  /// Set on every account created by an administrator (T105): the holder
+  /// chooses their own password before anything else.
+  passwordChangeRequired Boolean @default(false)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @default(now()) @updatedAt
   lastLoginAt   DateTime?

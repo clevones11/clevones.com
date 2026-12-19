@@ -18,6 +18,7 @@ import {
 } from "@/lib/auth/managed-users";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { readStaffAccessResetInput, resetStaffAccess } from "@/lib/auth/staff-access-reset";
 import { isStepUpFresh, STEP_UP_MESSAGE } from "@/lib/auth/step-up";
 import { formatZodFieldErrors } from "@/lib/validation/admin-auth";
 import { isStaffRole } from "@/lib/workspace/roles";
@@ -220,5 +221,32 @@ export async function revokeDocumentGrantAction(
       return { error: error.message };
     }
     return { error: "Révocation du grant impossible." };
+  }
+}
+
+/** T106: a SUPER_ADMIN resets the MFA and/or the password of a team account. */
+export async function resetStaffAccessAction(
+  _prev: AdminUsersActionState,
+  formData: FormData,
+): Promise<AdminUsersActionState> {
+  const actor = await requireAdmin();
+  if (!isStepUpFresh(actor.mfaVerifiedAt)) {
+    return { error: STEP_UP_MESSAGE };
+  }
+  const input = readStaffAccessResetInput(formData);
+  try {
+    const { email } = await resetStaffAccess(
+      actor,
+      formString(formData, "userId"),
+      input,
+      await getRequestAuditContext(),
+    );
+    revalidatePath(adminRoutes.users);
+    const done = [input.resetMfa ? "MFA" : null, input.temporaryPassword !== null ? "mot de passe" : null]
+      .filter(Boolean)
+      .join(" et ");
+    return { ok: true, message: `${email} : ${done} réinitialisé(s), sessions fermées.` };
+  } catch (error) {
+    return { error: error instanceof ManagedUserError ? error.message : "Réinitialisation impossible pour le moment." };
   }
 }

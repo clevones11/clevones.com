@@ -11,6 +11,7 @@ export const workspaceRoutes = {
   dashboard: `${WORKSPACE_ROOT}/dashboard`,
   settings: `${WORKSPACE_ROOT}/settings`,
   stepUp: `${WORKSPACE_ROOT}/step-up`,
+  passwordChange: `${WORKSPACE_ROOT}/password`,
   exportApi: `${WORKSPACE_API_ROOT}/export`,
 } as const;
 
