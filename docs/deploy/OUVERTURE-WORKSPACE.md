@@ -100,23 +100,34 @@ Attendu : l'identifiant `i-…` de `clevones-prod` (voir [`FICHE-SERVEUR.md`](FI
 
 ## Étape 1 — DNS chez Squarespace
 
-**NAVIGATEUR** : <https://account.squarespace.com/domains> → `clevones.com` → **DNS** → **DNS Settings** → **Add record** (« Ajouter un enregistrement »).
+Le nom `workspace.clevones.com` doit aboutir à `13.38.232.233`. Les deux formes conviennent, avec la même vérification :
 
-| Type | Host | Data | TTL |
-|---|---|---|---|
-| `A` | `workspace` | `13.38.232.233` | valeur proposée par défaut |
+| Forme | Type | Host | Data | Remarque |
+|---|---|---|---|---|
+| alias (**déjà en place**) | `CNAME` | `workspace` | `clevones.com` | suit automatiquement l'adresse de `clevones.com` |
+| adresse directe | `A` | `workspace` | `13.38.232.233` | à changer à la main si l'IP change |
 
-- Le champ Host reçoit **`workspace`** seul, sans `.clevones.com`.
-- Pas d'`AAAA`, sauf si `clevones.com` en a un (étape 0).
-- **Ne touchez à rien d'autre** : ni aux MX, ni aux TXT de la messagerie, ni aux enregistrements de `clevones.com` et `www`.
+**FEDORA** : voir ce qui existe déjà.
 
-**FEDORA** : attendez que le nom réponde. Cela prend en général quelques minutes, jusqu'à quelques heures.
+```bash
+dig +short CNAME workspace.clevones.com @8.8.8.8
+```
 
 ```bash
 dig +short A workspace.clevones.com @8.8.8.8
 ```
 
-Attendu : `13.38.232.233`. Ne passez à l'étape 2 qu'après ce résultat.
+- **`clevones.com.` à la première commande** : le CNAME existe, **ne créez rien** dans Squarespace. N'ajoutez surtout pas d'`A` à côté : un nom qui porte un CNAME ne peut avoir aucun autre enregistrement.
+- **Rien à la première commande, et rien à la seconde** : créez l'une des deux formes dans **NAVIGATEUR** <https://account.squarespace.com/domains> → `clevones.com` → **DNS** → **DNS Settings** → **Add record**. Le champ Host reçoit `workspace` seul, sans `.clevones.com`.
+- Pas d'`AAAA` pour `workspace`, sauf si `clevones.com` en a un (étape 0) ; avec un CNAME, l'`AAAA` de `clevones.com` est suivi automatiquement.
+- **Ne touchez à rien d'autre** : ni aux MX, ni aux TXT de la messagerie, ni aux enregistrements de `clevones.com` et `www`.
+
+**Vérification commune** : la dernière ligne de la seconde commande doit être `13.38.232.233`.
+- Avec le CNAME, `dig` affiche d'abord `clevones.com.`, puis l'adresse.
+- Avec un `A`, il affiche l'adresse seule.
+- Un nouvel enregistrement met en général quelques minutes, jusqu'à quelques heures, à répondre. Ne passez à l'étape 2 qu'après ce résultat.
+
+Le CNAME ne change rien pour la suite. Certbot vérifie le nom par HTTP sur l'adresse finale (`13.38.232.233`), et la règle CAA lue est celle de `clevones.com` (étape 0).
 
 ---
 
@@ -330,7 +341,7 @@ Pour la suite : un `STAFF_MANAGER` ne rédige pas de rapport. Les travailleurs r
 dig +short A workspace.clevones.com
 ```
 
-Attendu : `13.38.232.233`.
+Attendu : `13.38.232.233` en dernière ligne, précédé de `clevones.com.` avec le CNAME.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://workspace.clevones.com/

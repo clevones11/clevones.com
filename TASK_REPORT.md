@@ -27,6 +27,7 @@ Rédigé et relu contre le code. MERGED=NO, DEPLOYED=NO.
   - seule variable : `WORKSPACE_HOST`. Le guide l'écrit avec `env_ecrire` des scripts, sans afficher `.env`. Essayée sur un fichier fictif : la ligne est remplacée, le fichier reste en 600 ;
   - le premier `STAFF_MANAGER` se crée dans `/admin/users`, par un `SUPER_ADMIN`, avec step-up et journal : aucun script n'est nécessaire.
 - `DEPLOYMENT.md` : renvoi vers le guide.
+- DNS : le guide accepte un `CNAME` vers `clevones.com` (forme déjà en place, relevée par `dig` le 2026-12-19 : `clevones.com.` puis `13.38.232.233`, sans CAA ni AAAA) ou un `A`, avec la même vérification.
 
 ## Fichiers créés
 

@@ -29,7 +29,7 @@ Runbook local pour l’exploitation. Aucun secret, mot de passe, jeton ou conten
 **Serveur AWS actuel** : suivez plutôt le guide pas à pas [`docs/deploy/OUVERTURE-WORKSPACE.md`](docs/deploy/OUVERTURE-WORKSPACE.md). Il précise où lancer chaque commande, ajoute `workspace.clevones.com` au certificat existant et donne les contrôles. Le résumé ci-dessous reste valable pour un autre serveur.
 
 1. **Sauvegarder la base** (étape 10 du guide), puis déployer le commit par la procédure habituelle (`30-app.sh`). La migration `20261212120000_add_workspace_reports` est additive.
-2. **DNS** : enregistrement `A` `workspace` vers l'adresse IP du serveur. Attendre que le nom réponde.
+2. **DNS** : `workspace` en `CNAME` vers `clevones.com` (forme en place) ou en `A` vers l'adresse IP du serveur, jamais les deux. Attendre que le nom réponde.
 3. **Nginx**, depuis la copie d'installation :
 
    ```bash
