@@ -246,6 +246,8 @@ export const ecosystemPageContent = {
         },
         {
           name: "Btlearn",
+          domain: "btlearn.org",
+          href: "https://btlearn.org",
           role: "Education and training",
           description:
             "Education and training in languages, IT, business, leadership, cloud, and professional skills — strengthening human and institutional capacity.",
@@ -480,6 +482,8 @@ export const ecosystemPageContent = {
         },
         {
           name: "Btlearn",
+          domain: "btlearn.org",
+          href: "https://btlearn.org",
           role: "Formation",
           description:
             "Formation en langues, informatique, gestion, leadership, cloud et compétences professionnelles — renforçant les capacités humaines et institutionnelles.",

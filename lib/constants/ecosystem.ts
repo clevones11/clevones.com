@@ -3,7 +3,6 @@ import type { EcosystemLink } from "@/types/ecosystem";
 /**
  * Public ecosystem surfaces. No separate legal registration is claimed
  * here except for CLEVONE SARL (see lib/constants/company.ts).
- * Btlearn has no live site yet, so it has no link here nor in the page contents.
  * Clevone Mining is withheld from public lists pending legal validation.
  */
 export const ecosystemLinks: readonly EcosystemLink[] = [
@@ -12,4 +11,5 @@ export const ecosystemLinks: readonly EcosystemLink[] = [
   { name: "CLEVODIA", href: "https://clevones.media" },
   { name: "CLEVONET", href: "https://extranet.clevones.com" },
   { name: "BICUNI", href: "https://bicuni.online" },
+  { name: "Btlearn", href: "https://btlearn.org" },
 ] as const;

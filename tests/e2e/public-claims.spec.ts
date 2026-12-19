@@ -14,7 +14,7 @@ function staticPublicPaths(): string[] {
     .map((file) => `/${file.replace(/\/?page\.tsx$/, "")}`);
 }
 
-test("no public page mentions a certification, nor links to btlearn.org", async ({ request }) => {
+test("no public page mentions a certification outside Evidence", async ({ request }) => {
   test.setTimeout(120_000);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
@@ -28,7 +28,6 @@ test("no public page mentions a certification, nor links to btlearn.org", async 
     // Whole document: visible text, metadata and structured data.
     const html = await response.text();
     expect(html, path).toContain("Btlearn");
-    expect(html.match(/.{0,60}btlearn\.org.{0,20}/i)?.[0], `${path}: btlearn.org link`).toBeUndefined();
     if (!EVIDENCE_PATHS.includes(path)) {
       expect(html.match(/.{0,60}certifi.{0,20}/i)?.[0], `${path}: « certifi »`).toBeUndefined();
     }

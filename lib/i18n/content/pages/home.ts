@@ -212,6 +212,7 @@ const enEcosystemEntities = [
   {
     name: "Btlearn",
     role: "Education and training",
+    href: "https://btlearn.org",
     description:
       "Btlearn provides education and training in languages, IT, business, leadership, cloud, AI, and professional skills — strengthening human and institutional capacity.",
     operational: false,
@@ -273,6 +274,7 @@ const frEcosystemEntities = [
   {
     name: "Btlearn",
     role: "Formation",
+    href: "https://btlearn.org",
     description:
       "Btlearn propose de la formation en langues, informatique, affaires, leadership, cloud, IA et compétences professionnelles, renforçant les capacités humaines et institutionnelles.",
     operational: false,
