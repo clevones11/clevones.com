@@ -4780,6 +4780,66 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-19"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-19-ouverture-workspace",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-19T12:55:19.823Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": null,
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T104",
+      "title": "Procédure d'ouverture de workspace.clevones.com sur le serveur AWS",
+      "objective": "Documenter pas à pas l'ouverture de l'espace équipe (T097) en production, en indiquant où lancer chaque commande (FEDORA, CLOUDSHELL, SERVEUR) : DNS Squarespace, Nginx, certificat, WORKSPACE_HOST, premier STAFF_MANAGER, MFA et contrôles ; signaler ce qui manque. Documentation seulement, aucune action sur le serveur.",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T097"
+      ],
+      "scope": [
+        "docs/deploy/OUVERTURE-WORKSPACE.md",
+        "DEPLOYMENT.md"
+      ],
+      "acceptanceCriteria": [
+        "Chaque commande indique où la lancer (FEDORA, CLOUDSHELL, SERVEUR, NAVIGATEUR)",
+        "Enregistrement DNS Squarespace pour workspace.clevones.com",
+        "Nginx : état de 50-nginx.sh et ajout du site sans toucher la config HTTPS de clevones.com",
+        "Commande certbot qui ajoute workspace.clevones.com au certificat existant, avec essai à blanc",
+        "WORKSPACE_HOST écrit sans afficher .env",
+        "Création du premier STAFF_MANAGER, enrôlement MFA et contrôles finaux",
+        "Liste de ce qui manque ou exige un déploiement"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [
+        "reports/tasks/T104.md",
+        "docs/deploy/OUVERTURE-WORKSPACE.md"
+      ],
+      "estimatedCost": 1,
+      "risk": "low",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-19"
     }
   ],
   "history": [
@@ -6416,9 +6476,27 @@
       "taskId": "T103",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T104",
+      "status": "PRÊTE",
+      "note": "créée sur instruction du propriétaire (procédure d'ouverture du Workspace)"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T104",
+      "status": "EN_COURS",
+      "note": "réservation par local:clevone"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T104",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 184,
+  "registryVersion": 187,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
