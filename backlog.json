@@ -4636,11 +4636,31 @@
           "version": null,
           "at": "2026-12-19T11:36:05.717Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 50483285259",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50483285259",
+          "version": "5550bfe7d365b471de6d2b45d9c92f1f46e97830",
+          "at": "2026-12-19T11:50:00Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 50483285273",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50483285273",
+          "version": "5550bfe7d365b471de6d2b45d9c92f1f46e97830",
+          "at": "2026-12-19T11:45:58Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main 5550bfe réconcilié",
       "id": "T101",
       "title": "Sites externes centralisés : plus de liens vers les sites de l'écosystème hors ligne",
       "objective": "Supprimer les liens cassés vers clevones.media, bicuni.online et extranet.clevones.com (pied de page, page Écosystème FR/EN, accueil) en centralisant les sites externes dans une configuration avec enLigne, et empêcher tout lien vers un domaine non listé ou hors ligne.",
@@ -4678,8 +4698,14 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T101.md",
+        "PR #36 fusionnée par le propriétaire, commit 5550bfe7d365b471de6d2b45d9c92f1f46e97830",
+        "CI main quality mode=FULL SUCCESS run 50483285259",
+        "CodeQL main SUCCESS run 50483285273",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 1,
       "risk": "low",
       "attempts": 1,
@@ -6297,9 +6323,15 @@
       "taskId": "T101",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T101",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main 5550bfe réconcilié"
     }
   ],
-  "registryVersion": 180,
+  "registryVersion": 181,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

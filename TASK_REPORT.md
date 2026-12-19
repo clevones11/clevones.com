@@ -10,7 +10,7 @@ T101
 
 ## Statut
 
-EN_CONTRÔLE
+TERMINÉE
 
 ## Objectif
 
@@ -18,7 +18,7 @@ Supprimer les liens cassés vers `clevones.media`, `bicuni.online` et `extranet.
 
 ## Résultat
 
-Implémenté et testé localement.
+Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #36, commit `5550bfe`). MERGED=YES, DEPLOYED=NO : en ligne au prochain déploiement.
 
 - `lib/constants/external-sites.ts` : seule liste des sites externes, chacun avec `enLigne`.
   - CLEVODIA, CLEVONET, BICUNI, Btlearn : `false` (Btlearn sans adresse arrêtée).
@@ -75,20 +75,22 @@ Implémenté et testé localement.
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=0
 - aucune dépendance ajoutée
-- MERGED=NO
+- MERGED=YES
 - DEPLOYED=NO
 
 ## Commit
 
-- à venir
+- `f4d5f59` ; fusion `5550bfe7d365b471de6d2b45d9c92f1f46e97830` sur `main`
 
 ## Pull Request
 
-- à venir
+- https://github.com/clevones11/clevones.com/pull/36, fusionnée le 2026-12-19
 
 ## Preuves
 
 - reports/tasks/T101.md
+- CI `main` https://github.com/clevones11/clevones.com/actions/runs/50483285259 (`quality` FULL)
+- CodeQL https://github.com/clevones11/clevones.com/actions/runs/50483285273
 
 ## Risques
 

@@ -3,19 +3,19 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 180
+- Registre : 181
 - Mode : single-executor
 - Mis à jour : 2026-12-19
 
 ## Compteurs
 
 - EN_COURS : 0
-- EN_CONTRÔLE : 1
+- EN_CONTRÔLE : 0
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
 - À_FAIRE : 7
-- TERMINÉE : 57
+- TERMINÉE : 58
 - ANNULÉE : 0
 
 ## Tâches
@@ -86,4 +86,4 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T098 | P1 | TERMINÉE | Autopilot : texte GitHub traité comme donnée, plus de --force, secrets et main hors d'atteinte | non |
 | T099 | P1 | TERMINÉE | Scripts ops/bootstrap : trois défauts constatés à l'installation AWS (Ubuntu 24.04) | non |
 | T100 | P1 | TERMINÉE | 50-nginx.sh : contrôles sur le Nginx local par --resolve, relançable après Certbot | non |
-| T101 | P1 | EN_CONTRÔLE | Sites externes centralisés : plus de liens vers les sites de l'écosystème hors ligne | non |
+| T101 | P1 | TERMINÉE | Sites externes centralisés : plus de liens vers les sites de l'écosystème hors ligne | non |
