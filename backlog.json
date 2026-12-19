@@ -4822,11 +4822,31 @@
           "version": null,
           "at": "2026-12-19T12:55:19.823Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 50496226032",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50496226032",
+          "version": "fb6bfbf1a1ba74711722fb8c18cee0877daf2a2d",
+          "at": "2026-12-19T14:07:19Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 50496226004",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50496226004",
+          "version": "fb6bfbf1a1ba74711722fb8c18cee0877daf2a2d",
+          "at": "2026-12-19T14:02:23Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main fb6bfbf réconcilié",
       "id": "T104",
       "title": "Procédure d'ouverture de workspace.clevones.com sur le serveur AWS",
       "objective": "Documenter pas à pas l'ouverture de l'espace équipe (T097) en production, en indiquant où lancer chaque commande (FEDORA, CLOUDSHELL, SERVEUR) : DNS Squarespace, Nginx, certificat, WORKSPACE_HOST, premier STAFF_MANAGER, MFA et contrôles ; signaler ce qui manque. Documentation seulement, aucune action sur le serveur.",
@@ -4854,10 +4874,13 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
+      "status": "TERMINÉE",
       "evidence": [
         "reports/tasks/T104.md",
-        "docs/deploy/OUVERTURE-WORKSPACE.md"
+        "PR #39 fusionnée par le propriétaire, commit 69f760c91ee5aa88248aa47e844aaf37ed861827",
+        "CI main quality mode=FULL SUCCESS run 50496226032 (fb6bfbf)",
+        "CodeQL main SUCCESS run 50496226004",
+        "MERGED=YES DEPLOYED=NO"
       ],
       "estimatedCost": 1,
       "risk": "low",
@@ -4882,11 +4905,31 @@
           "version": null,
           "at": "2026-12-19T13:26:55.294Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 50496226032",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50496226032",
+          "version": "fb6bfbf1a1ba74711722fb8c18cee0877daf2a2d",
+          "at": "2026-12-19T14:07:19Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 50496226004",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50496226004",
+          "version": "fb6bfbf1a1ba74711722fb8c18cee0877daf2a2d",
+          "at": "2026-12-19T14:02:23Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main fb6bfbf réconcilié",
       "id": "T105",
       "title": "Changement de mot de passe obligatoire à la première connexion des comptes créés par un administrateur",
       "objective": "Tout compte créé par un administrateur (console /admin/users ou API) doit choisir son propre mot de passe avant tout autre accès, dans la console, l'espace équipe et le portail. Préalable à l'ouverture du Workspace aux employés.",
@@ -4934,9 +4977,13 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
+      "status": "TERMINÉE",
       "evidence": [
-        "reports/tasks/T105.md"
+        "reports/tasks/T105.md",
+        "PR #40 fusionnée par le propriétaire, commit fb6bfbf1a1ba74711722fb8c18cee0877daf2a2d",
+        "CI main quality mode=FULL SUCCESS run 50496226032 (fb6bfbf)",
+        "CodeQL main SUCCESS run 50496226004",
+        "MERGED=YES DEPLOYED=NO"
       ],
       "estimatedCost": 3,
       "risk": "high",
@@ -4961,11 +5008,41 @@
           "version": null,
           "at": "2026-12-19T13:26:55.294Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-19T14:13:23.763Z",
+          "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 50496226032",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50496226032",
+          "version": "fb6bfbf1a1ba74711722fb8c18cee0877daf2a2d",
+          "at": "2026-12-19T14:07:19Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 50496226004",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50496226004",
+          "version": "fb6bfbf1a1ba74711722fb8c18cee0877daf2a2d",
+          "at": "2026-12-19T14:02:23Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réserver après la clôture de T105 (auth jamais parallélisée), puis contrôles et EN_CONTRÔLE",
-      "lastTransitionReason": "implémentée et testée sur feat/reinit-mfa-staff ; réservation impossible tant que T105 est EN_CONTRÔLE (scope lib/auth commun)",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main fb6bfbf réconcilié",
       "id": "T106",
       "title": "Réinitialisation de la MFA et du mot de passe d'un compte STAFF par le SUPER_ADMIN",
       "objective": "Le SUPER_ADMIN redonne l'accès à un membre de l'équipe (téléphone perdu, mot de passe oublié) : MFA et/ou mot de passe réinitialisés avec step-up, journal d'audit et invalidation des sessions existantes.",
@@ -5002,13 +5079,17 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "À_FAIRE",
+      "status": "TERMINÉE",
       "evidence": [
-        "reports/tasks/T106.md"
+        "reports/tasks/T106.md",
+        "PR #41 fusionnée par le propriétaire, commit fb6bfbf1a1ba74711722fb8c18cee0877daf2a2d",
+        "CI main quality mode=FULL SUCCESS run 50496226032 (fb6bfbf)",
+        "CodeQL main SUCCESS run 50496226004",
+        "MERGED=YES DEPLOYED=NO"
       ],
       "estimatedCost": 2,
       "risk": "high",
-      "attempts": 0,
+      "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-19"
     }
@@ -6695,9 +6776,45 @@
       "taskId": "T106",
       "status": "À_FAIRE",
       "note": "créée sur instruction du propriétaire (réinitialisation MFA et mot de passe d'un compte STAFF) ; dépend de T105"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T104",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main fb6bfbf réconcilié"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T105",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main fb6bfbf réconcilié"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T106",
+      "status": "PRÊTE",
+      "note": "dépendance T105 TERMINÉE"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T106",
+      "status": "EN_COURS",
+      "note": "réservation par local:clevone"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T106",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T106",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main fb6bfbf réconcilié"
     }
   ],
-  "registryVersion": 192,
+  "registryVersion": 196,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
