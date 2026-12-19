@@ -6,52 +6,64 @@
 
 ## ID
 
-T101
+T103
 
 ## Statut
 
-TERMINÉE
+EN_CONTRÔLE
 
 ## Objectif
 
-Supprimer les liens cassés vers `clevones.media`, `bicuni.online` et `extranet.clevones.com` (aucun site hébergé ; `extranet.clevones.com` sans enregistrement DNS), centraliser les sites externes dans une seule configuration avec `enLigne`, et empêcher par un test tout lien vers un domaine non listé ou hors ligne.
+Partager les demandes de contact avec l'équipe sans faire circuler les données personnelles en pièce jointe : libellés français sur la fiche, et version imprimable protégée comme l'export CSV, que le navigateur enregistre en PDF.
 
 ## Résultat
 
-Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #36, commit `5550bfe`). MERGED=YES, DEPLOYED=NO : en ligne au prochain déploiement.
+Implémenté et testé localement. MERGED=NO, DEPLOYED=NO.
 
-- `lib/constants/external-sites.ts` : seule liste des sites externes, chacun avec `enLigne`.
-  - CLEVODIA, CLEVONET, BICUNI, Btlearn : `false` (Btlearn sans adresse arrêtée).
-  - Également listés, en ligne, parce que le site public y renvoie déjà : WhatsApp (`wa.me`) et les trois sources de la page Cybersécurité (INTERPOL, ACP, OSIRIS). Sans eux, le test demandé échouerait ; leurs liens ne changent pas.
-- Contenus Écosystème et Accueil (FR et EN) : lien et domaine fournis par `entiteSiteExterne`, seulement si le site est en ligne ; sinon `comingSoon`.
-- Pied de page, page Écosystème (cartes et carte de l'écosystème), section Écosystème de l'accueil : nom en texte simple, sans lien ni domaine, avec « bientôt » / « coming soon ».
-- `ecosystemLinks` (`lib/constants/ecosystem.ts`, exporté mais non affiché) ne liste plus que les sites en ligne.
-- Section Écosystème de l'accueil : elle aussi faisait ces trois liens, corrigée pour que le test passe.
+- Fiche `/admin/contacts/[id]` : les clés techniques de `details` sont remplacées par des libellés français (`contactDetailLabels`, `contactDetailEntries`) : Besoin, Localisation, Utilisateurs estimés, Consentement confidentialité, Offre concernée, et les champs des demandes de gouvernance. Les booléens s'affichent Oui/Non. Une clé inconnue (ancienne) reste affichée telle quelle.
+- Bouton « Version imprimable » sur la fiche et sur la liste filtrée, avec la case « Masquer l'e-mail et le téléphone », cochée par défaut. Ouverture dans un nouvel onglet.
+- `POST /api/admin/contacts/print` renvoie une page HTML conçue pour l'impression (`@media print`, A4, une demande par bloc sans coupure). Aucun PDF n'est généré côté serveur ; aucune dépendance ajoutée.
+  - En-tête CLEVONE SARL : symbole officiel, navy `#173766` et or `#d49d36`.
+  - Mention « Confidentiel – usage interne – exporté par {prénom nom de l'admin} le {date UTC} », en tête et en pied de chaque page imprimée.
+  - E-mail et téléphone masqués : ils ne sont même pas lus en base.
+- Protections, identiques à l'export CSV :
+  - session admin avec MFA ;
+  - step-up de moins de 10 minutes, sinon renvoi vers la confirmation MFA ;
+  - vérification same-origin ;
+  - `Cache-Control: no-store` ;
+  - `X-Robots-Tag` et `<meta name="robots">` à noindex ;
+  - liste plafonnée à 500 demandes (413 au-delà, jamais tronquée).
+- Journal d'audit : action `CONTACT_PRINTED`, avec l'auteur et la date, le nombre de demandes, la portée (fiche ou liste), les filtres et `contactsMasked`.
 
 ## Fichiers créés
 
-- `lib/constants/external-sites.ts`
-- `lib/security/external-sites.test.ts`, `tests/e2e/external-links.spec.ts`
-- `reports/tasks/T101.md`
+- `app/api/admin/contacts/print/route.ts`, `app/admin/contacts/print-form.tsx`
+- `lib/contact/print.ts`, `lib/contact/print.test.ts`
+- `tests/e2e/contacts-print.spec.ts`
+- `reports/tasks/T103.md`
 
 ## Fichiers modifiés
 
-- `lib/i18n/content/pages/ecosystem.ts`, `lib/i18n/content/pages/home.ts`, `lib/i18n/content/types.ts`, `lib/i18n/content/fr.ts`, `lib/i18n/content/en.ts`
-- `components/layout/footer.tsx`, `components/sections/ecosystem-page.tsx`, `components/sections/ecosystem-map.tsx`, `components/sections/ecosystem-preview.tsx`
-- `lib/constants/ecosystem.ts`
-- `backlog.json`, `BACKLOG.md`, `reports/tasks/T100.md` (archive du rapport T100)
+- `app/admin/contacts/page.tsx`, `app/admin/contacts/[id]/page.tsx`
+- `lib/contact/labels.ts`, `lib/contact/admin.ts`, `lib/admin/audit.ts`
+- `backlog.json`, `BACKLOG.md`, `reports/tasks/T101.md` (archive du rapport T101)
 
 ## Commandes
 
-- x200:quality-gate T101, npm test, lint, tsc, playwright (external-links, public-claims), x200:scan-secrets, git diff --check
+- x200:quality-gate T103, npm test, lint, tsc, playwright (contacts-print, contacts), x200:scan-secrets, git diff --check
 
 ## Tests réussis
 
-- x200:quality-gate T101 : 7/7
-- `lib/security/external-sites.test.ts` : 4/4. Il parcourt tout le contenu publié FR et EN (hors entités masquées) ; sur l'ancien contenu, il signale les 6 liens vers les sites hors ligne (FR, puis EN)
-- `npm test` : 320/320
-- Playwright, sur build de production, bureau et mobile : 6/6. `external-links.spec.ts` lit chaque page publique (sitemap et routes statiques) et refuse tout `<a href>` externe hors liste ou hors ligne ; `public-claims.spec.ts` (pas de lien vers btlearn.org) reste vert
-- lint, tsc : PASS
+- x200:quality-gate T103 : 8/8. Sa passe Playwright locale tourne sans base e2e, donc les tests y sont sautés : la passe complète ci-dessous a tourné avec un PostgreSQL local éphémère
+- `lib/contact/print.test.ts` : 4/4 (libellés, mention, échappement HTML, coordonnées absentes une fois masquées)
+- Playwright, sur build de production, bureau et mobile : 4/4. `contacts-print.spec.ts` vérifie :
+  - refus sans session (401) et depuis une autre origine (403) ;
+  - libellés français sur la fiche ;
+  - case cochée par défaut ; e-mail et téléphone absents de la page ;
+  - en-têtes no-store et noindex ;
+  - une entrée d'audit par impression, avec filtres et masquage ;
+  - step-up périmé : 303 vers la confirmation MFA, rien d'imprimé ni de journalisé.
+- `contacts.spec.ts` (parcours existant, export CSV compris) reste vert.
 
 ## Tests échoués
 
@@ -73,28 +85,28 @@ Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétair
 
 - SECRET_VALUES_EXPOSED=NO
 - ENV_MODIFIED=NO
-- PRISMA_MIGRATION=0
+- PRISMA_MIGRATION=0 (l'action d'audit est une chaîne, aucun changement de schéma)
 - aucune dépendance ajoutée
-- MERGED=YES
+- données de test fictives uniquement (`example.test`, numéro `+000…`)
+- MERGED=NO
 - DEPLOYED=NO
 
 ## Commit
 
-- `f4d5f59` ; fusion `5550bfe7d365b471de6d2b45d9c92f1f46e97830` sur `main`
+- à venir
 
 ## Pull Request
 
-- https://github.com/clevones11/clevones.com/pull/36, fusionnée le 2026-12-19
+- à venir
 
 ## Preuves
 
-- reports/tasks/T101.md
-- CI `main` https://github.com/clevones11/clevones.com/actions/runs/50483285259 (`quality` FULL)
-- CodeQL https://github.com/clevones11/clevones.com/actions/runs/50483285273
+- reports/tasks/T103.md
 
 ## Risques
 
-- le test Playwright n'a pas été rejoué sur l'ancien code (un build de plus) ; le test unitaire, lui, échoue bien sur l'ancien contenu
+- Un PDF enregistré depuis le navigateur reste un fichier : la mention et le masquage par défaut limitent le risque, sans empêcher un admin de le transmettre.
+- Le champ libre « Besoin » peut contenir des données personnelles saisies par le demandeur ; il n'est pas masqué.
 
 ## Blocage
 

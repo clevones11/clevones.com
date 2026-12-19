@@ -4,7 +4,14 @@ import { z } from "zod";
 import { contactIntents, productOptions } from "@/lib/constants/contact-form-options";
 import { contactStatuses } from "@/lib/contact/labels";
 
-export { contactStatuses, contactStatusLabels, type ContactStatus } from "@/lib/contact/labels";
+import { contactDetailLabels } from "@/lib/contact/labels";
+
+export {
+  contactDetailLabels,
+  contactStatuses,
+  contactStatusLabels,
+  type ContactStatus,
+} from "@/lib/contact/labels";
 
 export const contactStatusSchema = z.enum(contactStatuses);
 
@@ -36,6 +43,36 @@ export function contactOfferLabel(value: unknown): string | null {
     return null;
   }
   return productOptions.find((option) => option.value === value)?.label ?? value;
+}
+
+/**
+ * Readable rows of `details`: French label, offer label, Oui/Non for
+ * booleans. Empty values are left out.
+ */
+export function contactDetailEntries(details: unknown): Array<[string, string]> {
+  if (!details || typeof details !== "object" || Array.isArray(details)) {
+    return [];
+  }
+  const entries: Array<[string, string]> = [];
+  for (const [key, value] of Object.entries(details as Record<string, unknown>)) {
+    const label = contactDetailLabels[key] ?? key;
+    let text: string | null;
+    if (key === "product") {
+      text = contactOfferLabel(value);
+    } else if (typeof value === "boolean") {
+      text = value ? "Oui" : "Non";
+    } else if (value === null || value === undefined) {
+      text = null;
+    } else if (typeof value === "object") {
+      text = JSON.stringify(value);
+    } else {
+      text = String(value);
+    }
+    if (text !== null && text !== "") {
+      entries.push([label, text]);
+    }
+  }
+  return entries;
 }
 
 export function contactWhere(
