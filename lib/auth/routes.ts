@@ -10,6 +10,7 @@ export const platformRoutes = {
   portal: "/portal",
   dashboard: "/portal/dashboard",
   security: "/portal/security",
+  passwordChange: "/portal/password",
 } as const;
 
 export const adminRoutes = {
@@ -20,6 +21,7 @@ export const adminRoutes = {
   mfaSetup: "/admin/login/mfa/setup",
   dashboard: "/admin/dashboard",
   securityMfa: "/admin/security/mfa",
+  passwordChange: "/admin/security/password",
   stepUp: "/admin/security/step-up",
   cms: "/admin/cms",
   analytics: "/admin/analytics",

@@ -25,10 +25,12 @@ async function clearAllSessions(page: Page): Promise<void> {
   await page.context().clearCookies();
 }
 
+/** `chooseNew`: first sign-in of an account created by the console (T105). */
 async function loginPortalUser(
   page: Page,
   email: string,
   password: string,
+  chooseNew?: string,
 ): Promise<void> {
   await page.goto("/sign-in");
   await expect(
@@ -36,10 +38,26 @@ async function loginPortalUser(
   ).toBeVisible();
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
-  await Promise.all([
-    page.waitForURL(/\/portal\/?$/),
-    page.getByRole("button", { name: "Sign in" }).click(),
-  ]);
+  if (chooseNew) {
+    await Promise.all([
+      page.waitForURL(/\/portal\/password$/),
+      page.getByRole("button", { name: "Sign in" }).click(),
+    ]);
+    // Nothing else is reachable before the password is changed.
+    expect((await page.request.get("/api/portal/documents/fictif")).status()).toBe(401);
+    await page.locator("#currentPassword").fill(password);
+    await page.locator("#newPassword").fill(chooseNew);
+    await page.locator("#confirmPassword").fill(chooseNew);
+    await Promise.all([
+      page.waitForURL(/\/portal\/?$/),
+      page.getByRole("button", { name: "Enregistrer mon mot de passe" }).click(),
+    ]);
+  } else {
+    await Promise.all([
+      page.waitForURL(/\/portal\/?$/),
+      page.getByRole("button", { name: "Sign in" }).click(),
+    ]);
+  }
   await expect(
     page.getByRole("heading", { name: "Portail documents" }),
   ).toBeVisible();
@@ -53,6 +71,7 @@ test("users + DocumentGrant: admin create USER, grant access, deny without grant
   const stamp = `${Date.now().toString(36)}-${testInfo.workerIndex}`;
   const email = `grant.user.${stamp}@example.test`;
   const password = "PortalAccess!2026xY";
+  const chosen = "Portail-Choisi-2026!zW";
   const docTitle = `E2E users grant doc ${project} ${stamp}`;
 
   await loginE2eAdmin(page);
@@ -100,7 +119,7 @@ test("users + DocumentGrant: admin create USER, grant access, deny without grant
   const documentId = uploaded.id as string;
 
   await clearAllSessions(page);
-  await loginPortalUser(page, email, password);
+  await loginPortalUser(page, email, password, chosen);
   await expect(page.getByText(docTitle)).toHaveCount(0);
   await expect(page.getByText("Aucun document.")).toBeVisible();
 
@@ -128,7 +147,7 @@ test("users + DocumentGrant: admin create USER, grant access, deny without grant
   await captureSafeEvidence(page, `${project}-users-grant-created.png`);
 
   await clearAllSessions(page);
-  await loginPortalUser(page, email, password);
+  await loginPortalUser(page, email, chosen);
   await expect(page.getByText(docTitle)).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Télécharger" }).first(),

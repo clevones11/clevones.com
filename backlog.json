@@ -4864,6 +4864,85 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-19"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-19-mdp-premiere-connexion",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-19T13:26:55.294Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": null,
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T105",
+      "title": "Changement de mot de passe obligatoire à la première connexion des comptes créés par un administrateur",
+      "objective": "Tout compte créé par un administrateur (console /admin/users ou API) doit choisir son propre mot de passe avant tout autre accès, dans la console, l'espace équipe et le portail. Préalable à l'ouverture du Workspace aux employés.",
+      "priority": "P0",
+      "owner": "claude",
+      "dependencies": [
+        "T097"
+      ],
+      "scope": [
+        "prisma/schema.prisma",
+        "prisma/migrations",
+        "lib/auth",
+        "lib/admin/audit.ts",
+        "lib/workspace/session.ts",
+        "lib/workspace/routes.ts",
+        "lib/workspace/content.ts",
+        "app/admin/security/password",
+        "app/workspace/password",
+        "app/workspace/layout.tsx",
+        "app/(dashboard)/portal/password",
+        "components/auth/password-change-form.tsx",
+        "tests/e2e/password-first-login.spec.ts",
+        "tests/e2e/workspace.spec.ts",
+        "tests/e2e/users-document-grant.spec.ts",
+        "docs/workspace/RAPPORTS.md",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "Migration additive : User.passwordChangeRequired, false par défaut (comptes existants inchangés)",
+        "Tout compte créé par createManagedUser (console ou API) a passwordChangeRequired = true",
+        "Tant que l'indicateur est vrai, la console, l'espace équipe et le portail refusent tout accès (pages redirigées vers le changement, API 401)",
+        "Changement : mot de passe actuel vérifié, politique de mot de passe, confirmation, différent de l'actuel",
+        "Après changement : indicateur levé, autres sessions révoquées (sessionVersion), entrée d'audit PASSWORD_CHANGED ; échec journalisé",
+        "Tests unitaires, intégration PostgreSQL et Playwright"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [
+        "reports/tasks/T105.md"
+      ],
+      "estimatedCost": 3,
+      "risk": "high",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-19"
     }
   ],
   "history": [
@@ -6524,9 +6603,27 @@
       "taskId": "T103",
       "status": "TERMINÉE",
       "note": "quality FULL SUCCESS sur main ae18bab réconcilié"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T105",
+      "status": "PRÊTE",
+      "note": "créée sur instruction du propriétaire (mot de passe obligatoire à la première connexion)"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T105",
+      "status": "EN_COURS",
+      "note": "réservation par local:clevone"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T105",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 188,
+  "registryVersion": 191,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

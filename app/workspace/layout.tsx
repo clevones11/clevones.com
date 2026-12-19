@@ -7,12 +7,14 @@ import { WorkspaceNav } from "@/components/workspace/nav";
 import { getWorkspacePage, workspaceMetadata } from "@/lib/workspace/page";
 import { can } from "@/lib/workspace/roles";
 import { workspaceRoutes } from "@/lib/workspace/routes";
-import { getOptionalStaffActor } from "@/lib/workspace/session";
+import { getOptionalStaffActor, getStaffActorAwaitingPasswordChange } from "@/lib/workspace/session";
 
 export const metadata = workspaceMetadata;
 
 export default async function WorkspaceLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [{ locale, t }, actor] = await Promise.all([getWorkspacePage(), getOptionalStaffActor()]);
+  // Password still to change (T105): sign-out only, no navigation.
+  const signedIn = actor ?? (await getStaffActorAwaitingPasswordChange());
   const items = [
     { href: workspaceRoutes.home, label: t.nav.home },
     { href: workspaceRoutes.reports, label: t.nav.reports },
@@ -43,7 +45,7 @@ export default async function WorkspaceLayout({ children }: Readonly<{ children:
           </Link>
           <div className="flex items-center gap-4">
             <LanguageSwitch locale={locale} />
-            {actor ? (
+            {signedIn ? (
               <form action={signOutStaff}>
                 <button
                   type="submit"

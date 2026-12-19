@@ -31,6 +31,17 @@ const fr = {
       "La double authentification est obligatoire. Utilisez Google Authenticator, Microsoft Authenticator ou une application compatible.",
     back: "Revenir à la connexion",
   },
+  password: {
+    title: "Choisir votre mot de passe",
+    intro:
+      "Votre compte a été créé par l'administrateur, qui connaît donc le mot de passe actuel. Choisissez le vôtre avant de continuer : rien d'autre n'est accessible d'ici là.",
+    current: "Mot de passe actuel (celui reçu de l'administrateur)",
+    next: "Nouveau mot de passe",
+    confirm: "Nouveau mot de passe, une seconde fois",
+    rules:
+      "Au moins 12 caractères, avec une minuscule, une majuscule, un chiffre et un caractère spécial, sans votre nom ni votre adresse e-mail.",
+    submit: "Enregistrer mon mot de passe",
+  },
   stepUp: {
     title: "Confirmer mon identité",
     intro: "L'export demande un code récent. Il reste valable 10 minutes, puis relancez l'export.",
@@ -197,6 +208,8 @@ const fr = {
     transition: "Le statut du rapport a changé. Rechargez la page.",
     label: "Indiquez un libellé français et un libellé anglais.",
     metric_exists: "Un indicateur porte déjà ce nom.",
+    password_current: "Mot de passe actuel incorrect.",
+    password_invalid: "Le nouveau mot de passe ne convient pas :",
   },
 };
 
@@ -223,6 +236,17 @@ const en: WorkspaceContent = {
     setupIntro:
       "Two-factor authentication is mandatory. Use Google Authenticator, Microsoft Authenticator or a compatible app.",
     back: "Back to sign-in",
+  },
+  password: {
+    title: "Choose your password",
+    intro:
+      "Your account was created by the administrator, who therefore knows the current password. Choose your own before going on: nothing else is available until then.",
+    current: "Current password (the one the administrator gave you)",
+    next: "New password",
+    confirm: "New password, once more",
+    rules:
+      "At least 12 characters, with a lower-case letter, an upper-case letter, a digit and a special character, without your name or e-mail address.",
+    submit: "Save my password",
   },
   stepUp: {
     title: "Confirm my identity",
@@ -380,6 +404,8 @@ const en: WorkspaceContent = {
     transition: "The report status has changed. Reload the page.",
     label: "Enter a French and an English label.",
     metric_exists: "A figure with this name already exists.",
+    password_current: "Incorrect current password.",
+    password_invalid: "The new password is not accepted:",
   },
 };
 

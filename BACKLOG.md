@@ -3,14 +3,14 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 188
+- Registre : 191
 - Mode : single-executor
 - Mis à jour : 2026-12-19
 
 ## Compteurs
 
 - EN_COURS : 0
-- EN_CONTRÔLE : 1
+- EN_CONTRÔLE : 2
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
@@ -89,3 +89,4 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T101 | P1 | TERMINÉE | Sites externes centralisés : plus de liens vers les sites de l'écosystème hors ligne | non |
 | T103 | P1 | TERMINÉE | Demandes de contact : libellés français et version imprimable protégée | non |
 | T104 | P1 | EN_CONTRÔLE | Procédure d'ouverture de workspace.clevones.com sur le serveur AWS | non |
+| T105 | P0 | EN_CONTRÔLE | Changement de mot de passe obligatoire à la première connexion des comptes créés par un administrateur | non |
