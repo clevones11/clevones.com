@@ -18,11 +18,13 @@ export type SiteExterne = {
 };
 
 export const sitesExternes = {
-  // Écosystème : aucun de ces domaines n'héberge encore de site.
+  // Écosystème : ces trois domaines n'hébergent pas encore de site.
   clevodia: { nom: "CLEVODIA", url: "https://clevones.media", enLigne: false },
   clevonet: { nom: "CLEVONET", url: "https://extranet.clevones.com", enLigne: false },
   bicuni: { nom: "BICUNI", url: "https://bicuni.online", enLigne: false },
-  btlearn: { nom: "Btlearn", url: null, enLigne: false },
+
+  // Btlearn : lien demandé par le propriétaire le 2026-12-19.
+  btlearn: { nom: "Btlearn", url: "https://btlearn.org", enLigne: true },
 
   // Contact et sources citées (page Cybersécurité), en ligne.
   whatsapp: { nom: "WhatsApp", url: "https://wa.me", enLigne: true },

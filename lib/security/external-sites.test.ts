@@ -33,8 +33,8 @@ function motif(url: string): string {
   return siteExterneConnu(url) ? "site marqué hors ligne" : "domaine absent de lib/constants/external-sites.ts";
 }
 
-test("sites externes : les quatre sites de l'écosystème sont hors ligne, sans lien", () => {
-  for (const cle of ["clevodia", "clevonet", "bicuni", "btlearn"] as const) {
+test("sites externes : trois sites de l'écosystème sont hors ligne, sans lien", () => {
+  for (const cle of ["clevodia", "clevonet", "bicuni"] as const) {
     assert.equal(sitesExternes[cle].enLigne, false, cle);
     assert.equal(lienSiteExterne(cle), undefined, cle);
     assert.deepEqual(entiteSiteExterne(cle), { comingSoon: true }, cle);
@@ -43,6 +43,12 @@ test("sites externes : les quatre sites de l'écosystème sont hors ligne, sans 
     [sitesExternes.clevodia.nom, sitesExternes.bicuni.nom, sitesExternes.clevonet.nom, sitesExternes.btlearn.nom],
     ["CLEVODIA", "BICUNI", "CLEVONET", "Btlearn"],
   );
+});
+
+test("sites externes : Btlearn renvoie à btlearn.org", () => {
+  assert.equal(lienSiteExterne("btlearn"), "https://btlearn.org");
+  assert.deepEqual(entiteSiteExterne("btlearn"), { href: "https://btlearn.org", domain: "btlearn.org", comingSoon: false });
+  assert.equal(lienExternePermis("https://btlearn.org"), true);
 });
 
 test("sites externes : seuls le site et les domaines en ligne de la liste sont permis", () => {
@@ -71,11 +77,11 @@ test("sites externes : le contenu publié (FR et EN) ne renvoie qu'à des sites 
   assert.ok(lienExternePermis(whatsAppDiagnosticUrl("fr")));
 });
 
-test("sites externes : l'écosystème affiche « bientôt » sans domaine pour les sites hors ligne", () => {
+test("sites externes : l'écosystème affiche « bientôt » sans domaine pour les sites hors ligne, Btlearn lié", () => {
   for (const locale of ["fr", "en"] as const) {
     const content = getContent(locale);
     const entites = [...content.pages.ecosystem.modules.entities, ...content.pages.home.ecosystem.entities];
-    for (const nom of ["CLEVODIA", "CLEVONET", "BICUNI", "Btlearn"]) {
+    for (const nom of ["CLEVODIA", "CLEVONET", "BICUNI"]) {
       const trouvees = entites.filter((entite) => entite.name === nom);
       assert.equal(trouvees.length, 2, `${locale} ${nom} : page Écosystème et accueil`);
       for (const entite of trouvees) {
@@ -83,6 +89,12 @@ test("sites externes : l'écosystème affiche « bientôt » sans domaine pour l
         assert.equal("domain" in entite ? entite.domain : undefined, undefined, `${locale} ${nom} : pas de domaine`);
         assert.equal(entite.comingSoon, true, `${locale} ${nom} : mention`);
       }
+    }
+    const btlearn = entites.filter((entite) => entite.name === "Btlearn");
+    assert.equal(btlearn.length, 2, `${locale} Btlearn : page Écosystème et accueil`);
+    for (const entite of btlearn) {
+      assert.equal(entite.href, "https://btlearn.org", `${locale} Btlearn : lien`);
+      assert.equal(entite.comingSoon, false, `${locale} Btlearn : sans mention`);
     }
     assert.equal(content.shell.comingSoonBadge, locale === "fr" ? "bientôt" : "coming soon");
   }
