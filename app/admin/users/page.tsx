@@ -5,6 +5,7 @@ import {
   CreateUserForm,
   DisableUserButton,
   RevokeGrantButton,
+  StaffAccessResetForm,
   StaffRoleForm,
 } from "@/app/admin/users/forms";
 import { requireAdmin } from "@/lib/auth/require-admin";
@@ -19,7 +20,7 @@ export const metadata = createPageMetadata({
 });
 
 export default async function AdminUsersPage() {
-  await requireAdmin();
+  const actor = await requireAdmin();
   const [users, grants] = await Promise.all([
     listManagedUsers(),
     listDocumentGrants(),
@@ -67,6 +68,12 @@ export default async function AdminUsersPage() {
                 ) : null}
                 {user.role !== "SUPER_ADMIN" && user.status !== "DISABLED" ? (
                   <DisableUserButton userId={user.id} />
+                ) : null}
+                {actor.role === "SUPER_ADMIN" &&
+                user.accountType === "STAFF" &&
+                user.role !== "SUPER_ADMIN" &&
+                user.status !== "DISABLED" ? (
+                  <StaffAccessResetForm userId={user.id} email={user.email} />
                 ) : null}
               </div>
             </li>

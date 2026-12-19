@@ -4943,6 +4943,74 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-19"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-19-reinit-mfa-staff",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-19T13:26:55.294Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": null,
+      "nextAction": "réserver après la clôture de T105 (auth jamais parallélisée), puis contrôles et EN_CONTRÔLE",
+      "lastTransitionReason": "implémentée et testée sur feat/reinit-mfa-staff ; réservation impossible tant que T105 est EN_CONTRÔLE (scope lib/auth commun)",
+      "id": "T106",
+      "title": "Réinitialisation de la MFA et du mot de passe d'un compte STAFF par le SUPER_ADMIN",
+      "objective": "Le SUPER_ADMIN redonne l'accès à un membre de l'équipe (téléphone perdu, mot de passe oublié) : MFA et/ou mot de passe réinitialisés avec step-up, journal d'audit et invalidation des sessions existantes.",
+      "priority": "P0",
+      "owner": "claude",
+      "dependencies": [
+        "T105"
+      ],
+      "scope": [
+        "lib/auth/staff-access-reset.ts",
+        "lib/auth/integration/staff-access-reset-postgres.test.ts",
+        "lib/admin/audit.ts",
+        "app/admin/users",
+        "app/api/admin/users/[userId]/reset-access",
+        "tests/e2e/staff-access-reset.spec.ts",
+        "docs/workspace/RAPPORTS.md",
+        "reports/tasks/T106.md"
+      ],
+      "acceptanceCriteria": [
+        "Réservé au SUPER_ADMIN (console et API), step-up MFA de moins de 10 minutes, même origine",
+        "Cible : compte STAFF actif hors SUPER_ADMIN et hors soi-même",
+        "MFA : authentificateur et codes de récupération supprimés, mfaEnabled = false, nouvel enrôlement à la connexion suivante",
+        "Mot de passe : provisoire conforme à la politique, passwordChangeRequired = true (T105)",
+        "Toutes les sessions révoquées (sessionVersion) et défis MFA en cours annulés, en une transaction",
+        "Entrée d'audit STAFF_ACCESS_RESET sans aucun mot de passe",
+        "Tests intégration PostgreSQL et Playwright"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "À_FAIRE",
+      "evidence": [
+        "reports/tasks/T106.md"
+      ],
+      "estimatedCost": 2,
+      "risk": "high",
+      "attempts": 0,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-19"
     }
   ],
   "history": [
@@ -6621,9 +6689,15 @@
       "taskId": "T105",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T106",
+      "status": "À_FAIRE",
+      "note": "créée sur instruction du propriétaire (réinitialisation MFA et mot de passe d'un compte STAFF) ; dépend de T105"
     }
   ],
-  "registryVersion": 191,
+  "registryVersion": 192,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

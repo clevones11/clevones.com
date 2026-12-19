@@ -6,6 +6,7 @@ import {
   createDocumentGrantAction,
   createManagedUserAction,
   disableManagedUserAction,
+  resetStaffAccessAction,
   revokeDocumentGrantAction,
   setStaffRoleAction,
   type AdminUsersActionState,
@@ -164,5 +165,42 @@ export function RevokeGrantButton({
         <span className="ml-2 text-xs text-red-400">{state.error}</span>
       ) : null}
     </form>
+  );
+}
+
+/** T106: SUPER_ADMIN only. The temporary password is passed on to the holder out of band. */
+export function StaffAccessResetForm({ userId, email }: { userId: string; email: string }) {
+  const [state, action] = useFormState(resetStaffAccessAction, initial);
+  const id = (name: string) => `${name}-${userId}`;
+  return (
+    <details className="w-full text-xs text-gray-muted">
+      <summary className="cursor-pointer text-gold-muted hover:text-white">Réinitialiser l&apos;accès</summary>
+      <form action={action} className="mt-3 space-y-2" aria-label={`Réinitialiser l'accès de ${email}`}>
+        <input type="hidden" name="userId" value={userId} />
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="resetMfa" value="true" />
+          MFA : supprimer l&apos;authentificateur et les codes de récupération
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="resetPassword" value="true" />
+          Mot de passe : en donner un provisoire, à changer à la prochaine connexion
+        </label>
+        <FormField id={id("temporaryPassword")} label="Mot de passe provisoire">
+          <Input
+            id={id("temporaryPassword")}
+            name="temporaryPassword"
+            type="password"
+            autoComplete="new-password"
+            maxLength={128}
+          />
+        </FormField>
+        <p>Toutes les sessions de ce compte sont fermées. L&apos;opération est journalisée.</p>
+        <button type="submit" className="text-xs text-gold-muted hover:text-white">
+          Réinitialiser
+        </button>
+        {state.error ? <p className="text-red-400" role="alert">{state.error}</p> : null}
+        {state.message ? <p className="text-gold-muted">{state.message}</p> : null}
+      </form>
+    </details>
   );
 }

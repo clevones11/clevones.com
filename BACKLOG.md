@@ -3,7 +3,7 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 191
+- Registre : 192
 - Mode : single-executor
 - Mis à jour : 2026-12-19
 
@@ -14,7 +14,7 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
-- À_FAIRE : 7
+- À_FAIRE : 8
 - TERMINÉE : 59
 - ANNULÉE : 0
 
@@ -90,3 +90,4 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T103 | P1 | TERMINÉE | Demandes de contact : libellés français et version imprimable protégée | non |
 | T104 | P1 | EN_CONTRÔLE | Procédure d'ouverture de workspace.clevones.com sur le serveur AWS | non |
 | T105 | P0 | EN_CONTRÔLE | Changement de mot de passe obligatoire à la première connexion des comptes créés par un administrateur | non |
+| T106 | P0 | À_FAIRE | Réinitialisation de la MFA et du mot de passe d'un compte STAFF par le SUPER_ADMIN | non |
