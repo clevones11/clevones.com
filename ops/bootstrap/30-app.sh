@@ -144,15 +144,14 @@ unset valeur
 CLEVONES_VALEUR="production" env_ecrire "$APP_ENV" NODE_ENV
 CLEVONES_VALEUR="$APP_ORIGIN_PROD" env_ecrire "$APP_ENV" APP_ORIGIN
 CLEVONES_VALEUR="1" env_ecrire "$APP_ENV" TRUSTED_PROXY_HOPS
-for drapeau in X200_CONTROL_ACTIONS_ENABLED X200_HUMAN_ACTIONS_ENABLED X200_PRODUCTION_ACTIONS_ENABLED; do
-  CLEVONES_VALEUR="false" env_ecrire "$APP_ENV" "$drapeau"
-done
 if [[ -z "$(env_lire "$APP_ENV" EMAIL_PROVIDER)" ]]; then
   CLEVONES_VALEUR="console" env_ecrire "$APP_ENV" EMAIL_PROVIDER
 fi
 # Interdits en production : CSP non bloquante, confiance aveugle dans X-Real-IP,
-# création d'admin laissée ouverte, MFA simulée.
-for interdit in CSP_REPORT_ONLY TRUST_X_REAL_IP ALLOW_ADMIN_CREATE_IN_PRODUCTION X200_PRIVILEGED_MFA_MOCK X200_FORCE_MERGE_ADAPTER_MOCK; do
+# création d'admin laissée ouverte, MFA simulée. Les drapeaux de l'ancienne
+# console X200 (retirée par T107) sont supprimés : ils n'ont plus d'effet.
+for interdit in CSP_REPORT_ONLY TRUST_X_REAL_IP ALLOW_ADMIN_CREATE_IN_PRODUCTION X200_PRIVILEGED_MFA_MOCK X200_FORCE_MERGE_ADAPTER_MOCK \
+  X200_CONTROL_ACTIONS_ENABLED X200_HUMAN_ACTIONS_ENABLED X200_PRODUCTION_ACTIONS_ENABLED; do
   env_supprimer "$APP_ENV" "$interdit"
 done
 if [[ "$DRY_RUN" -eq 0 ]]; then

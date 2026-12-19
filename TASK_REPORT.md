@@ -6,7 +6,7 @@
 
 ## ID
 
-T105
+T107
 
 ## Statut
 
@@ -14,49 +14,40 @@ EN_CONTRÔLE
 
 ## Objectif
 
-Tout compte créé par un administrateur choisit son propre mot de passe à la première connexion, avant tout autre accès à la console, à l'espace équipe ou au portail. C'est un préalable à l'ouverture du Workspace aux employés.
+Retirer de l'application la console `/admin/x200`, ses routes API et `lib/x200`. Elle faisait des appels extérieurs toutes les 15 s, affichait un mauvais dépôt et exposait des onglets sensibles en production. La gouvernance du dépôt et le journal d'audit admin restent intacts.
 
 ## Résultat
 
-Implémenté et testé localement. MERGED=NO, DEPLOYED=NO. **Migration additive : exige un nouveau déploiement.**
+Implémenté et testé localement. MERGED=NO, DEPLOYED=NO. Aucune migration, aucune dépendance. Exige un déploiement.
 
-- Migration `20261219140000_add_password_change_required` : `User.passwordChangeRequired BOOLEAN NOT NULL DEFAULT false`. Les comptes existants ne sont pas concernés.
-- `createManagedUser` (console et API) pose l'indicateur pour tous les rôles.
-- Tant que l'indicateur est vrai, la console, l'espace équipe et le portail refusent tout : les API répondent 401, et les pages redirigent vers `/admin/security/password`, `/workspace/password` ou `/portal/password`. La MFA reste exigée avant ce changement.
-- Le changement vérifie le mot de passe actuel, la politique existante, la confirmation, et que le nouveau diffère de l'actuel. Il révoque les autres sessions (`sessionVersion`) et journalise `PASSWORD_CHANGED` ; un échec est journalisé en `PASSWORD_CHANGE_FAILED`. La session en cours est réémise, sans valoir step-up.
-- Détails et limites : `reports/tasks/T105.md`. Guide : `docs/workspace/RAPPORTS.md`.
+- Suppression de `app/admin/x200/`, `app/api/admin/x200/`, `lib/x200/` (55 fichiers), `tests/e2e/x200-control-center.spec.ts` et `scripts/deploy-production.mjs`.
+- Lien « X200 » et carte du dashboard retirés. Variables X200 propres à la console retirées de `.env.example`. `30-app.sh` les supprime du `.env`.
+- Champ `repository` de `backlog.json` corrigé en `clevones11/clevones.com`.
+- Clôture de T104, T105 et T106 dans le même cycle, avec la CI de `main` `fb6bfbf` (FULL).
+- Détails : `reports/tasks/T107.md`.
 
 ## Fichiers créés
 
-- `prisma/migrations/20261219140000_add_password_change_required/migration.sql`
-- `lib/auth/password-change.ts`, `lib/auth/password-change-labels.ts`, `components/auth/password-change-form.tsx`
-- `app/admin/security/password/{page,actions}.ts(x)`, `app/workspace/password/{page,actions}.ts(x)`, `app/(dashboard)/portal/password/{page,actions}.ts(x)`
-- `lib/auth/password-change.test.ts`, `lib/auth/integration/password-change-postgres.test.ts`, `tests/e2e/password-first-login.spec.ts`
-- `reports/tasks/T105.md`
+- `tests/e2e/x200-retrait.spec.ts`
+- `reports/tasks/T107.md`
 
 ## Fichiers modifiés
 
-- `prisma/schema.prisma`, `lib/auth/managed-users.ts`, `lib/auth/require-admin.ts`, `lib/auth/require-portal.ts`, `lib/auth/routes.ts`, `lib/admin/audit.ts`
-- `lib/workspace/session.ts`, `lib/workspace/routes.ts`, `lib/workspace/content.ts`, `app/workspace/layout.tsx`
-- `tests/e2e/workspace.spec.ts`, `tests/e2e/users-document-grant.spec.ts` (les comptes créés par la console changent désormais leur mot de passe)
-- `docs/workspace/RAPPORTS.md`
-- `backlog.json`, `BACKLOG.md`, `reports/tasks/T103.md` (clôture), `reports/tasks/T104.md` (archive du rapport T104)
+- `app/admin/layout.tsx`, `app/admin/dashboard/page.tsx`, `lib/auth/routes.ts`, `lib/auth/routes.test.ts`, `lib/auth/mfa-mandatory.test.ts`
+- `package.json` (script `test`), `.env.example`, `ops/bootstrap/30-app.sh`, `scripts/ops-bootstrap.test.mjs`
+- `PROJECT_CONTEXT.md`, `docs/X200_AUTOPILOT.md`, `docs/X200_GOVERNANCE.md`, `docs/ANALYTICS_AND_PAYMENTS.md`, `docs/deploy/NOUVEAU-SERVEUR.md`, `docs/security/AUDIT-2026-11.md`
+- `backlog.json`, `BACKLOG.md`, `reports/tasks/T104.md`, `reports/tasks/T105.md` (archive du rapport T105), `reports/tasks/T106.md`
 
 ## Commandes
 
-- x200:quality-gate T105, intégration PostgreSQL (`test:mfa:postgres`), Playwright complet
+- x200:quality-gate T107, build de production, Playwright complet
 
 ## Tests réussis
 
-- unitaires `lib/auth/password-change.test.ts` : 3/3
-- intégration PostgreSQL, base locale éphémère : 14/14, dont 2 pour T105 (vérifications, révocation, audit, `createManagedUser` pour les 4 rôles, colonne additive)
-- Playwright `password-first-login.spec.ts`, bureau et mobile : 2/2. Il couvre :
-  - compte ADMIN créé dans la console : MFA, puis changement obligatoire ;
-  - pages redirigées et API 401 tant que le changement n'est pas fait ;
-  - refus du mot de passe actuel faux, d'un mot de passe faible, d'une confirmation différente, et d'un mot de passe identique ;
-  - audit et ancien mot de passe refusé.
-- Playwright `workspace.spec.ts` (espace équipe) et `users-document-grant.spec.ts` (portail), adaptés : verts
-- Playwright complet, bureau et mobile, avec PostgreSQL local : 107 réussis, 1 ignoré (capture `offers.spec.ts`, bureau seulement, prévu)
+- `npm run x200:test` : 121, dont le nouveau test sur `30-app.sh`. La gouvernance ne dépendait pas de la console.
+- `npm test` : 249
+- `npm run build` : réussi
+- Playwright complet, bureau et mobile, avec PostgreSQL local : 95 réussis, 1 ignoré (capture `offers.spec.ts`, bureau seulement, prévu). C'était 109 avant : 16 tests de la console sont retirés (8 tests sur 2 formats d'écran) et 2 nouveaux sont ajoutés.
 
 ## Tests échoués
 
@@ -72,15 +63,15 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO. **Migration additive 
 
 ## Build
 
-- PASS (build de production lancé par Playwright)
+- PASS
 
 ## Sécurité
 
 - SECRET_VALUES_EXPOSED=NO
-- ENV_MODIFIED=NO
-- PRISMA_MIGRATION=1 (additive : une colonne, valeur par défaut false)
-- aucune dépendance ajoutée
-- jamais de mot de passe dans le journal d'audit
+- ENV_MODIFIED=NO (seulement `.env.example`)
+- PRISMA_MIGRATION=0
+- aucune dépendance ajoutée ni retirée
+- surface d'attaque réduite : 5 routes API admin et 2 routes POST privilégiées en moins
 - MERGED=NO
 - DEPLOYED=NO
 
@@ -94,12 +85,11 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO. **Migration additive 
 
 ## Preuves
 
-- reports/tasks/T105.md
+- reports/tasks/T107.md
 
 ## Risques
 
-- Les messages de la politique de mot de passe restent en français dans l'espace équipe en anglais.
-- Tout compte créé avant le déploiement garde l'ancien comportement : aucun changement ne lui est demandé.
+- Les drapeaux X200 restent dans le `.env` du serveur jusqu'à une relance de `30-app.sh`. Ils sont sans effet.
 
 ## Blocage
 
@@ -107,4 +97,4 @@ Implémenté et testé localement. MERGED=NO, DEPLOYED=NO. **Migration additive 
 
 ## Prochaine tâche prête
 
-- T106 (réinitialisation de la MFA et du mot de passe par le SUPER_ADMIN), à enregistrer
+- T108 (tableau de bord admin lu dans la base), après accord du propriétaire

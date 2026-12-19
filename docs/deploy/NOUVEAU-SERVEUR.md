@@ -228,7 +228,7 @@ Ce que fait le script :
 
 1. Récupère `https://github.com/clevones11/clevones.com` dans `/home/clevones/apps/clevones.com` et se place **exactement** sur `<SHA>` (refusé s'il n'est pas dans l'historique de `main`).
 2. Complète `.env` depuis `.env.example`. Génère sur place, sans les afficher, `AUTH_SECRET` (`openssl rand -base64 48`, 64 caractères) et `MFA_ENCRYPTION_KEY` (`openssl rand -base64 32`, exactement 32 octets en base64 canonique), au format contrôlé par `lib/security/startup-checks.ts` et `lib/auth/mfa-config.ts`. Un secret déjà présent et valide est **conservé** (changer `MFA_ENCRYPTION_KEY` forcerait un ré-enrôlement MFA).
-3. Fixe `NODE_ENV=production`, `APP_ORIGIN=https://clevones.com`, `TRUSTED_PROXY_HOPS=1`, `EMAIL_PROVIDER=console` (provisoire, seulement s'il n'est pas déjà choisi), les drapeaux `X200_*_ENABLED=false`. Retire `CSP_REPORT_ONLY` (jamais en production), `TRUST_X_REAL_IP`, `ALLOW_ADMIN_CREATE_IN_PRODUCTION` et les simulations MFA.
+3. Fixe `NODE_ENV=production`, `APP_ORIGIN=https://clevones.com`, `TRUSTED_PROXY_HOPS=1`, `EMAIL_PROVIDER=console` (provisoire, seulement s'il n'est pas déjà choisi), Retire `CSP_REPORT_ONLY` (jamais en production), `TRUST_X_REAL_IP`, `ALLOW_ADMIN_CREATE_IN_PRODUCTION`, les simulations MFA et les drapeaux `X200_*_ENABLED` de l'ancienne console X200 (retirée par T107).
 4. `npm ci`, `npx prisma migrate deploy` sur la base neuve, `npm run build` (3 à 10 minutes).
 5. Vérifie les secrets (mêmes règles que le démarrage, noms seulement), lance un démarrage d'essai et attend `200` sur `/health`.
 

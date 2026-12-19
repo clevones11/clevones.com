@@ -7,10 +7,10 @@ Point de reprise versionné. Classer tout fait : **CONFIRMÉ**, **INDIQUÉ**, **
 | Champ | Valeur | Classe |
 |---|---|---|
 | Projet | clevones.com | CONFIRMÉ |
-| Dépôt GitHub | clevonegroup911/clevones.com | CONFIRMÉ |
+| Dépôt GitHub | clevones11/clevones.com | CONFIRMÉ |
 | Workspace local | branche `feat/x200-operational-mirror`, remote `origin` | CONFIRMÉ (session 2026-09-13) |
 | HEAD travail | `feat/x200-operational-mirror` @ `8c873db` (T047 TERMINÉE — Operational Mirror + recovery tip CI) | CONFIRMÉ |
-| Produit | site institutionnel Next.js + `/admin` MFA + portail USER + CMS/docs/analytics/paiements sandbox + `/health` + Control Center `/admin/x200` (Operational Mirror T047) | CONFIRMÉ dans le dépôt |
+| Produit | site institutionnel Next.js + `/admin` MFA + portail USER + CMS/docs/analytics/paiements sandbox + `/health` | CONFIRMÉ dans le dépôt |
 | Gouvernance | X200 AUTOPLAN + FAST-LANE (alias `x100:*`) | CONFIRMÉ |
 | Langues | FR / EN dans le site public | INDIQUÉ par le dépôt |
 | Hébergement | Ancien : projet GCP `clevonegroup`, VM `clevones-serveur` (`europe-west1-b`, IP `35.187.57.95`) **SUPPRIMÉS (12/2026)**, site hors ligne. Nouveau serveur : deux variantes versionnées, Google Cloud `docs/deploy/NOUVEAU-SERVEUR.md` (T094) et AWS `docs/deploy/NOUVEAU-SERVEUR-AWS.md` (T095, compte Google Cloud bloqué au 2026-12-05) ; variante en service : À RENSEIGNER ; compte, instance et IP À RENSEIGNER dans `docs/deploy/FICHE-SERVEUR.md` | CONFIRMÉ par le propriétaire (2026-12-05) |
@@ -25,7 +25,7 @@ Maintenir un marqueur `.x200/PRODUCT_COMPLETE.json` **niveau dépôt** (impléme
 - Next.js 15, React 19, TypeScript 5.8, Tailwind 4, Prisma 6, PostgreSQL, Zod, Playwright
 - Node `>=20.9.0`, npm
 - Scripts gouvernance : `scripts/*.mjs` et `scripts/lib/`
-- Control Center : `lib/x200/*`, `/admin/x200`, télémétrie Fedora `.x200/telemetry.json`
+- Control Center : retiré de l'application (T107) ; l'autopilot Fedora écrit toujours `.x200/telemetry.json` en local
 
 ## Authentification et rôles (CONFIRMÉ dans le code)
 
@@ -43,7 +43,7 @@ Maintenir un marqueur `.x200/PRODUCT_COMPLETE.json` **niveau dépôt** (impléme
 | T047 | `TERMINÉE` Operational Mirror + Universal Action Console — CI FULL run 34782004736 | CONFIRMÉ registre |
 | Relais ChatGPT | absent | CONFIRMÉ |
 | Production | non accédée cette session | NON_ACCESSIBLE |
-| Control Center | `/admin/x200` interactif (T045) + Human Action Center (T046) + Operational Mirror (T047) ; télémétrie Fedora | CONFIRMÉ dépôt |
+| Control Center | retiré de l'application (T107) ; gouvernance par `npm run x200:*` et la CI | CONFIRMÉ dépôt |
 | PRODUCT_COMPLETE | local `.x200/` ; valide seulement si `head` + `goalHash` courants | CONFIRMÉ règle X200 |
 
 Preuves CI récentes (CONFIRMÉ) :
@@ -89,7 +89,7 @@ Exécutant : **single-executor**. Un fichier JSON local ne coordonne pas plusieu
 | CI GitHub | workflow `.github/workflows/ci.yml`, job requis `quality` |
 | Relais ChatGPT | NON CONFIGURÉ |
 | Gouvernance | `docs/X200_GOVERNANCE.md` / `docs/X200_AUTOPILOT.md` |
-| Observabilité | `/admin/x200` + télémétrie Fedora (T042/T043) |
+| Observabilité | `/health` ; console `/admin/x200` retirée (T107) |
 | Production | hors périmètre automatique |
 
 ## Interdit
