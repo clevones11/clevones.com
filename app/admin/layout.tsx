@@ -62,12 +62,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 Utilisateurs
               </Link>
               <Link
-                href={adminRoutes.x200}
-                className="text-xs font-medium text-gold-muted transition-colors hover:text-gold"
-              >
-                X200
-              </Link>
-              <Link
                 href={adminRoutes.securityMfa}
                 className="text-xs font-medium text-gold-muted transition-colors hover:text-gold"
               >

@@ -25,7 +25,8 @@ test("admin login paths stay public while the console is protected", () => {
   assert.equal(isAdminProtectedPath(adminRoutes.cms), true);
   assert.equal(isAdminProtectedPath(adminRoutes.analytics), true);
   assert.equal(isAdminProtectedPath(adminRoutes.users), true);
-  assert.equal(isAdminProtectedPath(adminRoutes.x200), true);
+  // Console X200 retirée (T107) : le chemin reste sous la protection /admin.
+  assert.equal(isAdminProtectedPath("/admin/x200"), true);
   assert.equal(isAdminPublicPath(adminRoutes.dashboard), false);
   assert.equal(isAdminPublicPath(adminRoutes.securityMfa), false);
   assert.equal(isAdminPublicPath(adminRoutes.cms), false);

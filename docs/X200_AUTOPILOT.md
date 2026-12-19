@@ -155,7 +155,7 @@ Chaque démarrage émet une ligne horodatée `AUTOPILOT_BOOT` (timestamp, pid, h
 Ne pas interpréter d'anciens fichiers `.x200/logs/*` comme preuve de l'état du processus courant. Préférer `journalctl`.
 `AUTOPILOT_IDLE` est un ancien libellé ambigu : il ne signifie plus « produit non terminé ».
 
-### Télémétrie Control Center (T043)
+### Télémétrie (T043)
 
 Le superviseur écrit `.x200/telemetry.json` (mode `0600`, dossier `.x200` en `0700`) à chaque boot/cycle :
 
@@ -168,72 +168,13 @@ Le superviseur écrit `.x200/telemetry.json` (mode `0600`, dossier `.x200` en `0
 | `updatedAt` | Horodatage ISO du heartbeat |
 | `taskId` | Tâche EN_COURS/EN_CONTRÔLE si connue (jamais de token/secret) |
 
-`/admin/x200` lit ce fichier côté serveur :
+Ce fichier reste local au poste Fedora. Il n'a plus de lecteur dans l'application.
 
-- fichier absent → `fedoraTelemetry=NOT_CONNECTED`, `WAITING_FOR_TELEMETRY`
-- JSON invalide → `INVALID` / `WAITING_FOR_TELEMETRY`
-- `updatedAt` trop vieux (défaut 180s, `X200_TELEMETRY_STALE_MS`) → live state `STALE` (jamais de faux `RUNNING`)
-- frais → `OK` + `RUNNING` / `IDLE` / `AUTOPLAN` / `COMPLETE` selon `lastEvent` / `agentRunning`
+### Console X200 retirée (T107)
 
-Aucune commande shell libre n'est exposée au navigateur.
+La console `/admin/x200` (T042 à T047 : télémétrie, control plane, Human Action Center, Operational Mirror) a été retirée de l'application par T107, avec ses routes `/api/admin/x200/*`, `lib/x200/` et `scripts/deploy-production.mjs`. Elle interrogeait Git et GitHub toutes les 15 s, affichait un mauvais dépôt et exposait en production des onglets sensibles.
 
-### Control plane sûr (T045)
-
-`POST /api/admin/x200/actions` accepte uniquement l'enum :
-
-- `AUTOPILOT_START` / `STOP` / `RESTART` → `systemctl --user … clevones-x200-autopilot.service`
-- `RUN_ONE_CYCLE` → `node scripts/x200-autopilot.mjs --once`
-
-Conditions :
-
-- `X200_CONTROL_ACTIONS_ENABLED=true` (défaut `false` dans `.env.example`)
-- rôle `SUPER_ADMIN` (ADMIN = lecture seule)
-- same-origin / CSRF
-- pas de Human Gate actif ; worktree clean pour `RUN_ONE_CYCLE`
-- `agentRunning=true` bloque STOP/RESTART (pas de FORCE STOP)
-- exécution via `execFile` argv fixes uniquement (jamais `exec`, `shell:true`, ni commande fournie par le navigateur)
-- audit append-only `.x200/control-actions.jsonl` (mode `0600`, sortie redactée)
-
-Merge / Deploy restent affichés comme **Human approval required**.
-
-### Human Action Center (T046)
-
-`POST /api/admin/x200/human-actions` exécute des actions humaines **énumérées** (approvals, ready-for-review, merge, deploy, migration, backup/restore, rollback, incident, emergency stop) via adapters fixes.
-
-Conditions :
-
-- `X200_HUMAN_ACTIONS_ENABLED=true` (défaut `false`)
-- production adapters : `X200_PRODUCTION_ACTIONS_ENABLED=true` (défaut `false`)
-- CSRF : `APP_ORIGIN` + en development seulement `X200_LOCAL_ALLOWED_ORIGINS` (localhost/127.0.0.1 explicites)
-- SUPER_ADMIN + policy LOW/MEDIUM/HIGH/CRITICAL (MFA / typed phrase pour HIGH/CRITICAL)
-- approvals courtes non réutilisables (`.x200/human-approvals.jsonl`, 0600)
-- jamais de shell/SQL/rm libre ; jamais de bypass Human Gate
-- CI/mocks refusent merge/deploy/migrate/restore réels
-
-### Operational Mirror (T047)
-
-`/admin/x200` expose un **miroir opérationnel** : Global Command Center (VALUE/SOURCE/TIMESTAMP/FRESHNESS/VERIFICATION), matrice SOURCES, GitHub/CI/Diff inspectors, AUTOPILOT live, Operator View, NEXT SAFE ACTION déterministe, palette Ctrl+K, notifications, error intelligence, logs contrôlés.
-
-Règles :
-
-- aucune donnée inventée ; UNKNOWN / NOT_CONNECTED / NOT_AVAILABLE explicites
-- conflits = `SOURCE_CONFLICT` (jamais de choix silencieux)
-- SUCCESS distant seulement après vérification remote (merge `merged=true`, etc.)
-- fetches parallèles avec timeout ; une source en échec → DEGRADED, pas de crash
-- pas de shell libre, pas de bypass Human Gate
-- `error.tsx` / `loading.tsx` pour résilience hot-reload / 404 transient
-
-GitHub remote transport :
-
-- `GITHUB_SOURCE=REST_AUTHENTICATED` si `GITHUB_TOKEN`/`GH_TOKEN` explicite
-- sinon localement `GITHUB_SOURCE=GH_CLI_AUTHENTICATED` via `gh api` (execFile argv fixes, jamais `gh auth token`, jamais shell)
-- sinon `NOT_CONNECTED` — jamais de vérité inventée après un HTTP 403 anonymisé
-
-AUTOPILOT liveness :
-
-- télémétrie fraîche + `systemctl --user show clevones-x200-autopilot.service`
-- télémétrie stale → le service systemd est autoritatif pour la liveness ; `agentRunning` historique ne verrouille pas Start/Stop/Run
-- `SERVICE_ACTIVE_TELEMETRY_STALE` = DEGRADED, pas de progrès agent inventé
+Restent inchangés : `backlog.json`, les scripts `npm run x200:*`, l'autopilot Fedora et la CI (`quality`). Les drapeaux `X200_CONTROL_ACTIONS_ENABLED`, `X200_HUMAN_ACTIONS_ENABLED` et `X200_PRODUCTION_ACTIONS_ENABLED` n'ont plus d'effet ; `ops/bootstrap/30-app.sh` les supprime du `.env` du serveur.
 
 ## Règles AUTOPLAN
 

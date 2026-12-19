@@ -12,7 +12,7 @@
 | Rails réels M-PESA / RAWBANK / Stripe | Non branchés ; aucune clé PSP dans Git | **non live** | gates humaines / externes |
 | Clés `sk_live` / `pk_live` / `whsec_` | Absentes du dépôt suivi | CONFIRMÉ (scan-secrets) | `docs/SECRETS.md` |
 | Santé applicative | `GET /health` payload minimal | implémenté / testé (T038) ; **pas d’alerte GCP** | `docs/MONITORING.md` |
-| Control Center X200 | `/admin/x200` + télémétrie Fedora | implémenté / testé CI (T042/T043) ; **pas de commandes dangereuses** | `docs/X200_AUTOPILOT.md` |
+| Control Center X200 | retiré de l'application (T107) | la gouvernance reste dans le dépôt (`npm run x200:*`, CI) | `docs/X200_AUTOPILOT.md` |
 
 T001–T043 `TERMINÉE`. PRODUCT_COMPLETE dépôt = marqueur local `.x200/` (T040, resync T044) aligné HEAD/goalHash. **Pas live prod** : SMTP réel, PSP live, alertes GCP, merge/deploy, migrations prod, MFA prod, timer backup restent des gates humaines.
 

@@ -28,7 +28,6 @@ export const adminRoutes = {
   payments: "/admin/payments",
   users: "/admin/users",
   contacts: "/admin/contacts",
-  x200: "/admin/x200",
 } as const;
 
 /** Paths that will require a session once auth is integrated. */

@@ -100,7 +100,7 @@ Moindre privilège, MFA admin, secrets hors Git, pas de production automatique, 
    rm -f ~/.config/systemd/user/clevones-x200-autopilot.service && systemctl --user daemon-reload
    ```
 
-4. **Console** : laisser `X200_CONTROL_ACTIONS_ENABLED=false` (valeur par défaut). `/admin/x200` ne peut alors ni démarrer ni relancer l'autopilot.
+4. **Console** : rien à faire. La console `/admin/x200`, qui pouvait démarrer ou relancer l'autopilot, a été retirée de l'application (T107).
 
 5. **Retirer l'accès de l'agent** (facultatif) : `cursor-agent logout` (ou `agent logout`), et retirer `CURSOR_API_KEY` de l'environnement s'il y figure.
 

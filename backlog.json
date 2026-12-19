@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
-  "repository": "clevonegroup911/clevones.com",
+  "repository": "clevones11/clevones.com",
   "updatedAt": "2026-12-19",
   "allowedStatuses": [
     "À_FAIRE",
@@ -5092,6 +5092,87 @@
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-19"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-19-retrait-console-x200",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "regressionOf": null,
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T107",
+      "title": "Retrait de la console X200 Control Center de l'admin (/admin/x200)",
+      "objective": "Retirer de l'application la console /admin/x200, ses routes API et lib/x200 : appels extérieurs toutes les 15 s, mauvais dépôt affiché, onglets sensibles exposés en production. La gouvernance du dépôt (backlog, scripts, CI) et le journal d'audit admin restent intacts.",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T106"
+      ],
+      "scope": [
+        "app/admin/x200",
+        "app/api/admin/x200",
+        "lib/x200",
+        "app/admin/layout.tsx",
+        "app/admin/dashboard/page.tsx",
+        "lib/auth/routes.ts",
+        "lib/auth/routes.test.ts",
+        "lib/auth/mfa-mandatory.test.ts",
+        "package.json",
+        ".env.example",
+        "ops/bootstrap/30-app.sh",
+        "scripts/ops-bootstrap.test.mjs",
+        "scripts/deploy-production.mjs",
+        "tests/e2e/x200-control-center.spec.ts",
+        "tests/e2e/x200-retrait.spec.ts",
+        "PROJECT_CONTEXT.md",
+        "docs",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "/admin/x200 et /api/admin/x200/* répondent 404, y compris pour un SUPER_ADMIN avec step-up",
+        "Plus de lien X200 dans la navigation ni de carte sur le dashboard admin",
+        "lib/x200, ses tests et scripts/deploy-production.mjs supprimés ; aucune dépendance npm ni table touchée",
+        "Variables X200_* propres à la console retirées de .env.example ; 30-app.sh les supprime du .env",
+        "Champ repository de backlog.json corrigé en clevones11/clevones.com",
+        "Gouvernance (x200:test), tests unitaires, lint, tsc, build et Playwright verts"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npm run build",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [
+        "reports/tasks/T107.md"
+      ],
+      "estimatedCost": 2,
+      "risk": "medium",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-19",
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-19T14:23:09.842Z",
+          "location": ".x200/quality-results.json"
+        }
+      ]
     }
   ],
   "history": [
@@ -6812,9 +6893,27 @@
       "taskId": "T106",
       "status": "TERMINÉE",
       "note": "quality FULL SUCCESS sur main fb6bfbf réconcilié"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T107",
+      "status": "PRÊTE",
+      "note": "créée sur instruction du propriétaire (retrait de la console X200)"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T107",
+      "status": "EN_COURS",
+      "note": "réservation par local:clevone"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T107",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 196,
+  "registryVersion": 199,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

@@ -36,8 +36,6 @@ test("no environment flag relaxes mandatory MFA, in production or elsewhere", ()
         NODE_ENV,
         X200_E2E: "1",
         CI: "true",
-        X200_PRIVILEGED_MFA_MOCK: "true",
-        X200_ALLOW_PROD_CONTROL: "true",
       });
       assert.equal(getAdminSessionDenialReason({ ...admin, mfaEnabled: false }, 1), "mfa_not_enrolled");
       assert.equal(isStepUpFresh(undefined), false);

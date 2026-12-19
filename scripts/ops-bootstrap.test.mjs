@@ -213,6 +213,15 @@ test("aucun script ne pose CSP_REPORT_ONLY ni un secret en clair", () => {
   assert.match(read("ops/bootstrap/30-app.sh"), /env_supprimer "\$APP_ENV" "\$interdit"/);
 });
 
+test("30-app.sh supprime les drapeaux de l'ancienne console X200 au lieu de les écrire (T107)", () => {
+  const text = read("ops/bootstrap/30-app.sh");
+  assert.doesNotMatch(text, /env_ecrire[^\n]*drapeau/);
+  const boucle = text.slice(text.indexOf("for interdit in"), text.indexOf("; do", text.indexOf("for interdit in")));
+  for (const drapeau of ["X200_CONTROL_ACTIONS_ENABLED", "X200_HUMAN_ACTIONS_ENABLED", "X200_PRODUCTION_ACTIONS_ENABLED"]) {
+    assert.ok(boucle.includes(drapeau), drapeau);
+  }
+});
+
 test("le guide renvoie à des fichiers qui existent et suit l'ordre des scripts", () => {
   const guide = read("docs/deploy/NOUVEAU-SERVEUR.md");
   const refs = new Set(guide.match(/\bops\/[A-Za-z0-9_./-]+\.(?:sh|conf|service|timer|json)\b/g) || []);
