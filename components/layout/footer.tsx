@@ -95,6 +95,11 @@ export function Footer({ workspaceHref, reserveMobileCtaSpace = false }: FooterP
                           ({shell.operationalBadge})
                         </span>
                       ) : null}
+                      {item.comingSoon ? (
+                        <span className="ml-1.5 text-[10px] font-semibold tracking-wide text-navy-muted uppercase">
+                          ({shell.comingSoonBadge})
+                        </span>
+                      ) : null}
                     </span>
                     <span className="text-xs text-navy-muted transition-colors group-hover:text-gold-muted">
                       {item.role}

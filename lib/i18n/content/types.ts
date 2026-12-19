@@ -82,6 +82,8 @@ export type ShellContent = {
   openMenu: string;
   closeMenu: string;
   operationalBadge: string;
+  /** External site not online yet (lib/constants/external-sites.ts). */
+  comingSoonBadge: string;
   description: string;
   legalDisclaimer: string;
   footerLocation: string;

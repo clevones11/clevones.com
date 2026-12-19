@@ -11,6 +11,7 @@ type EcosystemMapProps = {
   operational?: EcosystemEntityContent;
   centralBadge: string;
   operationalBadge: string;
+  comingSoonBadge: string;
   separationLabel: string;
 };
 
@@ -19,12 +20,14 @@ function EntityCard({
   variant = "neutral",
   centralBadge,
   operationalBadge,
+  comingSoonBadge,
   className,
 }: {
   entity: EcosystemEntityContent;
   variant?: "central" | "neutral" | "operational";
   centralBadge: string;
   operationalBadge: string;
+  comingSoonBadge: string;
   className?: string;
 }) {
   const isCentral = variant === "central";
@@ -80,6 +83,10 @@ function EntityCard({
         >
           {entity.domain}
         </CompanyEntityLink>
+      ) : entity.comingSoon ? (
+        <p className="mt-4 text-xs font-medium tracking-wide text-navy-muted">
+          {comingSoonBadge}
+        </p>
       ) : null}
     </Card>
   );
@@ -91,6 +98,7 @@ export function EcosystemMap({
   operational,
   centralBadge,
   operationalBadge,
+  comingSoonBadge,
   separationLabel,
 }: EcosystemMapProps) {
   return (
@@ -101,6 +109,7 @@ export function EcosystemMap({
           variant="central"
           centralBadge={centralBadge}
           operationalBadge={operationalBadge}
+          comingSoonBadge={comingSoonBadge}
         />
       </div>
 
@@ -117,6 +126,7 @@ export function EcosystemMap({
             variant="neutral"
             centralBadge={centralBadge}
             operationalBadge={operationalBadge}
+            comingSoonBadge={comingSoonBadge}
           />
         ))}
       </div>
@@ -136,6 +146,7 @@ export function EcosystemMap({
               variant="operational"
               centralBadge={centralBadge}
               operationalBadge={operationalBadge}
+              comingSoonBadge={comingSoonBadge}
             />
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { entiteSiteExterne } from "@/lib/constants/external-sites";
 import type {
   CtaContent,
   HeroContent,
@@ -9,9 +10,11 @@ import type {
 
 export type EcosystemEntityContent = {
   name: string;
-  /** Omitted while the entity has no live site: name and description only, no link. */
+  /** Set only while the site is online (lib/constants/external-sites.ts): no link otherwise. */
   domain?: string;
   href?: string;
+  /** External site not online yet: name shown as plain text with « bientôt » / « coming soon ». */
+  comingSoon?: boolean;
   role: string;
   description: string;
   operational: boolean;
@@ -219,8 +222,7 @@ export const ecosystemPageContent = {
         },
         {
           name: "CLEVODIA",
-          domain: "clevones.media",
-          href: "https://clevones.media",
+          ...entiteSiteExterne("clevodia"),
           role: "Media and economic intelligence",
           description:
             "Economic analysis and strategic reporting on institutions, territories, and flows — extending the media and creative industries domain.",
@@ -228,8 +230,7 @@ export const ecosystemPageContent = {
         },
         {
           name: "CLEVONET",
-          domain: "extranet.clevones.com",
-          href: "https://extranet.clevones.com",
+          ...entiteSiteExterne("clevonet"),
           role: "Extranet and secure infrastructure",
           description:
             "Secure access, collaboration workflows, reporting, document management, and sovereign digital coordination — the digital infrastructure layer.",
@@ -237,8 +238,7 @@ export const ecosystemPageContent = {
         },
         {
           name: "BICUNI",
-          domain: "bicuni.online",
-          href: "https://bicuni.online",
+          ...entiteSiteExterne("bicuni"),
           role: "Scientific digital library",
           description:
             "Digital archive for theses, dissertations, academic publications, and scientific knowledge — supporting education and capacity-building.",
@@ -246,6 +246,7 @@ export const ecosystemPageContent = {
         },
         {
           name: "Btlearn",
+          ...entiteSiteExterne("btlearn"),
           role: "Education and training",
           description:
             "Education and training in languages, IT, business, leadership, cloud, and professional skills — strengthening human and institutional capacity.",
@@ -453,8 +454,7 @@ export const ecosystemPageContent = {
         },
         {
           name: "CLEVODIA",
-          domain: "clevones.media",
-          href: "https://clevones.media",
+          ...entiteSiteExterne("clevodia"),
           role: "Médias et intelligence économique",
           description:
             "Analyse économique et reporting stratégique sur institutions, territoires et flux — prolongeant le domaine des médias et des industries créatives.",
@@ -462,8 +462,7 @@ export const ecosystemPageContent = {
         },
         {
           name: "CLEVONET",
-          domain: "extranet.clevones.com",
-          href: "https://extranet.clevones.com",
+          ...entiteSiteExterne("clevonet"),
           role: "Extranet et infrastructure sécurisée",
           description:
             "Accès sécurisé, flux de travail collaboratifs, reporting, gestion documentaire et coordination numérique souveraine — la couche d'infrastructure numérique.",
@@ -471,8 +470,7 @@ export const ecosystemPageContent = {
         },
         {
           name: "BICUNI",
-          domain: "bicuni.online",
-          href: "https://bicuni.online",
+          ...entiteSiteExterne("bicuni"),
           role: "Bibliothèque numérique scientifique",
           description:
             "Archive numérique de thèses, mémoires, publications académiques et savoirs scientifiques — au service de l'éducation et du renforcement des capacités.",
@@ -480,6 +478,7 @@ export const ecosystemPageContent = {
         },
         {
           name: "Btlearn",
+          ...entiteSiteExterne("btlearn"),
           role: "Formation",
           description:
             "Formation en langues, informatique, gestion, leadership, cloud et compétences professionnelles — renforçant les capacités humaines et institutionnelles.",

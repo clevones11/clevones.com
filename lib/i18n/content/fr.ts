@@ -47,6 +47,7 @@ export const frContent = {
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
     operationalBadge: "Opérationnel",
+    comingSoonBadge: "bientôt",
     description: companyDefinitionFr,
     legalDisclaimer: siteLegalDisclaimerFr,
     footerLocation: company.address.shortFr,
