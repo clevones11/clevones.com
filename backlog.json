@@ -4636,11 +4636,31 @@
           "version": null,
           "at": "2026-12-19T11:36:05.717Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 50483285259",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50483285259",
+          "version": "5550bfe7d365b471de6d2b45d9c92f1f46e97830",
+          "at": "2026-12-19T11:50:00Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 50483285273",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50483285273",
+          "version": "5550bfe7d365b471de6d2b45d9c92f1f46e97830",
+          "at": "2026-12-19T11:45:58Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main 5550bfe réconcilié",
       "id": "T101",
       "title": "Sites externes centralisés : plus de liens vers les sites de l'écosystème hors ligne",
       "objective": "Supprimer les liens cassés vers clevones.media, bicuni.online et extranet.clevones.com (pied de page, page Écosystème FR/EN, accueil) en centralisant les sites externes dans une configuration avec enLigne, et empêcher tout lien vers un domaine non listé ou hors ligne.",
@@ -4678,10 +4698,85 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T101.md",
+        "PR #36 fusionnée par le propriétaire, commit 5550bfe7d365b471de6d2b45d9c92f1f46e97830",
+        "CI main quality mode=FULL SUCCESS run 50483285259",
+        "CodeQL main SUCCESS run 50483285273",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 1,
       "risk": "low",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-19"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-19-contacts-version-imprimable",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-19T12:45:40.255Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": null,
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T103",
+      "title": "Demandes de contact : libellés français et version imprimable protégée",
+      "objective": "Partager les demandes de contact avec l'équipe sans faire circuler les données personnelles en pièce jointe : libellés lisibles sur la fiche, version imprimable (enregistrable en PDF par le navigateur) avec les protections de l'export CSV.",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T101"
+      ],
+      "scope": [
+        "app/admin/contacts",
+        "app/api/admin/contacts/print",
+        "lib/contact",
+        "lib/admin/audit.ts",
+        "tests/e2e/contacts-print.spec.ts",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "/admin/contacts/[id] affiche des libellés français à la place des clés techniques",
+        "Bouton « Version imprimable » sur la fiche et sur la liste filtrée ; page conçue pour l'impression (@media print), sans nouvelle dépendance",
+        "En-tête CLEVONE SARL aux couleurs officielles et mention « Confidentiel – usage interne – exporté par {admin} le {date} »",
+        "Option pour masquer l'e-mail et le téléphone",
+        "Protections de l'export CSV : admin avec MFA, step-up, same-origin, no-store, noindex, entrée d'audit (qui, quand, nombre, filtres, masquage)",
+        "Tests : refus sans step-up, entrée d'audit créée, coordonnées absentes une fois masquées ; données fictives uniquement"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npm run x200:scan-secrets",
+        "git diff --check",
+        "npx playwright test tests/e2e/contacts-print.spec.ts tests/e2e/contacts.spec.ts"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [
+        "reports/tasks/T103.md"
+      ],
+      "estimatedCost": 2,
+      "risk": "medium",
       "attempts": 1,
       "requiresHuman": false,
       "updatedAt": "2026-12-19"
@@ -6297,9 +6392,33 @@
       "taskId": "T101",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T101",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main 5550bfe réconcilié"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T103",
+      "status": "PRÊTE",
+      "note": "créée sur instruction du propriétaire (version imprimable des demandes de contact)"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T103",
+      "status": "EN_COURS",
+      "note": "réservation par local:clevone"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T103",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 180,
+  "registryVersion": 184,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

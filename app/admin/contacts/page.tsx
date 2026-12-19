@@ -7,6 +7,7 @@ import {
   contactWhere,
   parseContactFilters,
 } from "@/lib/contact/admin";
+import { PrintForm } from "@/app/admin/contacts/print-form";
 import { contactIntents, productOptions } from "@/lib/constants/contact-form-options";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminRoutes } from "@/lib/auth/routes";
@@ -92,6 +93,8 @@ export default async function AdminContactsPage({
           Exporter en CSV
         </button>
       </form>
+
+      <PrintForm filters={filters} />
 
       <section className="rounded-sm border border-border-subtle bg-surface-elevated p-5">
         {rows.length === 0 ? (

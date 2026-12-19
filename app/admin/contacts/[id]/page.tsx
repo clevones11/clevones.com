@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DeleteContactForm, StatusForm } from "@/app/admin/contacts/[id]/forms";
+import { PrintForm } from "@/app/admin/contacts/print-form";
 import { auditActions, writeAuditLog } from "@/lib/admin/audit";
 import { getRequestAuditContext } from "@/lib/auth/request-context";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminRoutes } from "@/lib/auth/routes";
-import { contactOfferLabel, contactStatusLabels } from "@/lib/contact/admin";
+import { contactDetailEntries, contactStatusLabels } from "@/lib/contact/admin";
 import { prisma } from "@/lib/db/prisma";
 import { createPageMetadata } from "@/lib/metadata";
 
@@ -42,10 +43,7 @@ export default async function AdminContactPage({ params }: { params: Promise<{ i
     ["Contact", row.contactPerson],
     ["E-mail", row.professionalEmail],
     ["Téléphone", row.phone ?? "—"],
-    ...Object.entries((row.details ?? {}) as Record<string, unknown>).map(
-      ([key, value]): [string, unknown] =>
-        key === "product" ? ["Offre concernée", contactOfferLabel(value)] : [key, value],
-    ),
+    ...contactDetailEntries(row.details),
   ];
 
   return (
@@ -57,6 +55,7 @@ export default async function AdminContactPage({ params }: { params: Promise<{ i
         <h1 className="mt-2 font-heading text-2xl font-semibold text-white">{row.organizationName}</h1>
         <p className="mt-1 text-sm text-gold-muted">{contactStatusLabels[row.status]}</p>
       </div>
+      <PrintForm id={row.id} />
       <section className={section}>
         <dl className="space-y-3 text-sm">
           {entries
