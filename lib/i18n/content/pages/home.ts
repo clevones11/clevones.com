@@ -9,6 +9,7 @@ import {
   companyPromiseFr,
 } from "@/lib/constants/company";
 import { interventionDomains } from "@/lib/constants/corporate-purpose";
+import { entiteSiteExterne } from "@/lib/constants/external-sites";
 import { expertiseStrengths } from "@/lib/i18n/content/pages/expertises";
 import type { SectionHeadingContent } from "@/lib/i18n/content/pages/types";
 import { insightsPageContent } from "@/lib/i18n/content/pages/insights";
@@ -102,8 +103,11 @@ export type HomePageContent = {
       name: string;
       role: string;
       description: string;
-      /** Omitted while the entity has no live site: name and description only, no link. */
+      /** Set only while the site is online (lib/constants/external-sites.ts): no link otherwise. */
       href?: string;
+      domain?: string;
+      /** External site not online yet: name shown as plain text with « bientôt » / « coming soon ». */
+      comingSoon?: boolean;
       operational: boolean;
       hidden?: boolean;
       internal?: boolean;
@@ -190,7 +194,7 @@ const enEcosystemEntities = [
     role: "Media + AI economic intelligence",
     description:
       "CLEVODIA produces economic intelligence, strategic analysis, and AI-assisted insights on institutions, territories, and flows — extending the media and creative industries domain.",
-    href: "https://clevones.media",
+    ...entiteSiteExterne("clevodia"),
     operational: false,
   },
   {
@@ -198,7 +202,7 @@ const enEcosystemEntities = [
     role: "Extranet + secure infrastructure",
     description:
       "CLEVONET provides secure access, collaboration workflows, reporting, document management, and sovereign digital coordination — the technology and digital infrastructure layer of the ecosystem.",
-    href: "https://extranet.clevones.com",
+    ...entiteSiteExterne("clevonet"),
     operational: false,
   },
   {
@@ -206,13 +210,13 @@ const enEcosystemEntities = [
     role: "Scientific digital library",
     description:
       "BICUNI is a digital archive for theses, dissertations, academic publications, and scientific knowledge — supporting education and capacity-building infrastructures.",
-    href: "https://bicuni.online",
+    ...entiteSiteExterne("bicuni"),
     operational: false,
   },
   {
     name: "Btlearn",
+    ...entiteSiteExterne("btlearn"),
     role: "Education and training",
-    href: "https://btlearn.org",
     description:
       "Btlearn provides education and training in languages, IT, business, leadership, cloud, AI, and professional skills — strengthening human and institutional capacity.",
     operational: false,
@@ -252,7 +256,7 @@ const frEcosystemEntities = [
     role: "Médias et intelligence économique augmentée par l'IA",
     description:
       "CLEVODIA produit de l'intelligence économique, des analyses stratégiques et des éclairages assistés par l'IA sur les institutions, les territoires et les flux, prolongeant le champ des médias et des industries créatives.",
-    href: "https://clevones.media",
+    ...entiteSiteExterne("clevodia"),
     operational: false,
   },
   {
@@ -260,7 +264,7 @@ const frEcosystemEntities = [
     role: "Extranet et infrastructure sécurisée",
     description:
       "CLEVONET fournit des accès sécurisés, des flux de collaboration, du reporting, de la gestion documentaire et une coordination numérique souveraine : la couche technologique et d'infrastructure numérique de l'écosystème.",
-    href: "https://extranet.clevones.com",
+    ...entiteSiteExterne("clevonet"),
     operational: false,
   },
   {
@@ -268,13 +272,13 @@ const frEcosystemEntities = [
     role: "Bibliothèque numérique scientifique",
     description:
       "BICUNI est une archive numérique de thèses, mémoires, publications académiques et savoirs scientifiques, au service des infrastructures d'éducation et de renforcement des capacités.",
-    href: "https://bicuni.online",
+    ...entiteSiteExterne("bicuni"),
     operational: false,
   },
   {
     name: "Btlearn",
+    ...entiteSiteExterne("btlearn"),
     role: "Formation",
-    href: "https://btlearn.org",
     description:
       "Btlearn propose de la formation en langues, informatique, affaires, leadership, cloud, IA et compétences professionnelles, renforçant les capacités humaines et institutionnelles.",
     operational: false,

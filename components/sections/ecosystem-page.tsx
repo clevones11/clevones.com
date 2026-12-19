@@ -173,6 +173,7 @@ export async function EcosystemPageContent() {
               operational={operationalEntity}
               centralBadge={platform.modules.centralBadge}
               operationalBadge={content.shell.operationalBadge}
+              comingSoonBadge={content.shell.comingSoonBadge}
               separationLabel={platform.map.separationLabel}
             />
           </div>
@@ -241,6 +242,10 @@ export async function EcosystemPageContent() {
                       >
                         {entity.domain}
                       </CompanyEntityLink>
+                    ) : entity.comingSoon ? (
+                      <p className="mt-5 text-xs font-medium tracking-wide text-navy-muted">
+                        {content.shell.comingSoonBadge}
+                      </p>
                     ) : null}
                   </Card>
                 ))}

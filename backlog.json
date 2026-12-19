@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -4550,11 +4550,31 @@
           "version": null,
           "at": "2026-12-18T20:28:17.504Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 50384254710",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50384254710",
+          "version": "ed44f15251d53a01d654c6ec6a94de1fd02cbb23",
+          "at": "2026-12-18T20:53:18Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 50384254769",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50384254769",
+          "version": "ed44f15251d53a01d654c6ec6a94de1fd02cbb23",
+          "at": "2026-12-18T20:43:49Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": "T094",
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main ed44f15 réconcilié",
       "id": "T100",
       "title": "50-nginx.sh : contrôles sur le Nginx local par --resolve, relançable après Certbot",
       "objective": "Faire porter les contrôles 4/4 de ops/bootstrap/50-nginx.sh sur le Nginx local sans dépendre du DNS public (--resolve), et garantir qu'une relance après Certbot conserve les blocs HTTPS et contrôle en HTTPS.",
@@ -4585,13 +4605,86 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T100.md",
+        "PR #33 fusionnée par le propriétaire, commit ed44f15251d53a01d654c6ec6a94de1fd02cbb23",
+        "CI main quality mode=FULL SUCCESS run 50384254710",
+        "CodeQL main SUCCESS run 50384254769",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 1,
       "risk": "medium",
       "attempts": 1,
       "requiresHuman": false,
-      "updatedAt": "2026-12-18"
+      "updatedAt": "2026-12-19"
+    },
+    {
+      "project": "clevones.com",
+      "sourceRef": "owner-request-2026-12-19-liens-externes-hors-ligne",
+      "lastFailureCause": null,
+      "consecutiveSameCauseFailures": 0,
+      "blockedReason": null,
+      "claim": null,
+      "evidenceRecords": [
+        {
+          "type": "control",
+          "command": "npm run x200:quality-gate",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": ".x200/quality-results.json",
+          "version": null,
+          "at": "2026-12-19T11:36:05.717Z",
+          "location": ".x200/quality-results.json"
+        }
+      ],
+      "regressionOf": null,
+      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
+      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "id": "T101",
+      "title": "Sites externes centralisés : plus de liens vers les sites de l'écosystème hors ligne",
+      "objective": "Supprimer les liens cassés vers clevones.media, bicuni.online et extranet.clevones.com (pied de page, page Écosystème FR/EN, accueil) en centralisant les sites externes dans une configuration avec enLigne, et empêcher tout lien vers un domaine non listé ou hors ligne.",
+      "priority": "P1",
+      "owner": "claude",
+      "dependencies": [
+        "T100"
+      ],
+      "scope": [
+        "lib/constants",
+        "lib/i18n/content",
+        "components/layout/footer.tsx",
+        "components/sections/ecosystem-page.tsx",
+        "components/sections/ecosystem-map.tsx",
+        "components/sections/ecosystem-preview.tsx",
+        "lib/security/external-sites.test.ts",
+        "tests/e2e/external-links.spec.ts",
+        "backlog.json",
+        "BACKLOG.md",
+        "TASK_REPORT.md",
+        "reports/tasks"
+      ],
+      "acceptanceCriteria": [
+        "CLEVODIA, BICUNI, CLEVONET et Btlearn affichés en texte simple, sans lien ni domaine, avec « bientôt » / « coming soon »",
+        "Un seul fichier lib/constants/external-sites.ts liste les sites externes avec enLigne ; un lien n'est rendu que si enLigne vaut true ; les quatre sont à false",
+        "Un test échoue si le site contient un lien externe vers un domaine absent de la liste ou marqué hors ligne",
+        "Aucun autre changement de contenu ou de comportement"
+      ],
+      "tests": [
+        "npm run x200:validate",
+        "npm run x200:test",
+        "npm test",
+        "npm run lint",
+        "npx tsc --noEmit",
+        "npm run x200:scan-secrets",
+        "git diff --check"
+      ],
+      "status": "EN_CONTRÔLE",
+      "evidence": [],
+      "estimatedCost": 1,
+      "risk": "low",
+      "attempts": 1,
+      "requiresHuman": false,
+      "updatedAt": "2026-12-19"
     }
   ],
   "history": [
@@ -6180,9 +6273,33 @@
       "taskId": "T100",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T100",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main ed44f15 réconcilié"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T101",
+      "status": "PRÊTE",
+      "note": "créée sur instruction du propriétaire (liens cassés vers les sites de l'écosystème)"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T101",
+      "status": "EN_COURS",
+      "note": "réservation par local:clevone"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T101",
+      "status": "EN_CONTRÔLE",
+      "note": "contrôles locaux réussis ; attente du job quality"
     }
   ],
-  "registryVersion": 176,
+  "registryVersion": 180,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

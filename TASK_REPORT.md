@@ -6,7 +6,7 @@
 
 ## ID
 
-T100
+T101
 
 ## Statut
 
@@ -14,46 +14,44 @@ EN_CONTRÔLE
 
 ## Objectif
 
-Défaut 4 constaté par le propriétaire à l'installation du serveur AWS : l'étape 4/4 de `ops/bootstrap/50-nginx.sh` a échoué avant la bascule DNS (`clevones.com` résolvait encore vers l'ancienne IP GCP), alors que le Nginx local répondait 200 à `curl --resolve clevones.com:80:127.0.0.1 http://clevones.com/health`. Demande complémentaire : vérifier qu'une relance de `50-nginx.sh` après Certbot n'écrase pas les blocs HTTPS.
+Supprimer les liens cassés vers `clevones.media`, `bicuni.online` et `extranet.clevones.com` (aucun site hébergé ; `extranet.clevones.com` sans enregistrement DNS), centraliser les sites externes dans une seule configuration avec `enLigne`, et empêcher par un test tout lien vers un domaine non listé ou hors ligne.
 
 ## Résultat
 
 Implémenté et testé localement.
 
-- **Contrôles 4/4** (`controles_nginx_locaux`, `ops/bootstrap/lib/commun.sh`) : toutes les requêtes nommées passent par `curl --resolve <nom>:80:127.0.0.1` (ou `:443`), donc par le Nginx local et jamais par le DNS public. `/health` est réessayé jusqu'à 10 s.
-- **Relance après Certbot** : le code existant laissait déjà intact un fichier contenant « managed by Certbot ». Mais les contrôles attendaient alors 200 en HTTP et auraient échoué (Certbot répond 301 vers HTTPS), avec un message trompeur. Maintenant :
-  - HTTPS reconnu par la marque de Certbot, `ssl_certificate` ou `listen … 443` (`site_nginx_en_https`) ;
-  - fichier conservé octet pour octet, sauf `--forcer` (sauvegarde `*.bak-<date>`) ;
-  - refus si `sites-enabled/clevones.com.conf` est un fichier ordinaire au lieu d'un lien ;
-  - contrôles en HTTPS (certificat vérifié par curl), redirection HTTP → HTTPS, www → domaine nu ; sortie `NGINX_HTTPS_OK`.
-- Constat : à `afa5fe3`, le contrôle `/health` visait déjà `http://127.0.0.1/health` avec l'en-tête `Host: clevones.com`, sans résolution DNS. Je n'ai pas pu reproduire le passage par le DNS. `--resolve` produit la même requête en HTTP et reste indispensable en HTTPS (SNI et vérification du certificat).
+- `lib/constants/external-sites.ts` : seule liste des sites externes, chacun avec `enLigne`.
+  - CLEVODIA, CLEVONET, BICUNI, Btlearn : `false` (Btlearn sans adresse arrêtée).
+  - Également listés, en ligne, parce que le site public y renvoie déjà : WhatsApp (`wa.me`) et les trois sources de la page Cybersécurité (INTERPOL, ACP, OSIRIS). Sans eux, le test demandé échouerait ; leurs liens ne changent pas.
+- Contenus Écosystème et Accueil (FR et EN) : lien et domaine fournis par `entiteSiteExterne`, seulement si le site est en ligne ; sinon `comingSoon`.
+- Pied de page, page Écosystème (cartes et carte de l'écosystème), section Écosystème de l'accueil : nom en texte simple, sans lien ni domaine, avec « bientôt » / « coming soon ».
+- `ecosystemLinks` (`lib/constants/ecosystem.ts`, exporté mais non affiché) ne liste plus que les sites en ligne.
+- Section Écosystème de l'accueil : elle aussi faisait ces trois liens, corrigée pour que le test passe.
 
 ## Fichiers créés
 
-- aucun
+- `lib/constants/external-sites.ts`
+- `lib/security/external-sites.test.ts`, `tests/e2e/external-links.spec.ts`
+- `reports/tasks/T101.md`
 
 ## Fichiers modifiés
 
-- `ops/bootstrap/50-nginx.sh`, `ops/bootstrap/lib/commun.sh`
-- `scripts/ops-bootstrap.test.mjs`
-- `docs/deploy/NOUVEAU-SERVEUR.md`
-- `backlog.json`, `BACKLOG.md`, `reports/tasks/T099.md` (archive du rapport T099), `reports/tasks/T100.md`
+- `lib/i18n/content/pages/ecosystem.ts`, `lib/i18n/content/pages/home.ts`, `lib/i18n/content/types.ts`, `lib/i18n/content/fr.ts`, `lib/i18n/content/en.ts`
+- `components/layout/footer.tsx`, `components/sections/ecosystem-page.tsx`, `components/sections/ecosystem-map.tsx`, `components/sections/ecosystem-preview.tsx`
+- `lib/constants/ecosystem.ts`
+- `backlog.json`, `BACKLOG.md`, `reports/tasks/T100.md` (archive du rapport T100)
 
 ## Commandes
 
-- x200:quality-gate T100, x200:test, x200:scan-secrets, git diff --check, shellcheck
+- x200:quality-gate T101, npm test, lint, tsc, playwright (external-links, public-claims), x200:scan-secrets, git diff --check
 
 ## Tests réussis
 
-- x200:quality-gate T100 : 4/4 ; x200:test : 120 réussis, 1 ignoré
-- `scripts/ops-bootstrap.test.mjs` : 33/33, dont 8 nouveaux :
-  - relance après Certbot : fichier au format Certbot inchangé, sans sauvegarde ;
-  - HTTPS reconnu sans la marque ; version du dépôt reconnue comme HTTP ;
-  - site HTTP mis à jour ; `--forcer` remplace avec sauvegarde ;
-  - refus d'un fichier ordinaire dans `sites-enabled` ;
-  - faux curl qui envoie vers « l'ancien serveur » (404) toute requête sans `--resolve` : contrôles HTTP avant Certbot, HTTPS après Certbot, échec des contrôles HTTP sur un site HTTPS ;
-  - appels de `50-nginx.sh`
-- shellcheck 0.12.0, options de la CI : aucun avertissement
+- x200:quality-gate T101 : 7/7
+- `lib/security/external-sites.test.ts` : 4/4. Il parcourt tout le contenu publié FR et EN (hors entités masquées) ; sur l'ancien contenu, il signale les 6 liens vers les sites hors ligne (FR, puis EN)
+- `npm test` : 320/320
+- Playwright, sur build de production, bureau et mobile : 6/6. `external-links.spec.ts` lit chaque page publique (sitemap et routes statiques) et refuse tout `<a href>` externe hors liste ou hors ligne ; `public-claims.spec.ts` (pas de lien vers btlearn.org) reste vert
+- lint, tsc : PASS
 
 ## Tests échoués
 
@@ -61,15 +59,15 @@ Implémenté et testé localement.
 
 ## Lint
 
-- non concerné (aucun fichier TypeScript)
+- PASS
 
 ## Type-check
 
-- non concerné
+- PASS
 
 ## Build
 
-- non concerné
+- PASS (build de production lancé par Playwright)
 
 ## Sécurité
 
@@ -90,11 +88,11 @@ Implémenté et testé localement.
 
 ## Preuves
 
-- reports/tasks/T100.md
+- reports/tasks/T101.md
 
 ## Risques
 
-- testé avec un fichier au format Certbot et un faux curl, pas avec le vrai Nginx : à confirmer sur le serveur par `sudo bash ops/bootstrap/50-nginx.sh --dry-run`, puis sans `--dry-run`
+- le test Playwright n'a pas été rejoué sur l'ancien code (un build de plus) ; le test unitaire, lui, échoue bien sur l'ancien contenu
 
 ## Blocage
 
