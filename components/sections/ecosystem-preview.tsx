@@ -9,7 +9,7 @@ import { cardGrid3 } from "@/lib/ui-classes";
 import { getLocaleContent } from "@/lib/i18n/get-locale-content";
 
 export async function EcosystemPreviewSection() {
-  const { pages } = await getLocaleContent();
+  const { pages, content } = await getLocaleContent();
   const ecosystem = pages.home.ecosystem;
   return (
     <Section tone="elevated" spacing="md">
@@ -60,6 +60,10 @@ export async function EcosystemPreviewSection() {
                 >
                   {entity.href.replace(/^https?:\/\//, "")}
                 </CompanyEntityLink>
+              ) : entity.comingSoon ? (
+                <p className="mt-5 text-xs font-medium tracking-wide text-navy-muted">
+                  {content.shell.comingSoonBadge}
+                </p>
               ) : null}
             </Card>
           ))}

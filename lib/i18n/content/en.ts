@@ -47,6 +47,7 @@ export const enContent = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     operationalBadge: "Operational",
+    comingSoonBadge: "coming soon",
     description: companyDefinitionEn,
     legalDisclaimer: siteLegalDisclaimer,
     footerLocation: company.address.shortEn,
