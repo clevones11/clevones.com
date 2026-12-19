@@ -3,19 +3,19 @@
 Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 
 - Schéma : 2.0.0
-- Registre : 187
+- Registre : 188
 - Mode : single-executor
 - Mis à jour : 2026-12-19
 
 ## Compteurs
 
 - EN_COURS : 0
-- EN_CONTRÔLE : 2
+- EN_CONTRÔLE : 1
 - PRÊTE : 0
 - BLOQUÉE : 0
 - ÉCHOUÉE : 0
 - À_FAIRE : 7
-- TERMINÉE : 58
+- TERMINÉE : 59
 - ANNULÉE : 0
 
 ## Tâches
@@ -87,5 +87,5 @@ Vue générée depuis `backlog.json`. Ne pas éditer à la main.
 | T099 | P1 | TERMINÉE | Scripts ops/bootstrap : trois défauts constatés à l'installation AWS (Ubuntu 24.04) | non |
 | T100 | P1 | TERMINÉE | 50-nginx.sh : contrôles sur le Nginx local par --resolve, relançable après Certbot | non |
 | T101 | P1 | TERMINÉE | Sites externes centralisés : plus de liens vers les sites de l'écosystème hors ligne | non |
-| T103 | P1 | EN_CONTRÔLE | Demandes de contact : libellés français et version imprimable protégée | non |
+| T103 | P1 | TERMINÉE | Demandes de contact : libellés français et version imprimable protégée | non |
 | T104 | P1 | EN_CONTRÔLE | Procédure d'ouverture de workspace.clevones.com sur le serveur AWS | non |

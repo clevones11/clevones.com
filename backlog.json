@@ -4729,11 +4729,31 @@
           "version": null,
           "at": "2026-12-19T12:45:40.255Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 50490198166",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50490198166",
+          "version": "ae18babd7574cc267dd02746e1a0e6d94e821a31",
+          "at": "2026-12-19T13:03:16Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 50490198168",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50490198168",
+          "version": "ae18babd7574cc267dd02746e1a0e6d94e821a31",
+          "at": "2026-12-19T12:59:35Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": null,
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main ae18bab réconcilié",
       "id": "T103",
       "title": "Demandes de contact : libellés français et version imprimable protégée",
       "objective": "Partager les demandes de contact avec l'équipe sans faire circuler les données personnelles en pièce jointe : libellés lisibles sur la fiche, version imprimable (enregistrable en PDF par le navigateur) avec les protections de l'export CSV.",
@@ -4771,9 +4791,13 @@
         "git diff --check",
         "npx playwright test tests/e2e/contacts-print.spec.ts tests/e2e/contacts.spec.ts"
       ],
-      "status": "EN_CONTRÔLE",
+      "status": "TERMINÉE",
       "evidence": [
-        "reports/tasks/T103.md"
+        "reports/tasks/T103.md",
+        "PR #38 fusionnée par le propriétaire, commit ae18babd7574cc267dd02746e1a0e6d94e821a31",
+        "CI main quality mode=FULL SUCCESS run 50490198166",
+        "CodeQL main SUCCESS run 50490198168",
+        "MERGED=YES DEPLOYED=NO"
       ],
       "estimatedCost": 2,
       "risk": "medium",
@@ -6494,9 +6518,15 @@
       "taskId": "T104",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T103",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main ae18bab réconcilié"
     }
   ],
-  "registryVersion": 187,
+  "registryVersion": 188,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,
