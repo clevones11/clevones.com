@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "project": "clevones.com",
   "repository": "clevonegroup911/clevones.com",
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "allowedStatuses": [
     "À_FAIRE",
     "PRÊTE",
@@ -4550,11 +4550,31 @@
           "version": null,
           "at": "2026-12-18T20:28:17.504Z",
           "location": ".x200/quality-results.json"
+        },
+        {
+          "type": "ci",
+          "command": "X200 CI push main / actions run 50384254710",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50384254710",
+          "version": "ed44f15251d53a01d654c6ec6a94de1fd02cbb23",
+          "at": "2026-12-18T20:53:18Z",
+          "location": "github-actions:quality FULL"
+        },
+        {
+          "type": "ci",
+          "command": "CodeQL push main / actions run 50384254769",
+          "result": "pass",
+          "exitCode": 0,
+          "reference": "https://github.com/clevones11/clevones.com/actions/runs/50384254769",
+          "version": "ed44f15251d53a01d654c6ec6a94de1fd02cbb23",
+          "at": "2026-12-18T20:43:49Z",
+          "location": "github-actions:codeql"
         }
       ],
       "regressionOf": "T094",
-      "nextAction": "réconcilier le job quality puis clôturer et continuer dans le même cycle",
-      "lastTransitionReason": "contrôles locaux réussis ; attente du job quality",
+      "nextAction": null,
+      "lastTransitionReason": "quality FULL SUCCESS sur main ed44f15 réconcilié",
       "id": "T100",
       "title": "50-nginx.sh : contrôles sur le Nginx local par --resolve, relançable après Certbot",
       "objective": "Faire porter les contrôles 4/4 de ops/bootstrap/50-nginx.sh sur le Nginx local sans dépendre du DNS public (--resolve), et garantir qu'une relance après Certbot conserve les blocs HTTPS et contrôle en HTTPS.",
@@ -4585,13 +4605,19 @@
         "npm run x200:scan-secrets",
         "git diff --check"
       ],
-      "status": "EN_CONTRÔLE",
-      "evidence": [],
+      "status": "TERMINÉE",
+      "evidence": [
+        "reports/tasks/T100.md",
+        "PR #33 fusionnée par le propriétaire, commit ed44f15251d53a01d654c6ec6a94de1fd02cbb23",
+        "CI main quality mode=FULL SUCCESS run 50384254710",
+        "CodeQL main SUCCESS run 50384254769",
+        "MERGED=YES DEPLOYED=NO"
+      ],
       "estimatedCost": 1,
       "risk": "medium",
       "attempts": 1,
       "requiresHuman": false,
-      "updatedAt": "2026-12-18"
+      "updatedAt": "2026-12-19"
     }
   ],
   "history": [
@@ -6180,9 +6206,15 @@
       "taskId": "T100",
       "status": "EN_CONTRÔLE",
       "note": "contrôles locaux réussis ; attente du job quality"
+    },
+    {
+      "at": "2026-12-19",
+      "taskId": "T100",
+      "status": "TERMINÉE",
+      "note": "quality FULL SUCCESS sur main ed44f15 réconcilié"
     }
   ],
-  "registryVersion": 176,
+  "registryVersion": 177,
   "executionMode": "single-executor",
   "claimPolicy": {
     "leaseSeconds": 7200,

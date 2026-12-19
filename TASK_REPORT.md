@@ -10,7 +10,7 @@ T100
 
 ## Statut
 
-EN_CONTRÔLE
+TERMINÉE
 
 ## Objectif
 
@@ -18,7 +18,7 @@ Défaut 4 constaté par le propriétaire à l'installation du serveur AWS : l'é
 
 ## Résultat
 
-Implémenté et testé localement.
+Implémenté, testé, CI FULL validée sur `main`, fusionné par le propriétaire (PR #33, commit `ed44f15`). MERGED=YES, DEPLOYED=NO : à vérifier sur le serveur AWS (`50-nginx.sh --dry-run`, puis relance et `diff`).
 
 - **Contrôles 4/4** (`controles_nginx_locaux`, `ops/bootstrap/lib/commun.sh`) : toutes les requêtes nommées passent par `curl --resolve <nom>:80:127.0.0.1` (ou `:443`), donc par le Nginx local et jamais par le DNS public. `/health` est réessayé jusqu'à 10 s.
 - **Relance après Certbot** : le code existant laissait déjà intact un fichier contenant « managed by Certbot ». Mais les contrôles attendaient alors 200 en HTTP et auraient échoué (Certbot répond 301 vers HTTPS), avec un message trompeur. Maintenant :
@@ -77,20 +77,22 @@ Implémenté et testé localement.
 - ENV_MODIFIED=NO
 - PRISMA_MIGRATION=0
 - aucune dépendance ajoutée
-- MERGED=NO
+- MERGED=YES
 - DEPLOYED=NO
 
 ## Commit
 
-- à venir
+- `b3b18f8` ; fusion `ed44f15251d53a01d654c6ec6a94de1fd02cbb23` sur `main`
 
 ## Pull Request
 
-- à venir
+- https://github.com/clevones11/clevones.com/pull/33, fusionnée le 2026-12-18
 
 ## Preuves
 
 - reports/tasks/T100.md
+- CI `main` https://github.com/clevones11/clevones.com/actions/runs/50384254710 (`quality` FULL)
+- CodeQL https://github.com/clevones11/clevones.com/actions/runs/50384254769
 
 ## Risques
 
